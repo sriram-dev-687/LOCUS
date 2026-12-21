@@ -481,3 +481,21 @@ def replay(trace: Path):
     )
     save(folder, p, data["steps"])
     return p
+
+
+def run(source: Path, out: Path = ROOT / "out", cfg=None):
+    """Investigate one directory under an exclusive per-incident lock."""
+    source = source.resolve(strict=True)
+    out = out.resolve()
+    if out.is_relative_to(source) or source.is_relative_to(out):
+        raise ValueError("input and output must be independent")
+    if mask(source.name)[1]:
+        raise ValueError("use a non-sensitive incident ID")
+    cfg = cfg or llm.settings(yaml.safe_load((ROOT / "config.yaml").read_text()))
+    out.mkdir(exist_ok=True, parents=True)
+    with FileLock(
+        str(out / ("." + sha256(source.name.encode()).hexdigest() + ".lock")), timeout=3
+    ):
+        if (out / source.name / "decision.json").exists():
+            raise ValueError("archived decision exists, use a new incident ID")
+        return Session(source, out, cfg).execute()
