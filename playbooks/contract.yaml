@@ -1,0 +1,48 @@
+name: Schema and data contracts
+version: "1.0"
+failure_class: contract
+description: Restore backward compatibility for the changed fields
+signals: [schema, contract, column, field type]
+tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
+required_evidence: [get_run_history, list_changes]
+remediation_types: [code change, escalate]
+validation_templates: ["compare consumer contracts against both schema versions", "Verify downstream freshness against the SLA"]
+rollback_templates: ["If validation fails, have the owner restore the pre-intervention snapshot and verify dependent jobs"]
+severity_hints: {risk: "consumer incompatibility"}
+hypothesis_templates:
+  - id: change
+    statement: A recent schema change introduced a regression
+    predictions:
+      - A relevant change precedes the first failure
+      - The schema differs from the last success
+    checks:
+      - {tool: list_changes, args_template: {}, expect: "change:schema"}
+      - {tool: get_run_history, args_template: {}, expect: "diff:schema"}
+  - id: source
+    statement: The upstream input changed
+    predictions:
+      - The source distribution shifted
+      - An independent source quality check failed
+    checks:
+      - {tool: get_run_history, args_template: {}, expect: "diff:data_profile"}
+      - {tool: get_metrics, args_template: {}, expect: "metric:quality"}
+  - id: resource
+    statement: Resource or quota exhaustion
+    predictions:
+      - Capacity usage exceeded its limit
+    checks:
+      - {tool: get_metrics, args_template: {}, expect: "metric:saturation"}
+  - id: dependency
+    statement: An upstream dependency failed
+    predictions:
+      - An upstream error preceded the symptom
+    checks:
+      - {tool: read_logs, args_template: {}, expect: "upstream"}
+  - id: defect
+    statement: A software revision introduced a defect
+    predictions:
+      - The deployed revision changed
+      - An exception occurred at the affected component
+    checks:
+      - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
+      - {tool: read_logs, args_template: {}, expect: "category:exception"}
