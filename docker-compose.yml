@@ -1,0 +1,17 @@
+services:
+  agent:
+    build: .
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      INCIDENT_ROOT: /data/incidents
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_URL: ${LLM_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - ./incidents:/data/incidents:ro
+      - ./out:/app/out
+      - ./playbooks:/app/playbooks:ro
