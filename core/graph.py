@@ -340,3 +340,30 @@ class Session:
             self.log("loop", to=STAGES[1], reason=loops[-1])
         self.log("verifier", passed=verified, confidence=self.conf.value)
         return {"claims": tuple(chain if not missing else chain[:2]), "loops": loops}
+
+    def recommend(self, s: State):
+        """Prepare an inert proposal, escalating when evidence is insufficient."""
+        self.log(STAGES[3])
+        b = self.book
+        action = "escalate" if self.missing else b.remediation_types[0]
+        if not self.c.real:
+            action = "wait"
+        if s.hypotheses[0].id != b.hypothesis_templates[0].id and action != "wait":
+            action = "escalate"
+        draft = {
+            "wait": "Observe the next scheduled run",
+            "escalate": "Ask the owner to review missing evidence before changing anything",
+        }.get(action, b.description + " at " + self.target)
+        advice = self.ask(
+            "recommend", {"draft": draft, "action": action}, [self.c.first.item]
+        )
+        self.remedy = Remediation(
+            type=action,
+            target=self.target,
+            proposed_patch=draft if self.missing else advice.text or draft,
+            risks=[b.severity_hints.get("risk", "Regression")],
+            impacted_components=[self.c.node, *self.c.radius.downstream],
+            validation_plan=b.validation_templates,
+            rollback=b.rollback_templates,
+        )
+        return {}
