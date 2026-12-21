@@ -69,3 +69,34 @@ def test_block(gateway, tmp_path, tool):
         len(Gateway(FileBundle(tmp_path / "case"), tmp_path / "out", "case").blocks)
         == 1
     )
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"path": p, "ref": "main"}
+        for p in (
+            "../other",
+            r"..\x",
+            "/tmp/x",
+            "C:foo",
+            "file:stream",
+            "NUL",
+            "a/../../x",
+        )
+    ]
+    + [{"mode": "w", "path": "code.py", "ref": "main"}],
+)
+def test_escape(gateway, args):
+    with pytest.raises(PermissionError):
+        gateway.call("read_repo_file", **args)
+    assert gateway.blocks
+
+
+def test_output_boundary(gateway, tmp_path):
+    for out, name in [(tmp_path / "case", "abc"), (tmp_path, "../x")]:
+        with pytest.raises(ValueError):
+            Gateway(FileBundle(tmp_path / "case"), out, name)
+    (tmp_path / "case/repo/main/hard").hardlink_to(gateway.audit)
+    with pytest.raises(PermissionError):
+        gateway.call("read_repo_file", ref="main", path="hard")
