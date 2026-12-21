@@ -441,3 +441,25 @@ class Session:
         return flow.compile().invoke(
             State(incident_id=self.name), {"recursion_limit": 40}
         )["package"]
+
+
+def save(folder, p, steps):
+    """Persist verified package and sealed replay snapshot, then render from disk."""
+    from ui.report import render
+
+    schema = json.loads((ROOT / "schemas/package.schema.json").read_text())
+    jsonschema.Draft202012Validator(schema).validate(p.model_dump(mode="json"))
+    body = p.model_dump_json(indent=2)
+    atomic(folder / "package.json", body)
+    atomic(
+        folder / "trace.json",
+        json.dumps(
+            {
+                "steps": steps,
+                "snapshot": json.loads(body),
+                "digest": sha256(body.encode()).hexdigest(),
+            },
+            indent=2,
+        ),
+    )
+    atomic(folder / "report.html", render(folder / "package.json"))
