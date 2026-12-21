@@ -1,0 +1,758 @@
+{
+  "$defs": {
+    "Block": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Tool",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "reason",
+        "at"
+      ],
+      "title": "Block",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "quote": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "quote"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "evidence"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Confidence": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        },
+        "band": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "Band",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "band"
+      ],
+      "title": "Confidence",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "const": "pending",
+          "default": "pending",
+          "title": "State",
+          "type": "string"
+        },
+        "options": {
+          "default": [
+            "approve",
+            "reject",
+            "request_more_investigation"
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "const": "approve",
+              "type": "string"
+            },
+            {
+              "const": "reject",
+              "type": "string"
+            },
+            {
+              "const": "request_more_investigation",
+              "type": "string"
+            }
+          ],
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "title": "Decision",
+      "type": "object"
+    },
+    "Detection": {
+      "additionalProperties": false,
+      "properties": {
+        "is_real_incident": {
+          "title": "Is Real Incident",
+          "type": "boolean"
+        },
+        "failure_class": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Failure Class",
+          "type": "string"
+        },
+        "severity": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Severity",
+          "type": "string"
+        },
+        "severity_justification": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Severity Justification",
+          "type": "array"
+        },
+        "first_affected_component": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "First Affected Component",
+          "type": "string"
+        },
+        "grouped_alerts": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Grouped Alerts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "is_real_incident",
+        "failure_class",
+        "severity",
+        "severity_justification",
+        "first_affected_component",
+        "grouped_alerts"
+      ],
+      "title": "Detection",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source",
+          "type": "string"
+        },
+        "locator": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Locator",
+          "type": "string"
+        },
+        "excerpt": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "locator",
+        "excerpt",
+        "retrieved_at",
+        "hash"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Flag": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Evidence",
+          "type": "string"
+        },
+        "note": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence",
+        "note"
+      ],
+      "title": "Flag",
+      "type": "object"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "claim": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Claim",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "confirmed",
+            "rejected",
+            "inconclusive"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "predictions": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Predictions",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "claim",
+        "status",
+        "predictions",
+        "evidence"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "Investigation": {
+      "additionalProperties": false,
+      "properties": {
+        "hypotheses": {
+          "items": {
+            "$ref": "#/$defs/Hypothesis"
+          },
+          "title": "Hypotheses",
+          "type": "array"
+        },
+        "timeline": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "object"
+          },
+          "title": "Timeline",
+          "type": "array"
+        },
+        "blast_radius": {
+          "$ref": "#/$defs/Radius"
+        },
+        "loops": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Loops",
+          "type": "array"
+        },
+        "similar_past_incidents": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Similar Past Incidents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "hypotheses",
+        "timeline",
+        "blast_radius",
+        "loops",
+        "similar_past_incidents"
+      ],
+      "title": "Investigation",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Radius": {
+      "additionalProperties": false,
+      "properties": {
+        "upstream": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Upstream",
+          "type": "array"
+        },
+        "downstream": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Downstream",
+          "type": "array"
+        }
+      },
+      "required": [
+        "upstream",
+        "downstream"
+      ],
+      "title": "Radius",
+      "type": "object"
+    },
+    "Remediation": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "code change",
+            "config change",
+            "infra change",
+            "permission change",
+            "data correction",
+            "wait",
+            "escalate"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "applied": {
+          "const": false,
+          "default": false,
+          "title": "Applied",
+          "type": "boolean"
+        },
+        "label": {
+          "const": "PROPOSED - NOT APPLIED",
+          "default": "PROPOSED - NOT APPLIED",
+          "title": "Label",
+          "type": "string"
+        },
+        "proposed_patch": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Proposed Patch",
+          "type": "string"
+        },
+        "target": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Target",
+          "type": "string"
+        },
+        "risks": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Risks",
+          "type": "array"
+        },
+        "impacted_components": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Impacted Components",
+          "type": "array"
+        },
+        "validation_plan": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Validation Plan",
+          "type": "array"
+        },
+        "rollback": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Rollback",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "proposed_patch",
+        "target",
+        "risks",
+        "impacted_components",
+        "validation_plan",
+        "rollback"
+      ],
+      "title": "Remediation",
+      "type": "object"
+    },
+    "RootCause": {
+      "additionalProperties": false,
+      "properties": {
+        "symptom": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Symptom",
+          "type": "string"
+        },
+        "cause": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Cause",
+          "type": "string"
+        },
+        "causal_chain": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Causal Chain",
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "missing_evidence": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        },
+        "next_best_checks": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Next Best Checks",
+          "type": "array"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "symptom",
+        "cause",
+        "causal_chain",
+        "confidence",
+        "missing_evidence",
+        "next_best_checks",
+        "claims"
+      ],
+      "title": "RootCause",
+      "type": "object"
+    },
+    "Security": {
+      "additionalProperties": false,
+      "properties": {
+        "masked_items": {
+          "minimum": 0,
+          "title": "Masked Items",
+          "type": "integer"
+        },
+        "injection_flags": {
+          "items": {
+            "$ref": "#/$defs/Flag"
+          },
+          "title": "Injection Flags",
+          "type": "array"
+        },
+        "blocked_actions": {
+          "items": {
+            "$ref": "#/$defs/Block"
+          },
+          "title": "Blocked Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "masked_items",
+        "injection_flags",
+        "blocked_actions"
+      ],
+      "title": "Security",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "what_broke": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "What Broke",
+          "type": "string"
+        },
+        "where": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Where",
+          "type": "string"
+        },
+        "why": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Why",
+          "type": "string"
+        },
+        "recommended_change": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Recommended Change",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "what_broke",
+        "where",
+        "why",
+        "recommended_change",
+        "confidence"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Model",
+          "type": "string"
+        },
+        "model_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Model Version",
+          "type": "string"
+        },
+        "prompt_versions": {
+          "additionalProperties": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Prompt Versions",
+          "type": "object"
+        },
+        "tokens_in": {
+          "minimum": 0,
+          "title": "Tokens In",
+          "type": "integer"
+        },
+        "tokens_out": {
+          "minimum": 0,
+          "title": "Tokens Out",
+          "type": "integer"
+        },
+        "tool_calls": {
+          "minimum": 0,
+          "title": "Tool Calls",
+          "type": "integer"
+        },
+        "duration_sec": {
+          "minimum": 0,
+          "title": "Duration Sec",
+          "type": "number"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model",
+        "model_version",
+        "prompt_versions",
+        "tokens_in",
+        "tokens_out",
+        "tool_calls",
+        "duration_sec",
+        "seed"
+      ],
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "incident_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "status": {
+      "const": "AWAITING_HUMAN_DECISION",
+      "default": "AWAITING_HUMAN_DECISION",
+      "title": "Status",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    },
+    "detection": {
+      "$ref": "#/$defs/Detection"
+    },
+    "investigation": {
+      "$ref": "#/$defs/Investigation"
+    },
+    "root_cause": {
+      "$ref": "#/$defs/RootCause"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "remediation": {
+      "$ref": "#/$defs/Remediation"
+    },
+    "security": {
+      "$ref": "#/$defs/Security"
+    },
+    "usage": {
+      "$ref": "#/$defs/Usage"
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision",
+      "default": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      }
+    }
+  },
+  "required": [
+    "incident_id",
+    "summary",
+    "detection",
+    "investigation",
+    "root_cause",
+    "evidence",
+    "remediation",
+    "security",
+    "usage"
+  ],
+  "title": "Package",
+  "type": "object"
+}
