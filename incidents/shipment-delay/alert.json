@@ -1,0 +1,10 @@
+{
+  "component": "shipments",
+  "timestamp": "2026-12-01T10:10:00Z",
+  "category": "freshness",
+  "status": "firing",
+  "upstream": [
+    "normalize"
+  ],
+  "delay_minutes": 48
+}
