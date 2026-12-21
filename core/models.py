@@ -167,3 +167,32 @@ class RootCause(Model):
     missing_evidence: list[Text]
     next_best_checks: list[Text]
     claims: list[Claim]
+
+
+class Remediation(Model):
+    type: Action
+    applied: Literal[False] = False
+    label: Literal["PROPOSED - NOT APPLIED"] = "PROPOSED - NOT APPLIED"
+    proposed_patch: Text
+    target: Text
+    risks: list[Text]
+    impacted_components: list[Text]
+    validation_plan: list[Text]
+    rollback: list[Text]
+
+
+class Flag(Model):
+    evidence: Text
+    note: Text
+
+
+class Block(Model):
+    tool: Text
+    reason: Text
+    at: AwareDatetime
+
+
+class Security(Model):
+    masked_items: int = Field(ge=0)
+    injection_flags: list[Flag]
+    blocked_actions: list[Block]
