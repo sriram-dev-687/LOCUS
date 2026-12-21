@@ -75,3 +75,14 @@ def home():
     <button style="padding:10px" onclick="start(this)">Investigate</button><p id="note"></p>
     <script>async function start(b){b.disabled=true;note.textContent='Investigating…';const id=bundle.value;let r=await fetch('/incidents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incident_id:id})});if(r.ok)location.href='/reports/'+encodeURIComponent(id);else note.textContent='Investigation unavailable. Check the bundle or existing decision.';b.disabled=false}</script>"""
     )
+
+
+@app.post("/incidents")
+def webhook(body: Incident, request: Request):
+    """Accept a pre-mounted bundle ID, never paths or arbitrary tool arguments."""
+    local(request)
+    try:
+        p = run(folder(INPUT, body.incident_id), OUT)
+    except (ValueError, Timeout, PermissionError):
+        raise HTTPException(409, "Bundle unavailable or already decided") from None
+    return {"report": "/reports/" + p.incident_id, "status": p.status}
