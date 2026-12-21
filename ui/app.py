@@ -86,3 +86,25 @@ def webhook(body: Incident, request: Request):
     except (ValueError, Timeout, PermissionError):
         raise HTTPException(409, "Bundle unavailable or already decided") from None
     return {"report": "/reports/" + p.incident_id, "status": p.status}
+
+
+@app.get("/reports/{name}", response_class=HTMLResponse)
+def report(name: str):
+    """Render the stored package."""
+    return render(folder(OUT, name) / "package.json")
+
+
+@app.get("/reports/{name}/package.json")
+def package(name: str):
+    """Download the masked evidence package."""
+    return FileResponse(folder(OUT, name) / "package.json", filename="package.json")
+
+
+@app.get("/reports/{name}/evidence/{item_id}")
+def evidence(name: str, item_id: str):
+    """Resolve a locator to the immutable masked record, never a raw file."""
+    p = Package.model_validate_json((folder(OUT, name) / "package.json").read_bytes())
+    for entry in p.evidence:
+        if entry.id == item_id:
+            return entry
+    raise HTTPException(404, "Unknown evidence")
