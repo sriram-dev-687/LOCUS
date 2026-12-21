@@ -1,0 +1,17 @@
+[
+  {
+    "component": "normalize",
+    "category": "schema",
+    "level": "error",
+    "timestamp": "2026-12-01T10:00:01Z",
+    "message": "Input field parcel_id now has type string. Consumer requires integer.",
+    "run_id": "R1"
+  },
+  {
+    "component": "normalize",
+    "level": "info",
+    "message": "Input validated",
+    "run_id": "R0",
+    "timestamp": "2026-12-01T09:00:00Z"
+  }
+]

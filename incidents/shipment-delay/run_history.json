@@ -1,0 +1,42 @@
+[
+  {
+    "component": "normalize",
+    "component_type": "transform",
+    "run_id": "R0",
+    "timestamp": "2026-12-01T09:00:00Z",
+    "status": "success",
+    "upstream": [
+      "landing"
+    ],
+    "schema": {
+      "parcel_id": "integer"
+    },
+    "iam": "reader",
+    "data_profile": {
+      "nulls": 0
+    },
+    "code_version": "v5",
+    "config": "standard",
+    "sql": "SELECT parcel_id FROM landing"
+  },
+  {
+    "component": "normalize",
+    "component_type": "transform",
+    "run_id": "R1",
+    "timestamp": "2026-12-01T10:00:00Z",
+    "status": "failed",
+    "upstream": [
+      "landing"
+    ],
+    "schema": {
+      "parcel_id": "string"
+    },
+    "iam": "reader",
+    "data_profile": {
+      "nulls": 0
+    },
+    "code_version": "v5",
+    "config": "standard",
+    "sql": "SELECT parcel_id FROM landing"
+  }
+]

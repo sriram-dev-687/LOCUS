@@ -1,0 +1,9 @@
+[
+  {
+    "component": "normalize",
+    "kind": "schema",
+    "timestamp": "2026-12-01T09:40:00Z",
+    "target": "contracts/parcels.yaml",
+    "description": "Changed parcel_id type to string"
+  }
+]
