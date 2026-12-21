@@ -196,3 +196,24 @@ class Security(Model):
     masked_items: int = Field(ge=0)
     injection_flags: list[Flag]
     blocked_actions: list[Block]
+
+
+Count = Annotated[int, Field(ge=0)]
+
+
+class Usage(Model):
+    model: Text
+    model_version: Text
+    prompt_versions: dict[str, Text]
+    tokens_in: Count
+    tokens_out: Count
+    tool_calls: Count
+    duration_sec: float = Field(ge=0)
+    seed: int
+
+
+class Decision(Model):
+    state: Literal["pending"] = "pending"
+    options: tuple[
+        Literal["approve"], Literal["reject"], Literal["request_more_investigation"]
+    ] = ("approve", "reject", "request_more_investigation")
