@@ -45,3 +45,37 @@ class LLMClient(ABC):
 
     @abstractmethod
     def _generate(self, system: str, data: str) -> Reply: ...
+
+
+class MockLLM(LLMClient):
+    def _generate(self, system: str, data: str) -> Reply:
+        parsed = json.loads(data[6:-7])
+        if isinstance(parsed, dict):
+            context = parsed["context"]
+            choice = context.get("choices", [""])[0]
+            if system.startswith("critic"):
+                choice = (
+                    "refute"
+                    if context["conflicts"] or not context["confirmed"]
+                    else "survive"
+                )
+            result = json.dumps(
+                {
+                    "choice": choice,
+                    "hypotheses": context.get("templates", {}),
+                    "text": context.get("draft", ""),
+                }
+            )
+            return Reply(
+                result=result,
+                evidence_ids=tuple(f["id"] for f in parsed["facts"]),
+                tokens_in=len((system + data).split()),
+                tokens_out=len(result.split()),
+            )
+        ids = tuple(i["id"] for i in parsed)
+        return Reply(
+            result="insufficient evidence",
+            evidence_ids=ids,
+            tokens_in=len((system + data).split()),
+            tokens_out=2,
+        )
