@@ -202,3 +202,141 @@ class Session:
             "hypotheses": tuple(hypotheses),
             "evidence": tuple(self.ledger.items.values()),
         }
+
+    def diagnose(self, s: State):
+        """Challenge the leader, check every citation and bound uncertainty."""
+        self.log(STAGES[2])
+        c = self.c
+        h = s.hypotheses[0]
+        items = [self.ledger.items[r.id] for r in h.evidence]
+        confirmed = h.status == "confirmed"
+        missing = sorted(self.failures)
+        if not (c.good and c.bad):
+            missing.append("Paired successful and failed runs")
+        if confirmed and h.id != self.book.hypothesis_templates[0].id:
+            missing.append(
+                "Direct evidence linking the alternative cause to the symptom"
+            )
+        if not confirmed:
+            missing.append("A fully confirmed hypothesis")
+        for tool in self.book.required_evidence:
+            if tool == "list_changes" and any(
+                e.source == "list_repo_commits" for e in items
+            ):
+                continue
+            if tool not in {
+                e.source for e in s.evidence if e.locator != "org_context.yaml"
+            }:
+                missing.append(tool)
+        conflicts = sum(x.status == "confirmed" for x in s.hypotheses[1:])
+        if conflicts:
+            missing.append("Evidence distinguishing competing explanations")
+        if not c.real:
+            missing.append("Independent confirmation of impact")
+        if self.book.failure_class == "unknown":
+            missing.append("Recognized failure signals")
+        symptom = claim(
+            f"{c.alerts[0].component} reported {c.alerts[0].data.get('category') or c.alerts[0].status or 'an abnormal signal'}",
+            [c.alerts[0].item],
+        )
+        location = claim(f"First affected component is {c.node}", [c.first.item])
+        self.target = c.node
+        changed = [k for k, (a, b) in c.diff.items() if a != b]
+        relevant = [e for e in c.changes if e.item in items]
+        if relevant:
+            self.target = str(relevant[-1].data.get("target") or c.node)
+        draft = h.claim + " at " + c.node
+        if changed:
+            draft += ". Changed fields include " + ", ".join(changed)
+            details = []
+            for field in changed:
+                if field == "log_templates":
+                    continue
+                old, new = c.diff[field]
+                if isinstance(old, dict) and isinstance(new, dict):
+                    details.extend(
+                        f"{field}.{k} from {old.get(k, 'absent')} to {new.get(k, 'absent')}"
+                        for k in sorted(set(old) | set(new))
+                        if old.get(k) != new.get(k)
+                    )
+                else:
+                    details.append(f"{field} from {old} to {new}")
+            if details:
+                draft += ". " + (", ".join(details))[:260]
+        support = list(
+            {
+                e.id: e
+                for e in items
+                + ([c.good.item, c.bad.item] if changed else [])
+                + (
+                    [e.item for e in c.local if e.source == "read_logs"]
+                    if "log_templates" in changed
+                    else []
+                )
+            }.values()
+        )
+        explanation = self.ask("diagnose", {"leader": h.claim, "draft": draft}, support)
+        critic = self.ask(
+            "critic",
+            {
+                "leader": h.claim,
+                "confirmed": confirmed,
+                "conflicts": conflicts,
+                "alternatives": [x.claim for x in s.hypotheses[1:]],
+            },
+            support + [c.first.item],
+        )
+        survived = critic.choice == "survive" and confirmed
+        if not survived:
+            missing.append("Independent critic confirmation")
+        verified = True
+        chain = [symptom, location]
+        try:
+            if confirmed:
+                if explanation.citations or (
+                    explanation.text and explanation.text != draft
+                ):
+                    cause = Claim(
+                        text=explanation.text,
+                        evidence=tuple(Citation(**r) for r in explanation.citations),
+                    )
+                    if not {r.id for r in h.evidence} <= {r.id for r in cause.evidence}:
+                        raise ValueError()
+                else:
+                    cause = claim(draft, support)
+                verify_claim(cause, {e.id: e for e in support})
+                if survived:
+                    chain.append(cause)
+            for x in chain:
+                verify_claim(x, self.ledger.items)
+        except ValueError:
+            verified = False
+            missing.append("Verified causal citations")
+        if self.budget.stopped:
+            missing.append("Remaining investigation budget")
+        missing = sorted(set(missing) | self.failures)
+        sources = {i.source for i in items}
+        if len(sources) < 2:
+            missing.append("Independent supporting source")
+        self.conf = score(
+            len(sources),
+            len(h.predictions) if confirmed else 0,
+            survived,
+            conflicts,
+            float(verified),
+            bool(missing),
+        )
+        self.missing = missing
+        self.why = chain[-1].text if not missing else "Cause unresolved"
+        self.retry = (
+            bool(missing)
+            and c.real
+            and len(s.loops) < self.cfg.max_loops
+            and self.budget.allow()
+        )
+        loops = s.loops
+        if self.retry:
+            loops = (*loops, ", ".join(missing))
+            self.log("loop", to=STAGES[1], reason=loops[-1])
+        self.log("verifier", passed=verified, confidence=self.conf.value)
+        return {"claims": tuple(chain if not missing else chain[:2]), "loops": loops}
