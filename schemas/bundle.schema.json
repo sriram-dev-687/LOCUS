@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "alerts": {
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "minProperties": 1,
+        "type": "object"
+      },
+      "minItems": 1,
+      "title": "Alerts",
+      "type": "array"
+    },
+    "logs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Logs",
+      "type": "array"
+    },
+    "metrics": {
+      "$ref": "#/$defs/JsonValue",
+      "default": null
+    },
+    "run_history": {
+      "default": [],
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Run History",
+      "type": "array"
+    },
+    "config": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Config",
+      "type": "object"
+    },
+    "change_history": {
+      "default": [],
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Change History",
+      "type": "array"
+    },
+    "repo": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Repo",
+      "type": "object"
+    },
+    "past_incidents": {
+      "default": [],
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Past Incidents",
+      "type": "array"
+    }
+  },
+  "required": [
+    "alerts"
+  ],
+  "title": "Bundle",
+  "type": "object"
+}
