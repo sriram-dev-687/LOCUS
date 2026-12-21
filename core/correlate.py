@@ -68,3 +68,28 @@ def ordered(events):
     return sorted(
         events, key=lambda e: (e.when or datetime.max.replace(tzinfo=UTC), e.item.id)
     )
+
+
+def lineage(events):
+    """Combine explicit dependencies with read-only SQL syntax analysis."""
+    graph = nx.DiGraph()
+    for e in events:
+        graph.add_node(e.component)
+        parents = e.data.get("upstream", [])
+        if isinstance(parents, list):
+            graph.add_edges_from(
+                (p, e.component) for p in parents if isinstance(p, str) and p
+            )
+        sql = e.data.get("sql")
+        if isinstance(sql, str):
+            try:
+                query = sqlglot.parse_one(sql)
+                aliases = {cte.alias for cte in query.find_all(exp.CTE)}
+                graph.add_edges_from(
+                    (t.name, e.component)
+                    for t in query.find_all(exp.Table)
+                    if t.name and t.name not in aliases and t.name != e.component
+                )
+            except sqlglot.errors.SqlglotError:
+                continue
+    return graph
