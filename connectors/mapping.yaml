@@ -1,0 +1,9 @@
+list_alerts: alert.json
+read_logs: logs
+get_metrics: metrics.json
+get_run_history: run_history.json
+get_config: config
+list_changes: change_history.json
+read_repo_file: repo
+list_repo_commits: repo/commits.json
+search_past_incidents: past_incidents
