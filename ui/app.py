@@ -108,3 +108,22 @@ def evidence(name: str, item_id: str):
         if entry.id == item_id:
             return entry
     raise HTTPException(404, "Unknown evidence")
+
+
+@app.post("/reports/{name}/decision")
+def decide(name: str, body: DecisionInput, request: Request):
+    """Record once against the reviewed revision. No action is executed."""
+    local(request)
+    path = folder(OUT, name)
+    with FileLock(str(OUT / ("." + sha256(name.encode()).hexdigest() + ".lock"))):
+        p = Package.model_validate_json((path / "package.json").read_bytes())
+        revision = sha256(p.model_dump_json().encode()).hexdigest()
+        if body.revision != revision or (path / "decision.json").exists():
+            raise HTTPException(409, "Stale or already decided")
+        result = {
+            "choice": body.choice,
+            "revision": revision,
+            "at": datetime.now(UTC).isoformat(),
+        }
+        atomic(path / "decision.json", json.dumps(result, indent=2))
+        return result
