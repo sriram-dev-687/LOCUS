@@ -128,3 +128,30 @@ class Remote(LLMClient):
             tokens_in=usage.get("prompt_tokens", len(data.encode())),
             tokens_out=usage.get("completion_tokens", len(result.encode())),
         )
+
+
+def settings(values: dict) -> Settings:
+    """Use offline mode by default and explicit local or keyed hosted adapters."""
+    provider = os.getenv("LLM_PROVIDER") or (
+        "hosted" if os.getenv("LLM_API_KEY") else values["provider"]
+    )
+    if provider not in {"mock", "hosted", "local"}:
+        raise ValueError("unsupported provider")
+    cfg = Settings(**values)
+    if provider == "mock":
+        return cfg.model_copy(update={"provider": "mock"})
+    url = os.getenv("LLM_URL") or cfg.url
+    if provider == "local" and not os.getenv("LLM_URL"):
+        raise ValueError("set LLM_URL for local inference")
+    return cfg.model_copy(
+        update={
+            "provider": provider,
+            "model": os.getenv("LLM_MODEL") or cfg.hosted_model,
+            "url": url,
+        }
+    )
+
+
+def client_for(cfg):
+    """Construct only the selected provider."""
+    return MockLLM() if cfg.provider == "mock" else Remote(cfg)
