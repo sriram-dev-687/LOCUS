@@ -1,0 +1,14 @@
+[
+  {
+    "timestamp": "2026-12-01T10:05:00Z",
+    "component": "stage_8575",
+    "status": "firing",
+    "category": "task retry"
+  },
+  {
+    "timestamp": "2026-12-01T10:05:00Z",
+    "component": "stage_8575",
+    "status": "firing",
+    "category": "task retry"
+  }
+]
