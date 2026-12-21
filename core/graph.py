@@ -463,3 +463,21 @@ def save(folder, p, steps):
         ),
     )
     atomic(folder / "report.html", render(folder / "package.json"))
+
+
+def replay(trace: Path):
+    """Validate and restore an offline snapshot into a separate replay folder."""
+    data = json.loads(trace.read_text(encoding="utf8"))
+    p = Package.model_validate(data["snapshot"])
+    if sha256(p.model_dump_json(indent=2).encode()).hexdigest() != data["digest"]:
+        raise ValueError("snapshot changed")
+    folder = trace.resolve().parent / "replay"
+    if folder.resolve() != folder:
+        raise ValueError("unsafe replay path")
+    folder.mkdir(exist_ok=True)
+    atomic(
+        folder / "blocked_actions.json",
+        json.dumps([b.model_dump(mode="json") for b in p.security.blocked_actions]),
+    )
+    save(folder, p, data["steps"])
+    return p
