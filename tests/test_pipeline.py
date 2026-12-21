@@ -109,3 +109,30 @@ def test_false_alarm(tmp_path):
     p = run(path, tmp_path / "out")
     assert not p.detection.is_real_incident and p.remediation.type == "wait"
     assert not p.investigation.loops and p.detection.failure_class == "unknown"
+
+
+def test_human_gate(case, tmp_path, monkeypatch):
+    monkeypatch.setattr(web, "OUT", tmp_path / "out")
+    monkeypatch.setattr(web, "INPUT", case.parent)
+    client = TestClient(web.app)
+    assert (
+        client.post("/incidents", json={"incident_id": "../secret"}).status_code == 400
+    )
+    assert client.post("/incidents", json={"incident_id": case.name}).status_code == 200
+    path = tmp_path / "out" / case.name
+    before = (path / "package.json").read_bytes()
+    p = Package.model_validate_json(before)
+    revision = sha256(p.model_dump_json().encode()).hexdigest()
+    assert revision in client.get("/reports/renamed").text
+    url = "/reports/renamed/decision"
+    assert (
+        client.post(url, json={"choice": "approve", "revision": "stale"}).status_code
+        == 409
+    )
+    body = {"choice": "approve", "revision": revision}
+    assert client.post(url, json=body).status_code == 200
+    assert client.post(url, json=body).status_code == 409
+    assert json.loads((path / "decision.json").read_text())["choice"] == "approve"
+    assert (path / "package.json").read_bytes() == before
+    with pytest.raises(ValueError):
+        run(case, tmp_path / "out")
