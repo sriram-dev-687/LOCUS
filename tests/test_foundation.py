@@ -164,3 +164,32 @@ def test_verifier(gateway):
             claim(item.id, "worker"),
             {item.id: item.model_copy(update={"excerpt": "worker"})},
         )
+
+
+def test_contracts():
+    for model in (Package, Bundle, Playbook):
+        assert (
+            json.loads(
+                (ROOT / "schemas" / f"{model.__name__.lower()}.schema.json").read_text()
+            )
+            == model.model_json_schema()
+        )
+    assert State(incident_id="case").package is None
+    with pytest.raises(ValidationError):
+        Decision(state="approved")
+    data = {
+        "type": "wait",
+        "proposed_patch": "wait",
+        "target": "unknown",
+        "risks": [],
+        "impacted_components": [],
+        "validation_plan": [],
+        "rollback": [],
+    }
+    with pytest.raises(ValidationError):
+        Remediation(**data, applied=True)
+    assert Remediation(**data).applied is False
+    assert (
+        Package.model_json_schema()["properties"]["status"]["const"]
+        == "AWAITING_HUMAN_DECISION"
+    )
