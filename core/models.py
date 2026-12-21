@@ -95,3 +95,22 @@ class Playbook(Model):
                     "each prediction needs a corresponding authorized check"
                 )
         return self
+
+
+class Evidence(Model):
+    id: Text
+    source: Text
+    locator: Text
+    excerpt: Text
+    retrieved_at: AwareDatetime
+    hash: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+
+
+class Citation(Model):
+    id: Text
+    quote: Text
+
+
+class Claim(Model):
+    text: Text
+    evidence: tuple[Citation, ...] = Field(min_length=1)
