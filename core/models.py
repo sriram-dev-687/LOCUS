@@ -217,3 +217,64 @@ class Decision(Model):
     options: tuple[
         Literal["approve"], Literal["reject"], Literal["request_more_investigation"]
     ] = ("approve", "reject", "request_more_investigation")
+
+
+class Package(Model):
+    incident_id: Text
+    status: Literal["AWAITING_HUMAN_DECISION"] = "AWAITING_HUMAN_DECISION"
+    summary: Summary
+    detection: Detection
+    investigation: Investigation
+    root_cause: RootCause
+    evidence: list[Evidence]
+    remediation: Remediation
+    security: Security
+    usage: Usage
+    decision: Decision = Decision()
+
+    @model_validator(mode="after")
+    def verify(self) -> Self:
+        """Check citations and consistent confidence at the package boundary."""
+        from .verifier import verify_claim
+
+        items = {e.id: e for e in self.evidence}
+        if (
+            len(items) != len(self.evidence)
+            or self.summary.confidence != self.root_cause.confidence
+        ):
+            raise ValueError("duplicate evidence or inconsistent confidence")
+        from hashlib import sha256
+
+        for e in self.evidence:
+            if sha256(e.excerpt.encode()).hexdigest() != e.hash:
+                raise ValueError("Invalid ledger digest")
+        references = [
+            *self.detection.grouped_alerts,
+            *self.investigation.similar_past_incidents,
+            *(x.get("evidence") for x in self.investigation.timeline),
+            *(flag.evidence for flag in self.security.injection_flags),
+        ]
+        if any(ref not in items for ref in references):
+            raise ValueError("Dangling evidence reference")
+        if (
+            not self.root_cause.claims
+            or self.summary.what_broke != self.root_cause.symptom
+            or self.summary.where != self.detection.first_affected_component
+            or self.summary.why != self.root_cause.cause
+            or self.summary.recommended_change != self.remediation.proposed_patch
+        ):
+            raise ValueError("Inconsistent package summary")
+        if self.root_cause.confidence.band == "LOW" and not (
+            self.root_cause.missing_evidence and self.root_cause.next_best_checks
+        ):
+            raise ValueError("Low confidence needs explicit gaps and follow-up checks")
+        for claim in [
+            *self.detection.severity_justification,
+            *self.root_cause.claims,
+            *self.root_cause.causal_chain,
+        ]:
+            verify_claim(claim, items)
+        for h in self.investigation.hypotheses:
+            if h.evidence or h.status in ("confirmed", "rejected"):
+                verify_claim(Claim(text=h.claim, evidence=tuple(h.evidence)), items)
+        return self
