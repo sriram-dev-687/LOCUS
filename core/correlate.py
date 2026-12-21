@@ -93,3 +93,131 @@ def lineage(events):
             except sqlglot.errors.SqlglotError:
                 continue
     return graph
+
+
+class Correlation:
+    """One connected alert group with deterministic first failure and snapshots."""
+
+    def __init__(self, events: list[Event], org: dict, org_entry: Evidence):
+        self.org_entry = org_entry
+        graph = lineage(events)
+        seed = next(e for e in events if e.source == "list_alerts")
+        connected = nx.node_connected_component(graph.to_undirected(), seed.component)
+        self.events = ordered(e for e in events if e.component in connected)
+        alerts = {}
+        for e in self.events:
+            if e.source == "list_alerts":
+                alerts.setdefault(
+                    (e.component, str(e.data.get("category")), e.status), e
+                )
+        self.alerts = list(alerts.values())
+        recovered = {}
+        for e in self.events:
+            if (
+                e.source == "get_run_history"
+                and e.status in GOOD
+                and e.when
+                and (not seed.when or e.when <= seed.when)
+            ):
+                recovered[e.component] = e.when
+        anomalous = [
+            e
+            for e in self.events
+            if e.source in {"get_metrics", "read_logs", "get_run_history"}
+            and (e.status in BAD or e.data.get("anomaly") is True)
+            and (not e.when or not seed.when or e.when <= seed.when)
+            and (
+                not e.when
+                or e.component not in recovered
+                or e.when > recovered[e.component]
+            )
+        ]
+        nodes = {e.component for e in anomalous + self.alerts if e.status not in GOOD}
+        roots = [
+            e
+            for e in anomalous + self.alerts
+            if e.component in nodes and not nx.ancestors(graph, e.component) & nodes
+        ]
+        self.first = ordered(roots or anomalous or self.alerts)[0]
+        self.node = self.first.component
+        self.radius = Radius(
+            upstream=sorted(nx.ancestors(graph, self.node)),
+            downstream=sorted(nx.descendants(graph, self.node)),
+        )
+        self.local = [e for e in self.events if e.component == self.node]
+        self.timeline = [
+            {
+                "timestamp": e.when.isoformat(),
+                "component": e.component,
+                "event": e.status or e.source,
+                "evidence": e.item.id,
+            }
+            for e in self.events
+            if e.when
+        ]
+        self.real = bool(
+            anomalous
+            or any(
+                e.status not in GOOD and e.data.get("false_alarm") is not True
+                for e in self.alerts
+            )
+        )
+        self.org = org
+        runs = [e for e in self.local if e.source == "get_run_history" and e.when]
+        latest_success = next(
+            (
+                e
+                for e in reversed(runs)
+                if e.status in GOOD and (not seed.when or e.when <= seed.when)
+            ),
+            None,
+        )
+        self.bad = next(
+            (
+                e
+                for e in runs
+                if e.status in BAD
+                and (not latest_success or e.when > latest_success.when)
+                and (not seed.when or e.when <= seed.when)
+            ),
+            None,
+        )
+        cutoff = self.bad.when if self.bad else self.first.when
+        self.good = next(
+            (
+                e
+                for e in reversed(runs)
+                if e.status in GOOD and cutoff and e.when < cutoff
+            ),
+            None,
+        )
+        self.changes = [
+            e
+            for e in self.local
+            if e.source in {"list_changes", "list_repo_commits"}
+            and cutoff
+            and e.when
+            and cutoff - timedelta(hours=24) <= e.when <= cutoff
+            and (not self.good or e.when > self.good.when)
+        ]
+        self.diff = {}
+        self.templates = {}
+        miner = TemplateMiner(config=TemplateMinerConfig())
+        for e in self.local:
+            if e.source == "read_logs":
+                for line in str(e.data.get("message", e.item.excerpt)).splitlines():
+                    template = miner.add_log_message(line)["template_mined"]
+                    self.templates.setdefault(
+                        str(e.data.get("run_id", "unassigned")), set()
+                    ).add(template)
+        if self.good and self.bad:
+            for field in FIELDS:
+                values = [r.data.get(field) for r in (self.good, self.bad)]
+                if field == "log_templates" and values == [None, None]:
+                    values = [
+                        sorted(self.templates.get(str(r.data.get("run_id")), []))
+                        or None
+                        for r in (self.good, self.bad)
+                    ]
+                if None not in values:
+                    self.diff[field] = values
