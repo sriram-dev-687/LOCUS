@@ -100,3 +100,20 @@ def test_output_boundary(gateway, tmp_path):
     (tmp_path / "case/repo/main/hard").hardlink_to(gateway.audit)
     with pytest.raises(PermissionError):
         gateway.call("read_repo_file", ref="main", path="hard")
+
+
+def test_read(gateway):
+    call = gateway.call
+    alert = call("list_alerts")[0]
+    assert quarantine(alert.excerpt).component == "worker"
+    assert call("get_metrics") and not call("get_run_history")
+    window = ["2026-11-30T00:00:00Z", "2026-12-01T01:00:00Z"]
+    assert not call("list_changes", window=window)
+    assert len(call("read_logs", range=window, filter="timeout")) == 1
+    assert call("search_past_incidents", signature={"class": "infra"})
+    assert call("read_repo_file", path="code.py", ref="main")[0].excerpt == "print(1)"
+    assert (
+        "hunter2" not in call("get_config", path="file.yaml", version="v1")[0].excerpt
+    )
+    assert not call("get_config", path="missing", version="old")
+    assert call("list_alerts")[0] == alert
