@@ -29,3 +29,26 @@ def validate_playbooks(folder: Path) -> int:
     from .playbooks import load
 
     return len(load(folder))
+
+
+def selftest() -> None:
+    """Check read dispatch, masking and persistent denial without external services."""
+    with TemporaryDirectory() as d:
+        root = Path(d) / "bundle"
+        root.mkdir()
+        (root / "alert.json").write_text('{"token":"test-value"}')
+        gateway = Gateway(FileBundle(root), Path(d) / "out", "test")
+        if (
+            "test-value" in gateway.call("list_alerts")[0].excerpt
+            or not mask("token=test-value")[1]
+        ):
+            raise RuntimeError("masking failed")
+        try:
+            gateway.call("restart")
+        except PermissionError:
+            if not json.loads(gateway.audit.read_text()):
+                raise RuntimeError("audit missing")
+        else:
+            raise RuntimeError("gateway allowed restart")
+    count = validate_playbooks(ROOT / "playbooks")
+    print(f"PASS gateway, audit, masking. Installed playbooks validated: {count}")
