@@ -100,3 +100,48 @@ class Session:
         if result.choice == "unavailable":
             self.failures.add("Model review unavailable")
         return result
+
+    def observe(self, s: State):
+        """Ingest related observations and select a class."""
+        self.log(STAGES[0])
+        records = [
+            e
+            for tool in (
+                "list_alerts",
+                "get_metrics",
+                "get_run_history",
+                "list_changes",
+                "read_logs",
+                "list_repo_commits",
+            )
+            for e in self.read(tool)
+        ]
+        alerts = [e for e in self.ledger.items.values() if e.source == "list_alerts"]
+        events = [event(e) for e in records]
+        if not any(e.source == "list_alerts" for e in events):
+            events.append(
+                event(alerts[0]).model_copy(
+                    update={
+                        "data": {},
+                        "component": "unknown",
+                        "status": "",
+                        "when": None,
+                    }
+                )
+            )
+            self.failures.add("Clean alert required")
+        org = yaml.safe_load((ROOT / "org_context.yaml").read_text(encoding="utf8"))
+        org_entry = self.ledger.add("get_config", "org_context.yaml", json.dumps(org))
+        org = json.loads(org_entry.excerpt)
+        self.c = Correlation(events, org, org_entry)
+        choices = candidates(self.books, self.c.local + self.c.alerts)
+        pick = self.ask(
+            "classify", {"choices": choices}, [e.item for e in self.c.alerts]
+        ).choice
+        self.book = self.books[pick if pick in choices else choices[0]]
+        self.log("playbook", name=self.book.failure_class, version=self.book.version)
+        self.key = signature(self.c, self.book)
+        return {
+            "detection": self.c.detect(self.book),
+            "evidence": tuple(self.ledger.items.values()),
+        }
