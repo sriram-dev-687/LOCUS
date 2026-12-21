@@ -1,6 +1,8 @@
 [project]
 name = "locus"
 version = "0.1.0"
+description = "Read-only, evidence-grounded root-cause investigation engine for data-platform alerts with a human approval gate."
+readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "drain3>=0.9.11",
