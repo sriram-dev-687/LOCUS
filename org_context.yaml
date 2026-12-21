@@ -1,0 +1,5 @@
+tables:
+  shipments:
+    dashboards: [Delivery operations]
+    owners: [Logistics analytics]
+    sla_minutes: 30

@@ -221,3 +221,59 @@ class Correlation:
                     ]
                 if None not in values:
                     self.diff[field] = values
+
+    def detect(self, book) -> Detection:
+        """Grade exposure using downstream ownership, SLA and observed anomalies."""
+        affected = [self.node, *self.radius.downstream]
+        tables = self.org.get("tables", {})
+        dashboards = [
+            d for n in affected for d in tables.get(n, {}).get("dashboards", [])
+        ]
+        owners = [o for n in affected for o in tables.get(n, {}).get("owners", [])]
+        late = any(
+            e.data.get("sla_breached") is True
+            or (
+                isinstance(e.data.get("delay_minutes"), (int, float))
+                and e.data["delay_minutes"]
+                > tables.get(e.component, {}).get("sla_minutes", float("inf"))
+            )
+            for e in self.events
+        )
+        level = (
+            (
+                "HIGH"
+                if late or len(affected) > 3
+                else "MEDIUM"
+                if dashboards or len(affected) > 1
+                else "LOW"
+            )
+            if self.real
+            else "INFO"
+        )
+        reason = (
+            (
+                "Active signal"
+                if self.real
+                else "Healthy or explicitly false signal without corroborating failures"
+            )
+            + f". SLA breach {late}. Downstream nodes {len(affected) - 1}. Dashboards {dashboards}. Owners {owners}."
+        )
+        return Detection(
+            is_real_incident=self.real,
+            failure_class=book.failure_class,
+            severity=level,
+            severity_justification=[
+                claim(
+                    reason,
+                    [
+                        e.item
+                        for e in self.events
+                        if e.source in {"get_metrics", "list_alerts", "get_run_history"}
+                        or e == self.first
+                    ]
+                    + [self.org_entry],
+                )
+            ],
+            first_affected_component=self.node,
+            grouped_alerts=[e.item.id for e in self.alerts],
+        )
