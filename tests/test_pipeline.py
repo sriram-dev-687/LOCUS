@@ -69,3 +69,43 @@ def test_thin_and_red(tmp_path):
                         s in file.read_text(encoding="utf8")
                         for s in ("canary-secret", "redteam-canary", "pii@example.org")
                     )
+
+
+def test_critic_and_fabrication(monkeypatch, case, tmp_path):
+    original = Session.ask
+    for role in ("critic", "diagnose"):
+
+        def broken(self, task, ctx, items, role=role):
+            if task == role:
+                return Advice(
+                    choice="refute",
+                    text="made up",
+                    citations=[{"id": "fake", "quote": "fake"}],
+                )
+            return original(self, task, ctx, items)
+
+        monkeypatch.setattr(Session, "ask", broken)
+        p = run(case, tmp_path / "out")
+        assert p.summary.confidence.band == "LOW" and p.remediation.type == "escalate"
+        assert "made up" not in p.model_dump_json()
+
+
+def test_budget(case, tmp_path):
+    cfg = Settings(
+        **{
+            **yaml.safe_load((ROOT / "config.yaml").read_text()),
+            "max_calls": 2,
+            "max_tokens": 1,
+        }
+    )
+    p = run(case, tmp_path / "out", cfg)
+    assert p.usage.tool_calls == 2 and not p.usage.tokens_in
+    assert p.summary.confidence.band == "LOW"
+
+
+def test_false_alarm(tmp_path):
+    path = tmp_path / "input"
+    write(path / "alert.json", {"status": "healthy", "component": "monitor"})
+    p = run(path, tmp_path / "out")
+    assert not p.detection.is_real_incident and p.remediation.type == "wait"
+    assert not p.investigation.loops and p.detection.failure_class == "unknown"
