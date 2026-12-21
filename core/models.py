@@ -136,3 +136,34 @@ class Detection(Model):
     severity_justification: list[Claim]
     first_affected_component: Text
     grouped_alerts: list[Text]
+
+
+class Hypothesis(Model):
+    id: Text
+    claim: Text
+    status: Literal["open", "confirmed", "rejected", "inconclusive"]
+    predictions: list[Text] = Field(min_length=1)
+    evidence: list[Citation]
+
+
+class Radius(Model):
+    upstream: list[Text]
+    downstream: list[Text]
+
+
+class Investigation(Model):
+    hypotheses: list[Hypothesis]
+    timeline: Objects
+    blast_radius: Radius
+    loops: list[Text]
+    similar_past_incidents: list[Text]
+
+
+class RootCause(Model):
+    symptom: Text
+    cause: Text
+    causal_chain: list[Claim]
+    confidence: Confidence
+    missing_evidence: list[Text]
+    next_best_checks: list[Text]
+    claims: list[Claim]
