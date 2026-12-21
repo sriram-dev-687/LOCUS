@@ -51,3 +51,47 @@ class Bundle(Model):
     change_history: Objects = []
     repo: dict[str, str] = {}
     past_incidents: Objects = []
+
+
+class Check(Model):
+    tool: Tool
+    args_template: dict[str, JsonValue]
+    expect: Text
+
+
+class Template(Model):
+    id: Text
+    statement: Text
+    predictions: list[Text] = Field(min_length=1)
+    checks: list[Check] = Field(min_length=1)
+
+
+class Playbook(Model):
+    name: Text
+    version: Text
+    failure_class: Text
+    description: Text
+    signals: list[Text]
+    hypothesis_templates: list[Template] = Field(min_length=3, max_length=5)
+    required_evidence: list[Text]
+    tools: list[Tool]
+    remediation_types: list[Action] = Field(min_length=1)
+    validation_templates: list[Text] = Field(min_length=1)
+    rollback_templates: list[Text] = Field(min_length=1)
+    severity_hints: dict[str, JsonValue]
+
+    @model_validator(mode="after")
+    def check_templates(self) -> Self:
+        """Reject ambiguous IDs and checks outside the playbook's permissions."""
+        if len({h.id for h in self.hypothesis_templates}) != len(
+            self.hypothesis_templates
+        ):
+            raise ValueError("duplicate hypothesis ID")
+        for h in self.hypothesis_templates:
+            if len(h.predictions) != len(h.checks) or any(
+                c.tool not in self.tools for c in h.checks
+            ):
+                raise ValueError(
+                    "each prediction needs a corresponding authorized check"
+                )
+        return self
