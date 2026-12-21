@@ -52,3 +52,57 @@ def selftest() -> None:
             raise RuntimeError("gateway allowed restart")
     count = validate_playbooks(ROOT / "playbooks")
     print(f"PASS gateway, audit, masking. Installed playbooks validated: {count}")
+
+
+def main() -> None:
+    """Run investigations and offline checks."""
+    parser = argparse.ArgumentParser(prog="locus")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for command, arg in [("run", "incident"), ("run-all", "dir"), ("replay", "trace")]:
+        commands.add_parser(command).add_argument("--" + arg, required=True, type=Path)
+    for name in ("selftest", "validate-playbooks", "export-schemas"):
+        commands.add_parser(name)
+    commands.add_parser("serve")
+    args = parser.parse_args()
+    command = args.command
+    if command == "selftest":
+        selftest()
+    elif command == "export-schemas":
+        export_schemas()
+    elif command == "validate-playbooks":
+        count = validate_playbooks(ROOT / "playbooks")
+        if not count:
+            parser.error("no playbooks installed yet")
+        print(f"{count} valid playbooks")
+    elif command == "serve":
+        import os
+
+        import uvicorn
+
+        uvicorn.run(
+            "ui.app:app",
+            host="0.0.0.0" if os.getenv("INCIDENT_ROOT") else "127.0.0.1",
+            port=8080,
+        )
+    else:
+        from .graph import replay, run
+
+        print(
+            "INCIDENT                 CLASS            SEVERITY  CONFIDENCE  TOOLS    TIME"
+        )
+        paths = (
+            [args.trace]
+            if command == "replay"
+            else [args.incident]
+            if command == "run"
+            else sorted(p for p in args.dir.iterdir() if p.is_dir())
+        )
+        for path in paths:
+            p = replay(path) if command == "replay" else run(path)
+            print(
+                f"{p.incident_id:24} {p.detection.failure_class:16} {p.detection.severity:9} {p.summary.confidence.value:<11.2f} {p.usage.tool_calls:<7} {p.usage.duration_sec:.2f}s"
+            )
+
+
+if __name__ == "__main__":
+    main()
