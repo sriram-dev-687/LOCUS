@@ -80,3 +80,33 @@ def mask(text: str) -> tuple[str, int]:
 
     data = walk(parsed)
     return json.dumps(data, ensure_ascii=False, sort_keys=True), count
+
+
+class Observation(Model):
+    excerpt: str
+    masked: int
+    flagged: bool
+    timestamp: str | None
+    component: str | None
+    category: str | None
+
+
+def quarantine(raw: str) -> Observation:
+    """Extract passive fields only. No tool or plan is derived from free text."""
+    clean, count = mask(raw)
+    flat = "".join(
+        c for c in unicodedata.normalize("NFKC", raw) if unicodedata.category(c) != "Cf"
+    )
+
+    def field(key: str) -> str | None:
+        match = re.search(r'(?i)"(?:' + key + r')"\s*:\s*"([\w.:+/-]{1,100})"', clean)
+        return match[1] if match else None
+
+    return Observation(
+        excerpt=clean,
+        masked=count,
+        flagged=bool(_INJECTION.search(" ".join(flat.split()))),
+        timestamp=field("timestamp|time"),
+        component=field("component|service"),
+        category=field("category|level"),
+    )
