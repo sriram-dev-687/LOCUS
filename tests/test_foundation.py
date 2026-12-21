@@ -193,3 +193,24 @@ def test_contracts():
         Package.model_json_schema()["properties"]["status"]["const"]
         == "AWAITING_HUMAN_DECISION"
     )
+
+
+def test_mapping(tmp_path):
+    mapping = yaml.safe_load((ROOT / "connectors/mapping.yaml").read_text())
+    mapping["list_alerts"] = "input.json"
+    file = tmp_path / "map.yaml"
+    file.write_text(yaml.safe_dump(mapping))
+    root = tmp_path / "bundle"
+    root.mkdir()
+    g = Gateway(FileBundle(root, file), tmp_path / "out", "case")
+    with pytest.raises(ValueError):
+        g.call("list_alerts")
+    (root / "input.json").write_text('[{"x":1},{"x":2}]')
+    assert len(g.call("list_alerts")) == 2
+
+
+def test_cli(tmp_path):
+    selftest()
+    (tmp_path / "invalid.yaml").write_text("name: invalid")
+    with pytest.raises(ValueError, match="invalid.yaml"):
+        validate_playbooks(tmp_path)
