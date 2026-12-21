@@ -1,0 +1,14 @@
+[
+  {
+    "timestamp": "2026-12-01T10:05:00Z",
+    "component": "stage_1056",
+    "status": "firing",
+    "category": "contract"
+  },
+  {
+    "timestamp": "2026-12-01T10:05:00Z",
+    "component": "stage_1056",
+    "status": "firing",
+    "category": "contract"
+  }
+]

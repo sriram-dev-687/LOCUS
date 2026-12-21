@@ -1,0 +1,16 @@
+[
+  {
+    "component": "stage_1056",
+    "status": "success",
+    "timestamp": "2026-12-01T09:00:00Z",
+    "run_id": "0",
+    "schema": "revision-0"
+  },
+  {
+    "component": "stage_1056",
+    "status": "failed",
+    "timestamp": "2026-12-01T10:00:00Z",
+    "run_id": "1",
+    "schema": "revision-1"
+  }
+]
