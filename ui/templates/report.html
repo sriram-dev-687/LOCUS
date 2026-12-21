@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{p.incident_id}} · LOCUS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#193246;font:16px/1.55 system-ui,sans-serif}main,nav{max-width:1080px;margin:auto;padding:0 24px}header{background:#102a3c;color:white}nav,.line,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{height:68px}nav a{color:#b6ede8}nav strong{letter-spacing:2px;margin-right:auto}nav b{color:#5de0c7}a{color:#007367}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:8px 0}h2,p{margin:6px 0}small,label{font:700 12px system-ui;text-transform:uppercase;letter-spacing:1.1px;color:#526778}section,details{background:white;border:1px solid #d9e1e6;border-radius:12px;margin:12px 0;padding:18px 24px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}.tag{background:#ffefd6;color:#884603;padding:6px 10px;border-radius:6px;font:700 12px system-ui}.dot{color:#b13c29}summary,button{cursor:pointer;font-weight:650}summary{font-size:17px}details[open] summary{margin-bottom:20px}button{background:#fff;border:1px solid #b5c1ca;padding:11px 16px;color:#193246;border-radius:7px}button:first-child{background:#006f64;color:white}button:disabled{opacity:.6}footer{border-top:1px solid #d9e1e6;padding-top:16px;margin-top:16px}pre{white-space:pre-wrap;background:#eef3f6;padding:14px;border-radius:8px;font:14px/1.55 monospace}article{border-top:1px solid #d9e1e6;padding:14px 0}article:target{background:#fff5cd}meter{display:block;width:100%;height:18px}.chain{display:flex;align-items:center;gap:10px}.chain a{flex:1;border:1px solid #9fccc4;border-radius:9px;background:#f1fcfa;padding:12px;text-decoration:none}.chain a:hover{border-color:#006f64}main{padding-top:26px;padding-bottom:48px}@media(max-width:720px){.grid{grid-template-columns:1fr}.chain{display:grid}section,details{padding:14px}main{padding:16px}}
+</style>
+<header><nav><strong>LOCUS</strong><a href="/">Desk</a><a href="/reports/{{p.incident_id}}/package.json">Package ↓</a></nav></header>
+<main>
+<div class="line"><small>{{p.incident_id}} / {{p.detection.failure_class}}</small><span class="tag">{{p.remediation.label}}</span></div>
+<h1>{{p.summary.what_broke}}</h1>
+<section><div class="grid"><div><label>First affected</label><h2>{{p.summary.where}}</h2><label>Why</label><p>{{p.summary.why}}</p></div>
+<div><label>Severity</label><h2 class="dot">{{p.detection.severity}}</h2><label>Confidence</label><p>{{p.summary.confidence.band}} · {{(p.summary.confidence.value*100)|round|int}}%</p><meter min="0" max="1" value="{{p.summary.confidence.value}}"></meter></div></div>
+<article><label>{{p.remediation.type}} / {{p.remediation.target}}</label><p>{{p.summary.recommended_change}}</p></article>
+{% if p.root_cause.missing_evidence %}<p><b>Missing evidence</b> · {{p.root_cause.missing_evidence|join(' · ')}}</p>{% endif %}
+<footer>{% for choice in p.decision.options %}<button data-choice="{{choice}}">{{choice|replace('_',' ')|capitalize}}</button>{% endfor %}<small id="notice" role="status">Records a decision only</small></footer></section>
+{% macro refs(items) %}{% for r in items %}<a href="#{{r.id}}">{{r.id[:9]}}</a> {% endfor %}{% endmacro %}
+<details open><summary>Evidence chain</summary><div class="chain">{% for x in p.root_cause.causal_chain %}<a href="#{{x.evidence[0].id}}">{{x.text}}</a>{% if not loop.last %}→{% endif %}{% endfor %}</div>
+{% for x in p.detection.severity_justification %}<p>{{x.text}} {{refs(x.evidence)}}</p>{% endfor %}
+<p>Upstream · {{p.investigation.blast_radius.upstream|join(', ') or '—'}} &nbsp; Downstream · {{p.investigation.blast_radius.downstream|join(', ') or '—'}}</p></details>
+<details><summary>Timeline · {{p.investigation.timeline|length}}</summary>{% for x in p.investigation.timeline %}<article><a href="#{{x.evidence}}">{{x.timestamp}}</a> · {{x.component}} · {{x.event}}</article>{% endfor %}</details>
+<details><summary>Hypotheses · {{p.investigation.hypotheses|length}}</summary>{% for h in p.investigation.hypotheses %}<article><small>{{h.status}}</small><p>{{h.claim}}</p>{{h.predictions|join(' · ')}} {{refs(h.evidence)}}</article>{% endfor %}<p>Further investigation · {{p.investigation.loops|join(' / ') or 'None'}}</p></details>
+<details id="ledger"><summary>Evidence ledger · {{p.evidence|length}}</summary>{% for e in p.evidence %}<article id="{{e.id}}"><a href="/reports/{{p.incident_id}}/evidence/{{e.id}}">{{e.locator}}</a> · {{e.id}}<pre>{{e.excerpt}}</pre><small>{{e.retrieved_at}} · SHA256 {{e.hash}}</small></article>{% endfor %}</details>
+<details><summary>Risk, validation and rollback</summary>{% for title,items in [('Risk',p.remediation.risks),('Impact',p.remediation.impacted_components),('Validation',p.remediation.validation_plan),('Rollback',p.remediation.rollback),('Next checks',p.root_cause.next_best_checks)] %}<label>{{title}}</label><p>{{items|join(' · ') or '—'}}</p>{% endfor %}</details>
+<details><summary>Security and usage</summary><p>{{p.security.masked_items}} masked · {{p.security.injection_flags|length}} flagged · {{p.security.blocked_actions|length}} blocked</p>{% for f in p.security.injection_flags %}<a href="#{{f.evidence}}">{{f.note}} · {{f.evidence}}</a><br>{% endfor %}{% for b in p.security.blocked_actions %}<p>{{b.tool}} · {{b.reason}}</p>{% endfor %}<pre>{{p.usage.model_dump_json(indent=2)}}</pre>Cost · {{'Offline, no provider charge' if p.usage.model=='mock' else 'Consult provider billing'}}</details>
+</main>
+<script>
+function reveal(){let el=document.getElementById(location.hash.slice(1));if(el){document.getElementById('ledger').open=true;el.scrollIntoView()}}
+window.addEventListener('hashchange',reveal);reveal()
+const buttons=document.querySelectorAll('button'),notice=document.getElementById('notice')
+buttons.forEach(b=>b.onclick=async()=>{
+if(location.protocol==='file:'){notice.textContent='Open this report in the LOCUS server to record a decision.';return}
+buttons.forEach(x=>x.disabled=true)
+try{const r=await fetch('/reports/{{p.incident_id}}/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice:b.dataset.choice,revision:'{{revision}}'})})
+notice.textContent=r.ok?'Recorded '+b.textContent+'. No change applied.':'Report changed or decision already recorded.'}
+catch{notice.textContent='Unable to confirm decision. Check server.'}})
+</script></html>
