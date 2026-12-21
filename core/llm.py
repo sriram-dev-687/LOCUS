@@ -95,3 +95,36 @@ class Advice(Model):
     text: str = ""
     citations: list[dict[str, str]] = Field(default_factory=list)
     hypotheses: dict[str, dict] = Field(default_factory=dict)
+
+
+class Remote(LLMClient):
+    def __init__(self, cfg: Settings):
+        self.cfg = cfg
+        self.timeout = 30.0
+
+    def _generate(self, system: str, data: str) -> Reply:
+        key = os.getenv("LLM_API_KEY")
+        payload = {
+            "model": self.cfg.model,
+            "temperature": 0,
+            "seed": self.cfg.seed,
+            "max_tokens": 1000,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": data},
+            ],
+            "response_format": {"type": "json_object"},
+        }
+        headers = {"Authorization": "Bearer " + key} if key else {}
+        with httpx.Client(timeout=self.timeout, trust_env=False) as client:
+            response = client.post(self.cfg.url, json=payload, headers=headers)
+            response.raise_for_status()
+            obj = response.json()
+        usage = obj.get("usage", {})
+        result = obj["choices"][0]["message"]["content"]
+        return Reply(
+            result=result,
+            evidence_ids=(),
+            tokens_in=usage.get("prompt_tokens", len(data.encode())),
+            tokens_out=usage.get("completion_tokens", len(result.encode())),
+        )
