@@ -367,3 +367,56 @@ class Session:
             rollback=b.rollback_templates,
         )
         return {}
+
+    def package(self, s: State):
+        """Validate and persist a pending decision. This is the terminal node."""
+        self.log(STAGES[4])
+        b = self.budget
+        usage = Usage(
+            model=self.cfg.provider,
+            model_version=self.cfg.model,
+            prompt_versions={k: self.cfg.prompt_version for k in llm.TASKS},
+            tokens_in=b.inputs,
+            tokens_out=b.outputs,
+            tool_calls=self.g.calls,
+            duration_sec=b.elapsed,
+            seed=self.cfg.seed,
+        )
+        p = Package(
+            incident_id=self.name,
+            detection=s.detection,
+            evidence=list(s.evidence),
+            usage=usage,
+            remediation=self.remedy,
+            security=Security(
+                masked_items=self.ledger.masked,
+                injection_flags=self.ledger.flags,
+                blocked_actions=self.g.blocks,
+            ),
+            summary=Summary(
+                what_broke=s.claims[0].text,
+                where=self.c.node,
+                why=self.why,
+                recommended_change=self.remedy.proposed_patch,
+                confidence=self.conf,
+            ),
+            root_cause=RootCause(
+                symptom=s.claims[0].text,
+                cause=self.why,
+                causal_chain=list(s.claims),
+                claims=list(s.claims),
+                confidence=self.conf,
+                missing_evidence=self.missing,
+                next_best_checks=["Collect or verify " + m for m in self.missing],
+            ),
+            investigation=Investigation(
+                hypotheses=list(s.hypotheses),
+                timeline=self.c.timeline,
+                blast_radius=self.c.radius,
+                loops=list(s.loops),
+                similar_past_incidents=self.past,
+            ),
+        )
+        save(self.folder, p, self.steps)
+        remember(self.folder, self.name, self.key)
+        return {"package": p, "usage": usage, "security": p.security}
