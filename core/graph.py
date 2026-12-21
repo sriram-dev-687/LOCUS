@@ -420,3 +420,24 @@ class Session:
         save(self.folder, p, self.steps)
         remember(self.folder, self.name, self.key)
         return {"package": p, "usage": usage, "security": p.security}
+
+    def execute(self):
+        """Compile a bounded graph without any execution edge after approval."""
+        flow = StateGraph(State)
+        for stage, node in zip(
+            STAGES,
+            [self.observe, self.probe, self.diagnose, self.recommend, self.package],
+            strict=True,
+        ):
+            flow.add_node(stage, node)
+        flow.add_edge(START, STAGES[0])
+        flow.add_edge(STAGES[0], STAGES[1])
+        flow.add_edge(STAGES[1], STAGES[2])
+        flow.add_conditional_edges(
+            STAGES[2], lambda _: STAGES[1] if self.retry else STAGES[3]
+        )
+        flow.add_edge(STAGES[3], STAGES[4])
+        flow.add_edge(STAGES[4], END)
+        return flow.compile().invoke(
+            State(incident_id=self.name), {"recursion_limit": 40}
+        )["package"]
