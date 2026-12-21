@@ -79,3 +79,19 @@ class MockLLM(LLMClient):
             tokens_in=len((system + data).split()),
             tokens_out=2,
         )
+
+
+TASKS = {
+    "classify": "Select the best matching class from choices.",
+    "hypotheses": "Propose a falsifiable hypothesis and prediction for each listed id. Preserve their meaning and check criteria. Return hypotheses as an object mapping each id to {statement,predictions}.",
+    "diagnose": "Explain how the leading hypothesis produced the symptom. Return one short text and citations as [{id,quote}] with exact complete supporting excerpts. Use only supplied evidence.",
+    "critic": "Try to refute the leading explanation using temporal contradictions, counterexamples and alternative causes. Choose survive only with adequate independent support, otherwise refute.",
+    "recommend": "Draft a minimal proposed change as text consistent with the selected plan. Never include commands, executable patches or new targets.",
+}
+
+
+class Advice(Model):
+    choice: str = ""
+    text: str = ""
+    citations: list[dict[str, str]] = Field(default_factory=list)
+    hypotheses: dict[str, dict] = Field(default_factory=dict)
