@@ -143,3 +143,24 @@ def test_injection(gateway):
 )
 def test_mask(value):
     assert mask(value) == ("[MASKED]", 1)
+
+
+def test_verifier(gateway):
+    item = gateway.call("list_alerts")[0]
+
+    def claim(id, quote, text="signal"):
+        return Claim(text=text, evidence=(Citation(id=id, quote=quote),))
+
+    verify_claim(claim(item.id, "worker"), gateway.ledger.items)
+    for bad in (
+        claim("fake", "worker"),
+        claim(item.id, "invented"),
+        claim(item.id, "worker", 'reported "outage"'),
+    ):
+        with pytest.raises(ValueError):
+            verify_claim(bad, gateway.ledger.items)
+    with pytest.raises(ValueError):
+        verify_claim(
+            claim(item.id, "worker"),
+            {item.id: item.model_copy(update={"excerpt": "worker"})},
+        )
