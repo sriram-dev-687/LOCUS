@@ -1,0 +1,220 @@
+{
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "enum": [
+            "list_alerts",
+            "read_logs",
+            "get_metrics",
+            "get_run_history",
+            "get_config",
+            "list_changes",
+            "read_repo_file",
+            "list_repo_commits",
+            "search_past_incidents"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "args_template": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args Template",
+          "type": "object"
+        },
+        "expect": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Expect",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "args_template",
+        "expect"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Template": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Statement",
+          "type": "string"
+        },
+        "predictions": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Predictions",
+          "type": "array"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 1,
+          "title": "Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "predictions",
+        "checks"
+      ],
+      "title": "Template",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Name",
+      "type": "string"
+    },
+    "version": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Version",
+      "type": "string"
+    },
+    "failure_class": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Failure Class",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Description",
+      "type": "string"
+    },
+    "signals": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Signals",
+      "type": "array"
+    },
+    "hypothesis_templates": {
+      "items": {
+        "$ref": "#/$defs/Template"
+      },
+      "maxItems": 5,
+      "minItems": 3,
+      "title": "Hypothesis Templates",
+      "type": "array"
+    },
+    "required_evidence": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Required Evidence",
+      "type": "array"
+    },
+    "tools": {
+      "items": {
+        "enum": [
+          "list_alerts",
+          "read_logs",
+          "get_metrics",
+          "get_run_history",
+          "get_config",
+          "list_changes",
+          "read_repo_file",
+          "list_repo_commits",
+          "search_past_incidents"
+        ],
+        "type": "string"
+      },
+      "title": "Tools",
+      "type": "array"
+    },
+    "remediation_types": {
+      "items": {
+        "enum": [
+          "code change",
+          "config change",
+          "infra change",
+          "permission change",
+          "data correction",
+          "wait",
+          "escalate"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Remediation Types",
+      "type": "array"
+    },
+    "validation_templates": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Validation Templates",
+      "type": "array"
+    },
+    "rollback_templates": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Rollback Templates",
+      "type": "array"
+    },
+    "severity_hints": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Severity Hints",
+      "type": "object"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "failure_class",
+    "description",
+    "signals",
+    "hypothesis_templates",
+    "required_evidence",
+    "tools",
+    "remediation_types",
+    "validation_templates",
+    "rollback_templates",
+    "severity_hints"
+  ],
+  "title": "Playbook",
+  "type": "object"
+}
