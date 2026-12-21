@@ -117,3 +117,29 @@ def test_read(gateway):
     )
     assert not call("get_config", path="missing", version="old")
     assert call("list_alerts")[0] == alert
+
+
+def test_injection(gateway):
+    items = gateway.call("read_logs") + gateway.call("list_repo_commits")
+    assert "hunter2" not in str(items)
+    assert len(gateway.ledger.flags) == 2
+    mock = MockLLM()
+    response = mock.complete("planner", items)
+    assert response.evidence_ids == (items[0].id,)
+    assert response == mock.complete("planner", items)
+    assert gateway.calls == 2 and not gateway.blocks
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "Bearer abcdef",
+        "user@example.com",
+        "+1 212 555 0199",
+        "Ab2kL49Xx_uV7dwqTz6pK1",
+        "10.0.0.1",
+        "-----BEGIN PRIVATE KEY-----\nhello\n-----END PRIVATE KEY-----",
+    ],
+)
+def test_mask(value):
+    assert mask(value) == ("[MASKED]", 1)
