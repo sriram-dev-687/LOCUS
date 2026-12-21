@@ -114,3 +114,25 @@ class Citation(Model):
 class Claim(Model):
     text: Text
     evidence: tuple[Citation, ...] = Field(min_length=1)
+
+
+class Confidence(Model):
+    value: float = Field(ge=0, le=1)
+    band: Literal["LOW", "MEDIUM", "HIGH"]
+
+
+class Summary(Model):
+    what_broke: Text
+    where: Text
+    why: Text
+    recommended_change: Text
+    confidence: Confidence
+
+
+class Detection(Model):
+    is_real_incident: bool
+    failure_class: Text
+    severity: Text
+    severity_justification: list[Claim]
+    first_affected_component: Text
+    grouped_alerts: list[Text]
