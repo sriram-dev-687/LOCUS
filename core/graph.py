@@ -145,3 +145,60 @@ class Session:
             "detection": self.c.detect(self.book),
             "evidence": tuple(self.ledger.items.values()),
         }
+
+    def probe(self, s: State):
+        """Run paired checks, then gather independent corroboration on retries."""
+        c = self.c
+        self.log(
+            STAGES[1],
+            diff=c.diff,
+            templates={k: sorted(v) for k, v in c.templates.items()},
+            iteration=len(s.loops),
+        )
+        if not s.loops:
+            self.past = [
+                e.id
+                for e in self.read("search_past_incidents", signature=self.key)
+                if event(e).data.get("incident_id") != self.name
+            ]
+            templates = {
+                t.id: {"statement": t.statement, "predictions": t.predictions}
+                for t in self.book.hypothesis_templates
+            }
+            proposals = self.ask(
+                "hypotheses", {"templates": templates}, [c.first.item]
+            ).hypotheses
+            updated = []
+            for h in self.book.hypothesis_templates:
+                fields = proposals.get(h.id, {})
+                try:
+                    t = Template(
+                        id=h.id,
+                        checks=h.checks,
+                        statement=fields["statement"],
+                        predictions=fields["predictions"],
+                    )
+                    fact = quarantine(json.dumps(fields))
+                    if (
+                        len(t.predictions) != len(h.checks)
+                        or fact.flagged
+                        or fact.masked
+                    ):
+                        t = h
+                except (KeyError, ValueError):
+                    t = h
+                updated.append(t)
+            self.book = self.book.model_copy(update={"hypothesis_templates": updated})
+            self.log("opened", ids=list(templates))
+        else:
+            # Broaden a sparse change window to independently dated repository commits.
+            commits = self.read("list_repo_commits")
+            self.read("get_metrics")
+            self.extra = commits
+        hypotheses = investigate(self.book, c, self.read, getattr(self, "extra", ()))
+        self.log("checked", hypotheses=[h.model_dump() for h in hypotheses])
+        self.log("closed", ids=[h.id for h in hypotheses if h.status == "rejected"])
+        return {
+            "hypotheses": tuple(hypotheses),
+            "evidence": tuple(self.ledger.items.values()),
+        }
