@@ -1,0 +1,61 @@
+<dialog id="launcher" aria-labelledby="launch-title">
+<button class="close square" aria-label="Close">{{icon('x')}}</button>
+<div class="intake-mode label row"><i class="dot"></i><span id="model-status" role="status">Ollama · {{mode}}</span></div>
+<h2 id="launch-title">New investigation</h2>
+<div id="intake-form">
+<div class="intake-source" role="group" aria-label="Incident source">
+{% for key,symbol,title in [('upload','upload','Upload'),('paste','terminal','Paste'),('mounted','folder','Existing')] %}
+<button type="button" aria-pressed="{{'true' if loop.first else 'false'}}" aria-controls="source-{{key}}" data-source="{{key}}">{{icon(symbol,16)}}{{title}}</button>
+{% endfor %}
+</div>
+<div id="source-upload">
+<input type="file" id="local-files" multiple accept=".json,.jsonl,.ndjson,.csv,.tsv,.yaml,.yml,.log,.txt,.md,.zip" hidden>
+<input type="file" id="local-folder" webkitdirectory multiple hidden>
+<div id="drop-area">
+<div class="upload-visual" aria-hidden="true"><i></i><i></i><span>{{icon('upload',23)}}</span></div>
+<h3>Drop your incident here</h3>
+<p>Drop a folder, a ZIP, or individual files. LOCUS finds signals and connects related evidence.</p>
+<div class="choose-actions">
+<button class="btn" id="browse">{{icon('file',15)}}Choose files</button>
+<button class="btn" id="browse-folder">{{icon('folder',16)}}Choose folder</button>
+</div>
+</div>
+<div id="manifest" hidden>
+<div class="manifest-head row">{{icon('layers')}}<strong id="file-count"></strong><button id="reset-files">Clear</button></div>
+<ul id="file-list"></ul>
+</div>
+<p class="intake-help">JSON / JSONL · CSV / TSV · YAML · Logs &amp; text · 64 files · 10 MB</p>
+</div>
+<div id="source-paste" hidden>
+<div class="paste-header row"><label for="alert-text">Incident details</label><button id="example">Use example</button></div>
+<textarea id="alert-text" spellcheck="false" autocomplete="off" placeholder='{ "component": "shipments", "status": "firing" }'></textarea>
+<p class="intake-help">Paste JSON, a log excerpt, or an incident description.</p>
+</div>
+<div id="source-mounted" hidden>
+{% if inputs %}
+<label for="bundle">Incident bundle</label>
+<div class="picker bundle-picker"><select id="bundle">{% for name in inputs %}<option>{{name}}</option>{% endfor %}</select>{{icon('down',16)}}</div>
+<p>Re-running a bundle replaces its pending report. Recorded decisions stay locked.</p>
+{% else %}<p>No undecided bundles are available. Upload files or paste an alert to start.</p>{% endif %}
+</div>
+<p class="intake-help policy">{{icon('shield',16)}}<span id="data-policy">Temporary files are removed after processing. The masked report is saved.</span></p>
+<p role="alert" id="note"></p>
+<div class="actions">
+<a href="/framework#input-bundles" class="row">Bundle guide {{icon('out',13)}}</a>
+<button class="btn primary" id="run" disabled>Investigate {{icon('arrow',16)}}</button>
+</div>
+</div>
+<div id="live-progress" hidden>
+<div class="scan">
+<div class="radar" aria-hidden="true"><i></i><i></i>{{icon('signal',30)}}</div>
+<div class="live-meta"><span id="active-id"></span><time id="elapsed">00:00</time></div>
+</div>
+<ol class="phases">
+{% for stage,name in [('OBSERVE_DETECT','Discover signals and evidence'),('INVESTIGATE','Test possible causes'),('DIAGNOSE','Review evidence with Ollama'),('RECOMMEND','Draft a proposed fix'),('PACKAGE','Build the report')] %}
+<li data-stage="{{stage}}"><i>{{icon('check',13)}}</i>{{name}}<small></small></li>
+{% endfor %}
+</ol>
+<div class="live-footer"><p id="live-status" role="status"></p><button class="btn" id="minimize">Minimize</button></div>
+</div>
+</dialog>
+<button class="run-chip" id="run-chip" hidden>{{icon('signal',19)}}<span></span>{{icon('arrow',15)}}</button>
