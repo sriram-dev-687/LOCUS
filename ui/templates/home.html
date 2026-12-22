@@ -1,0 +1,230 @@
+{% from 'parts.html' import icon,brand,theme,setup,severity,confidence %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Investigate data incidents, trace changes through upstream dependencies, and review the evidence before approving a fix.">
+<link rel="icon" type="image/svg+xml" href="/static/mark.svg">
+<title>LOCUS · Incident investigations</title>
+<link rel="preload" href="/static/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/orbit.webp" as="image">
+{{setup('dark')}}
+<style>{% include 'base.css' %}{% include 'home.css' %}{% include 'picker.css' %}{% include 'explore.css' %}{% include 'playbooks.css' %}{% include 'landing.css' %}{% include 'intake.css' %}</style>
+</head>
+<body id="start">
+<a class="skip" href="#investigations">Skip to investigations</a>
+<header><nav class="wrap" aria-label="Main">
+{{brand()}}
+<div class="links" id="links">
+<a href="#walkthrough">Walkthrough</a>
+{% if examples %}<a href="#playbooks">Playbooks</a>{% endif %}
+<a href="/framework">Framework</a>
+<a href="https://github.com/sriram-dev-687/LOCUS" target="_blank" rel="noopener noreferrer" class="row">GitHub {{icon('out',14)}}</a>
+</div>
+<div class="tools row">
+{{theme()}}
+<a class="btn desk" href="#investigations">Investigations {{icon('arrow',16)}}</a>
+<button class="square hamburger" aria-controls="links" aria-expanded="false" aria-label="Navigation menu">{{icon('menu',20)}}{{icon('x',20)}}</button>
+</div>
+</nav></header>
+<main>
+<section class="hero" aria-labelledby="hero-title">
+<div class="wrap scene">
+<div class="visual" aria-hidden="true">
+<div class="hero-layer">
+<div class="orbit">
+<img src="/static/orbit.webp" width="2240" height="1400" fetchpriority="high" alt="">
+<canvas id="signal"></canvas>
+</div>
+<svg class="sight" viewBox="0 0 500 500" fill="none" aria-hidden="true">
+<circle cx="250" cy="250" r="224" stroke="currentColor" opacity=".28"/>
+<circle cx="250" cy="250" r="244" stroke="currentColor" opacity=".58" stroke-dasharray="1 11.76" stroke-width="5"/>
+{% for angle in [0,90,180,270] %}
+<path d="M250 1v13M242 26h16M250 22v8" transform="rotate({{angle}} 250 250)" stroke="currentColor"/>
+{% endfor %}
+</svg>
+</div>
+</div>
+<div class="intro">
+<div class="eyebrow label"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>AI incident investigation</div>
+<h1 id="hero-title"><span>From alert to</span> <span>root cause<span class="period">.</span></span></h1>
+<p>Trace a data incident upstream, compare possible causes, and review the evidence before you approve a fix.</p>
+<div class="hero-buttons">
+<button class="btn primary" data-start>New investigation {{icon('arrow',18)}}</button>
+<a href="#walkthrough" class="btn watch" id="watch">{{icon('play',15)}}Watch replay</a>
+</div>
+</div>
+<button id="motion" class="square" aria-label="Pause animation" aria-pressed="false" hidden>{{icon('pause',16)}}{{icon('play',15)}}</button>
+</div>
+</section>
+<div class="replay-band">
+<section class="wrap walkthrough" id="walkthrough" aria-labelledby="demo-title">
+<div class="demo" data-step="0">
+<div class="demo-head">
+<div class="demo-name">{{icon('signal',20)}}<h2 id="demo-title">Shipment delay</h2><span class="tag">Example</span></div>
+<div class="transport">
+<button class="square" id="prev" aria-label="Previous step">{{icon('previous',16)}}</button>
+<button id="play" class="square" aria-label="Play walkthrough">{{icon('play',16)}}{{icon('pause',16)}}</button>
+<button class="square" id="next" aria-label="Next step">{{icon('next',16)}}</button>
+</div>
+</div>
+<div class="stage">
+<div class="diagram">
+<div class="map" role="img" aria-label="The landing table feeds the normalize job, which feeds shipments.">
+{% for symbol,title,kind in [('database','landing','Source'),('transform','normalize','Transform'),('chart','shipments','Dashboard')] %}
+<div class="node" data-node="{{loop.index0}}">
+<div class="glyph">{{icon(symbol,24)}}<span></span></div>
+<div class="node-title">{{title}}</div>
+<div class="node-type">{{kind}}</div>
+</div>
+{% if not loop.last %}<div class="wire" data-wire="{{loop.index0}}"><i></i>{{icon('next',12)}}</div>{% endif %}
+{% endfor %}
+</div>
+<div class="illustration diff" hidden>
+<div class="preview-title">{{icon('file',15)}}contracts/parcels.yaml<span>09:40 UTC</span></div>
+<div class="diff-line"><span>−</span> parcel_id: integer</div>
+<div class="diff-line"><span>+</span> parcel_id: string</div>
+</div>
+<div class="illustration handoff" hidden>
+<div class="preview-title">{{icon('shield',16)}}Proposal<span>Read only</span></div>
+<div class="preview-body">Restore parcel_id compatibility.<small>{{icon('clock',14)}}Awaiting human decision</small></div>
+</div>
+</div>
+<div class="narrative" aria-live="polite" aria-atomic="true">
+<div class="chapter" id="chapter0" aria-hidden="false">
+<div class="label">01 / Alert</div>
+<h3>Shipment data is 48 minutes late.</h3>
+<p>The dashboard crossed its 30-minute freshness limit. LOCUS follows the delayed data upstream.</p>
+<span class="locator">{{icon('file',14)}}alert.json#0</span>
+</div>
+<div class="chapter" id="chapter1" aria-hidden="true" inert>
+<div class="label">02 / Trace</div>
+<h3>The upstream job failed first.</h3>
+<p>The normalize job failed at 10:00 UTC, ten minutes before the alert. Both runs used code version v5.</p>
+<span class="locator">{{icon('file',14)}}run_history.json#1</span>
+</div>
+<div class="chapter" id="chapter2" aria-hidden="true" inert>
+<div class="label">03 / Diagnosis</div>
+<h3>One field changed type.</h3>
+<p>At 09:40 UTC, parcel_id changed from integer to string. The consumer still expected an integer.</p>
+<span class="locator">{{icon('file',14)}}change_history.json#0</span>
+</div>
+<div class="chapter" id="chapter3" aria-hidden="true" inert>
+<div class="label">04 / Review</div>
+<h3>The engineer decides.</h3>
+<p>The engineer checks the proposed fix against the evidence. Approval records a decision without changing the pipeline.</p>
+<a class="read-more" href="/framework#shipment-walkthrough">Read the full walkthrough {{icon('arrow',14)}}</a>
+</div>
+</div>
+</div>
+<div class="steps" role="group" aria-label="Walkthrough stages">
+{% for name in ['Alert','Trace','Diagnosis','Review'] %}
+<button class="step" aria-controls="chapter{{loop.index0}}" aria-pressed="{{'true' if loop.first else 'false'}}"><span>0{{loop.index}}</span>{{name}}</button>
+{% endfor %}
+</div>
+</div>
+</section>
+</div>
+<div class="wrap workspace">
+<section id="investigations">
+<div class="list-head">
+<h2>Investigations <span class="total">{{rows|length}}</span></h2>
+<div class="filters">
+<button class="btn desk" data-start aria-label="Start another investigation">{{icon('plus',16)}}New investigation</button>
+<label class="find">{{icon('search',16)}}<input id="search" type="search" placeholder="Search incidents" aria-label="Search incidents"></label>
+<div class="filter picker">{{icon('filter',16)}}<select id="filter" aria-label="Filter reports"><option value="">All reports</option><option value="pending">Awaiting review</option><option value="reviewed">Reviewed</option><option value="high">High severity</option><option value="uncertain">Low confidence</option></select>{{icon('down',14)}}</div>
+</div>
+</div>
+{% if skipped %}<p role="status">{{skipped}} invalid or unreadable packages skipped.</p>{% endif %}
+{% if rows %}
+<div class="head record label"><span>Incident</span><span>Failure class</span><span>Severity</span><span>Confidence</span><span>Decision</span><span></span></div>
+{% for row in rows %}
+{% set p=row.package %}
+<a class="record item" href="/reports/{{p.incident_id}}" data-status="{{'reviewed' if row.decision else 'pending'}} {{p.detection.severity|lower}} {{'uncertain' if p.summary.confidence.band=='LOW'}}" data-component="{{p.summary.where}}">
+<span class="name">{{icon('file',18)}}{{p.incident_id}}</span>
+<span class="class">{{p.detection.failure_class|capitalize}}</span>
+{{severity(p.detection.severity)}}{{confidence(p.summary.confidence)}}
+<span class="decision row"><i class="dot {{'reviewed' if row.decision}}"></i>{{row.decision or 'Awaiting review'}}</span>
+{{icon('arrow')}}
+</a>
+{% endfor %}
+<div id="nothing" class="empty" hidden>No matching reports. <button id="clear">Clear filters</button></div>
+{% else %}
+<div class="empty">{{icon('layers',28)}}<h3>No investigations yet</h3><p>Upload an alert, paste JSON or choose a bundle to generate your first report.</p><button data-start class="btn">Start investigation {{icon('arrow')}}</button></div>
+{% endif %}
+</section>
+</div>
+{% include 'explore.html' %}
+<section class="closing" aria-labelledby="closing-title">
+<div class="horizon" aria-hidden="true"><div></div></div>
+<div class="wrap closing-content">
+<h2 id="closing-title">Trace your next incident<span class="period">.</span></h2>
+<button class="btn primary" data-start>Start investigation {{icon('arrow',18)}}</button>
+</div>
+<a class="square to-top" aria-label="Back to top" title="Back to top" href="#start">{{icon('arrow',19)}}</a>
+</section>
+<div class="wrap"><footer><span class="row">{{icon('shield',16)}}Read-only access</span><span class="mode row"><i class="dot"></i>{{mode|capitalize}} mode</span><a href="/framework#human-review">Review policy {{icon('out',14)}}</a></footer></div>
+</main>
+{% include 'intake.html' %}
+<script>{% include 'signal.js' %}</script>
+<script>{% include 'picker.js' %}</script>
+<script>
+const $=id=>document.getElementById(id);
+const navButton=document.querySelector('.hamburger');
+function toggleNavigation(open){
+ navButton.setAttribute('aria-expanded',String(open));
+ $('links').classList.toggle('shown',open);
+}
+navButton.onclick=()=>toggleNavigation(navButton.getAttribute('aria-expanded')==='false');
+document.addEventListener('click',e=>{if(!navButton.contains(e.target))toggleNavigation(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navButton.getAttribute('aria-expanded')==='true'){toggleNavigation(false);navButton.focus()}});
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggleNavigation(false)});
+
+// Guided replay of the shipped synthetic bundle, independent of real investigation data.
+const demo=document.querySelector('.demo'),steps=[...document.querySelectorAll('.step')];
+const chapters=[...document.querySelectorAll('.chapter')];
+let current=0,playing=false,timer;
+function showStep(n){
+ current=(n+steps.length)%steps.length;
+ demo.dataset.step=current;
+ steps.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(i===current));
+  chapters[i].inert=i!==current;
+  chapters[i].setAttribute('aria-hidden',String(i!==current));
+ });
+ demo.querySelector('.map').hidden=current>1;
+ demo.querySelector('.diff').hidden=current!==2;
+ demo.querySelector('.handoff').hidden=current!==3;
+}
+function play(enabled){
+ clearTimeout(timer);
+ playing=enabled;
+ demo.classList.toggle('playing',enabled);
+ $('play').setAttribute('aria-label',enabled?'Pause walkthrough':'Play walkthrough');
+ if(enabled)timer=setTimeout(()=>{
+   if(current===steps.length-1){play(false);return}
+   showStep(current+1);play(true);
+ },6500);
+}
+steps.forEach((step,i)=>step.onclick=()=>{play(false);showStep(i)});
+$('prev').onclick=()=>{play(false);showStep(current-1)};
+$('next').onclick=()=>{play(false);showStep(current+1)};
+$('play').onclick=()=>{
+ if(!playing&&current===steps.length-1)showStep(0);
+ play(!playing);
+};
+$('watch').onclick=()=>{showStep(0);play(true)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(!e.isIntersecting)play(false)}).observe(demo);
+function filterRows(){
+ const items=[...document.querySelectorAll('.item')];
+ for(const row of items)row.hidden=($('filter').value!==''&&!row.dataset.status.split(' ').includes($('filter').value))||
+   !(row.textContent+' '+row.dataset.component).toLowerCase().includes($('search').value.trim().toLowerCase());
+ if($('nothing'))$('nothing').hidden=items.some(x=>!x.hidden);
+}
+$('search').oninput=$('filter').onchange=filterRows;
+if($('clear'))$('clear').onclick=()=>{$('search').value=$('filter').value='';$('filter').dispatchEvent(new Event('change'))};
+</script>
+<script>{% include 'intake.js' %}</script>
+<script>{% include 'landing.js' %}</script>
+</body></html>
