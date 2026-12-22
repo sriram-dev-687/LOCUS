@@ -43,7 +43,7 @@ severity_hints: {risk: "Delayed writes during a volume change"}
 [{"component":"sink","timestamp":"2026-12-01T09:45:00Z","kind":"volume","target":"storage/limits.yaml"}]
 ```
 
-5. Run `uv run python -m core.cli run --incident incidents/volume-demo` in mock mode. Expect storage, sink, a config difference and a proposal targeting storage/limits.yaml. Equalize the two capacities in a separate synthetic case and confirm the leading hypothesis is rejected.
+5. Run `uv run python -m core.cli run --incident incidents/volume-demo` with Ollama running. Expect storage, sink, a config difference and a proposal targeting storage/limits.yaml. Equalize the two capacities in a separate synthetic case and confirm the leading hypothesis is rejected.
 
 ## Predicate reference
 
