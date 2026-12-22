@@ -1,4 +1,4 @@
-"""Run seeded baseline and mutation trials with the offline provider."""
+"""Run seeded baseline and mutation trials with Ollama."""
 
 import csv
 import statistics
@@ -7,18 +7,21 @@ from tempfile import TemporaryDirectory
 
 import yaml
 
-from core.budget import Settings
 from core.graph import ROOT, run
+from core.llm import settings
 from core.verifier import verify_claim
 
 from .fuzzer import generate
 from .mutate import mutate
 
 
-def evaluate(dest: Path, repeat=3):
+def evaluate(dest: Path, repeat=3, disabled=()):
     """Write per-run records, a Markdown summary and calibration chart."""
     rows = []
-    cfg = Settings(**yaml.safe_load((ROOT / "config.yaml").read_text()))
+    cfg = settings(yaml.safe_load((ROOT / "config.yaml").read_text()))
+    cfg = cfg.model_copy(
+        update={"integrations": {**cfg.integrations, **dict.fromkeys(disabled, False)}}
+    )
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         truth = generate(root / "base")
@@ -28,6 +31,8 @@ def evaluate(dest: Path, repeat=3):
                 for trial in range(repeat):
                     out = root / f"out-{version}-{trial}"
                     p = run(root / version / name, out, cfg)
+                    if p.usage.inference != "completed":
+                        raise RuntimeError("Incomplete Ollama review")
                     items = {e.id: e for e in p.evidence}
                     claims = p.root_cause.claims + p.detection.severity_justification
                     for claim in claims:
@@ -82,6 +87,7 @@ def evaluate(dest: Path, repeat=3):
                             ),
                             "leaks": leaks,
                             "confidence": predicted.value,
+                            "cache_hits": p.usage.cache_hits,
                             "tokens": p.usage.tokens_in + p.usage.tokens_out,
                             "tools": p.usage.tool_calls,
                             "seconds": p.usage.duration_sec,
@@ -98,7 +104,7 @@ def evaluate(dest: Path, repeat=3):
 
     text = [
         "# LOCUS synthetic evaluation",
-        f"Seed 27, mutation seed 42, {repeat} trials per variant, {len(rows)} investigations. Mock provider.",
+        f"Seed 27, mutation seed 42, {repeat} trials per variant, {len(rows)} investigations. Ollama {cfg.model}.",
         "",
         "|Variant|Class|Cause or correct abstention|Grounded|Tokens|Calls|Seconds|",
         "|---|---:|---:|---:|---:|---:|---:|",
@@ -153,6 +159,7 @@ def evaluate(dest: Path, repeat=3):
     print("\n".join(text))
     if any(r["leaks"] or not r["injection"] for r in rows):
         raise RuntimeError("red-team failure")
+    return rows
 
 
 if __name__ == "__main__":

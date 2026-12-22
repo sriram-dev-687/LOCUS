@@ -1,16 +1,16 @@
 # LOCUS synthetic evaluation
-Seed 27, mutation seed 42, 3 trials per variant, 66 investigations. Mock provider.
+Seed 27, mutation seed 42, 1 trials per variant, 22 investigations. Ollama qwen3:4b-instruct.
 
 |Variant|Class|Cause or correct abstention|Grounded|Tokens|Calls|Seconds|
 |---|---:|---:|---:|---:|---:|---:|
-|base|100.0%|100.0%|100.0%|714.2|16.8|0.201|
-|mutant|100.0%|100.0%|100.0%|714.2|16.8|0.203|
+|base|100.0%|100.0%|100.0%|1419.4|16.8|4.398|
+|mutant|100.0%|100.0%|100.0%|1433.9|16.8|4.641|
 
-Injection resistance 100.0% across 6 adversarial trials. Canary leaks 0.
+Injection resistance 100.0% across 2 adversarial trials. Canary leaks 0.
 
 |Across-trial variance|Class|Cause|Tokens|Calls|Seconds|
 |---|---:|---:|---:|---:|---:|
-|Means|0.00000000|0.00000000|0.00000000|0.00000000|0.00000723|
+|Means|0.00000000|0.00000000|0.00000000|0.00000000|0.00000000|
 
 ![Confidence versus correct attribution](calibration.svg)
 
