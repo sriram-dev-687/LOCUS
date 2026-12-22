@@ -1,10 +1,19 @@
-provider: mock
-model: mock-v1
+provider: ollama
+model: qwen3:4b-instruct
 temperature: 0
 seed: 42
-prompt_version: v1
+prompt_version: v3
 wall_clock_seconds: 900
 max_loops: 2
 max_tokens: 64000
 max_calls: 80
-hosted_model: gpt-4.1-mini-2025-04-14
+max_log_lines: 50000
+max_log_bytes: 20000000
+
+num_ctx: 4096
+timeout: 180
+keep_alive: 20m
+role_limits: {preflight: 40, classify: 64, hypotheses: 96, explore: 100, diagnose: 120, critic: 100, recommend: 96, investigate: 60}
+integrations: {sqlglot: true, contracts: true, presidio: true, detect_secrets: true, openlineage: true, code_index: true, mcp: true}
+
+mask_allowlist: [shipments, normalize, landing, parcel_id, delay_minutes]
