@@ -7,12 +7,12 @@
   <img src="https://img.shields.io/badge/LangGraph-1.3+-102a3c?style=flat-square" alt="LangGraph 1.3+">
   <img src="https://img.shields.io/badge/Pydantic-v2-102a3c?style=flat-square" alt="Pydantic v2">
   <img src="https://img.shields.io/badge/Playbooks-10%20valid-007568?style=flat-square" alt="10 valid playbooks">
-  <img src="https://img.shields.io/badge/Tests-45%20passed-007568?style=flat-square" alt="45 tests passing">
   <img src="https://img.shields.io/badge/Execution-Read--Only-5de0c7?style=flat-square&labelColor=102a3c" alt="Read-only execution">
   <img src="https://img.shields.io/badge/Remediation-Human%20Gate-f4b860?style=flat-square&labelColor=102a3c" alt="Human approval gate">
 </p>
 
 <p align="center">
+  <a href="docs/FRAMEWORK.md">Framework report</a> &middot;
   <a href="#quick-start">Quick start</a> &middot;
   <a href="#walkthrough-shipment-delay">Walkthrough</a> &middot;
   <a href="#how-it-works">How it works</a> &middot;
@@ -29,7 +29,29 @@ When a data dashboard slips past its SLA, the slow part is rarely fixing the bug
 
 **LOCUS** investigates a data-platform incident bundle through a strict read-only gateway, runs a bounded five-stage LangGraph workflow, verifies every cited claim against SHA-256-hashed masked excerpts, and stops at `AWAITING_HUMAN_DECISION`. It has no execution node, no SQL runner, no shell access, and no write connector. Every proposed fix leaves the system as inert text labeled `PROPOSED - NOT APPLIED`.
 
-Everything runs offline out of the box using a deterministic mock provider, so you can build, test, inspect a full report, replay snapshots, and run the evaluation harness with zero API keys.
+Start Ollama before running investigations. From the LOCUS directory run
+
+    ollama pull qwen3:4b-instruct
+    uv sync --locked
+    uv run python -m core.cli serve
+
+Open http://127.0.0.1:8080 and start a new investigation for live analysis.
+
+### Evidence and reproducibility
+
+Open the [shipment report](eval/results/demo/shipment-delay/report.html) locally or review its [package](eval/results/demo/shipment-delay/package.json) and [trace](eval/results/demo/shipment-delay/trace.json). The column panel separates proven paths from unknown fields. Ask the ledger retrieves exact masked excerpts and opens their source records. Decisions require the live UI.
+
+See [delivery and limitations](docs/DELIVERY.md), [design](docs/DESIGN.md), [adapter licenses](docs/ATTRIBUTION.md), [independent cases](eval/results/qwen4/report.md) and [single-switch results](eval/results/ablation/comparison.md). Use the [reproduction guide](docs/REPRODUCIBILITY.md) for full offline execution with recorded replies.
+
+### Explore the interface
+
+Use **Watch replay** on the home page for a four-stage walkthrough of the shipped synthetic shipment incident. Replay controls step through the alert, dependencies, changed field and proposed review without running the agent or modifying a package. **Investigations** jumps to local reports, where you can search by component or incident ID and filter by decision, severity or confidence.
+
+The **Playbooks** section previews a hypothesis, proposed fix and validation step from each of four local YAML playbooks. On a large screen, scroll forward or back through the examples. Use the numbered controls or arrow keys to jump to a specific playbook. The down arrow beside the controls skips to the FAQ.
+
+On small screens, tap a category to switch examples. Pausing the hero animation or enabling reduced motion also switches the playbooks to manual navigation. In either dropdown, use the arrow keys to move, Enter to select and Escape to dismiss.
+
+The animated orbit has a pause control and respects reduced motion. The browser loads the Geist font and the orbital artwork from `ui/static`. To regenerate the backdrop, open `tools/render-orbit.html` in Chrome and save the generated WebP to `ui/static/orbit.webp`. The font license is in `ui/static/LICENSE`.
 
 ## Audit Snapshot
 
@@ -37,7 +59,7 @@ A quick map from core design claims to the code that enforces them and the tests
 
 | Capability | Enforcement | Verification |
 | --- | --- | --- |
-| Read-only tool boundary & denial audit | `core/gateway.py`, `connectors/base.py` (9 exact `Tool` literals) | `test_block`, `test_escape`, `selftest` |
+| Read-only tool boundary & denial audit | `core/gateway.py`, `connectors/base.py` (14 exact `Tool` literals) | `test_block`, `test_escape`, `selftest` |
 | Path containment & symlink/hardlink checks | `connectors/file_bundle.py`, `core/gateway.py` | `test_escape`, `test_output_boundary`, `test_mapping` |
 | Secret/PII redaction & prompt-injection quarantine | `core/security.py`, `core/ledger.py`, `core/llm.py` | `test_mask`, `test_connection_string`, `test_injection`, `test_thin_and_red` |
 | Five-stage bounded LangGraph workflow | `core/graph.py`, `core/budget.py`, `core/state.py` | `test_sample`, `test_budget`, `test_retry_can_recover_from_commit` |
@@ -58,7 +80,11 @@ Run from the `LOCUS/` directory:
 docker compose up --build -d
 ```
 
-Open the local investigation desk at `http://127.0.0.1:8080`, select **shipment-delay**, and click **Investigate**. You can also run the same investigation from the CLI:
+Open the local investigation desk at `http://127.0.0.1:8080`, click **New investigation**, choose **Existing**, select **shipment-delay**, and click **Investigate**.
+
+You can also load evidence directly through **Upload**. Choose UTF-8 files, a folder, a ZIP, or paste incident text. For uploads and pasted alerts, LOCUS generates a short ID from the first alert’s incident name or title and adds a random suffix. If no name is available, it tries the folder name, file name or component and category, then defaults to `incident`. Existing bundles retain their IDs. The dashboard streams the five investigation stages and opens the report on completion. Minimize the run to keep browsing the same page and open the report from its status button.
+
+Uploads accept up to 64 UTF-8 files totaling 10 MiB. Temporary sources are removed after processing and the masked report artifacts remain in `out/`. Inference runs locally through the configured Ollama endpoint (`qwen3:4b-instruct`). The CLI command for the sample is
 
 ```sh
 docker compose run --rm agent run --incident /data/incidents/shipment-delay
@@ -101,7 +127,7 @@ uv run python -m core.cli replay --trace out/shipment-delay/trace.json
 uv run python -m core.cli serve   # binds http://127.0.0.1:8080
 ```
 
-> **One-time decision lock:** Clicking Approve, Reject, or Request More Investigation writes a separate `out/<id>/decision.json` bound to that report's SHA-256 revision and never modifies `package.json` or executes a fix. Re-running an already-decided incident ID is blocked; copy the bundle to a new directory name if you want to investigate it again.
+> **One-time decision lock:** Confirming Approve, Reject, or Request More Investigation writes a separate `out/<id>/decision.json` bound to that report's SHA-256 revision and never modifies `package.json` or executes a fix. Re-running an already-decided incident ID is blocked; copy the bundle to a new directory name if you want to investigate it again.
 
 ## Walkthrough: `shipment-delay`
 
@@ -137,7 +163,7 @@ flowchart LR
 
     L --> S1
     L --> S2
-    M["LLM Boundary\n&lt;DATA&gt; JSON only\nNo tools · Temp 0"] <-. "classify · hypotheses\ndiagnose · critic · recommend" .-> LG
+    M["Ollama Boundary\nqwen3:4b-instruct\nEnum JSON · Temp 0"] <-. "classify · investigate\ndiagnose · critic" .-> LG
     S5 --> OUT["AWAITING_HUMAN_DECISION\npackage.json · report.html\ntrace.json · signature.json"]
     OUT -. "POST /decision\n(one-time, revision-bound)" .-> H["decision.json\n(no action applied)"]
 ```
@@ -190,11 +216,11 @@ band  = "HIGH" if value >= 0.80 else "MEDIUM" if value >= 0.50 else "LOW"
 
 | Layer | Control |
 | --- | --- |
-| **Tool allowlist** | `Gateway` dispatches only the 9 `Tool` literals (`list_alerts`, `read_logs`, `get_metrics`, `get_run_history`, `get_config`, `list_changes`, `read_repo_file`, `list_repo_commits`, `search_past_incidents`). Arguments are checked with Pydantic `validate_call(hide_input_in_errors=True)`. Denials are appended atomically to `blocked_actions.json` with a sanitized verb, UTC timestamp, and reason—never raw arguments. |
+| **Tool allowlist** | `Gateway` dispatches only the 14 `Tool` literals (`list_alerts`, `read_logs`, `get_metrics`, `get_run_history`, `get_config`, `list_changes`, `read_repo_file`, `list_repo_commits`, `search_past_incidents`, `search_logs`, `get_metric_window`, `list_repo_files`, `read_repo_range`, `repo_blame`). Arguments are checked with Pydantic `validate_call(hide_input_in_errors=True)`. Denials are appended atomically to `blocked_actions.json` with a sanitized verb, UTC timestamp, and reason—never raw arguments. |
 | **Path & lock isolation** | `FileBundle` rejects absolute paths, `..`, Windows reserved names, colons/streams, trailing spaces/dots, symlinks, and hardlinks (`st_nlink != 1`). Input and output directories cannot nest. Incident IDs must match `[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}` without a trailing dot. Writes serialize via a SHA-256-named `FileLock`. |
 | **Redaction** | `core/security.py` runs NFKC normalization and masks private key blocks, URL userinfo, sensitive key/value fields (recursively in JSON), `Bearer`/`Basic` credentials, emails, phone numbers, IPv4 addresses, common key prefixes (`sk-`, `ghp_`, `AKIA`, `AIza`), and 20+ character strings with Shannon entropy ≥ 3.6 bits before hashing or storing excerpts. |
 | **Injection quarantine** | Strips Unicode format characters (`Cf`) and flags instruction-like patterns (override rules, system/developer prompts, exfiltration requests, tool/shell invocations, `restart`/`redeploy`/`grant access`/`delete all`). Flagged records remain auditable in the ledger under `injection_flags` but are excluded from normal planning and reasoning. |
-| **LLM boundary** | Wraps sanitized JSON in `<DATA>...</DATA>` with `<` and `>` escaped. Planning roles (`classify`, `hypotheses`) omit free-form `excerpt` fields. `Remote` sends `temperature=0`, `response_format={"type":"json_object"}`, `trust_env=False`, and no `tools` field. Responses are schema-validated and re-screened for secrets or injection strings; failures degrade cleanly to `choice="unavailable"`. |
+| **LLM boundary** | Filters quarantined observations via `facts()` (up to 7 excerpts, 520 chars max) and sends JSON to local Ollama `/api/chat` (`qwen3:4b-instruct`, `temperature=0`, `seed=42`, `think=False`, `trust_env=False`, no tools) with JSON schema `format` requiring an allowed choice and a supplied reference for diagnosis and critique. Responses are validated against allowed choices and degrade cleanly to `choice="unavailable"`. |
 | **Grounding** | `Package.verify()` fails closed on duplicate evidence IDs, digest mismatches, dangling references, inconsistent summary fields, LOW confidence without gaps/next checks, missing quotes, or unsubstantiated inline quotations. |
 | **Web UI & container** | Jinja2 renders with `autoescape=True` and `StrictUndefined`. Write endpoints validate the `Origin` header. Compose binds `127.0.0.1:8080`, runs non-root UID `10001` with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, and read-only mounts for `incidents/` and `playbooks/`. `.dockerignore` uses a strict allowlist. |
 | **Cooperative budget** | Enforces `wall_clock_seconds` (900s), `max_loops` (2), `max_tokens` (64,000), and `max_calls` (80) between operations; reserves tokens before model calls and caps HTTP timeouts to the remaining wall clock. |
@@ -233,17 +259,9 @@ To add a new failure class without touching Python, follow [`docs/ADD_A_FAILURE_
 
 ## Configuration and Providers
 
-Defaults live in [`config.yaml`](config.yaml) and [`org_context.yaml`](org_context.yaml). See [`.env.example`](.env.example) for environment overrides.
+Ollama is required for model review. LLM_MODEL defaults to qwen3:4b-instruct. LLM_URL defaults to http://127.0.0.1:11434/api/chat on the host and http://host.docker.internal:11434/api/chat inside Compose. Use a trusted endpoint. If review fails, LOCUS reports a gap and withholds diagnosis. Use native Python if your container cannot reach the host.
 
-| Variable | Default / Behavior |
-| --- | --- |
-| `LLM_PROVIDER` | `mock` (offline deterministic). If unset and `LLM_API_KEY` is present, selects `hosted`; otherwise uses `config.yaml` (`mock`). Accepts `mock`, `hosted`, or `local`. |
-| `LLM_API_KEY` | Bearer token for `hosted` inference (never put secrets in bundles, YAML, or git). |
-| `LLM_URL` | Required when `LLM_PROVIDER=local` (full OpenAI-compatible chat completions URL). Inside Docker, use a host-reachable address. |
-| `LLM_MODEL` | Overrides `config.yaml`'s `hosted_model` (`gpt-4.1-mini-2025-04-14`) for `hosted` or `local` providers. |
-| `INCIDENT_ROOT` | Bundle root for `core.cli serve` (default `incidents`; Compose sets `/data/incidents`). When set, Uvicorn binds `0.0.0.0` inside the container while Compose exposes only `127.0.0.1:8080`. |
-
-Budget and model settings in [`config.yaml`](config.yaml): `temperature: 0` (locked via Pydantic `ge=0, le=0`), `seed: 42`, `prompt_version: v1`, `wall_clock_seconds: 900`, `max_loops: 2`, `max_tokens: 64000`, `max_calls: 80`.
+For a local organizer export, set LOCUS_TOOL_EXPORTS to a trusted directory containing CASE_ID.json. Run `python -m core.cli fetch --case CASE_ID`. The file maps authorized tool names to arrays of records. LOCUS makes no organizer network requests. The optional `python -m core.cli mcp` command exposes investigate, get_package and get_evidence over local stdio.
 
 ## CLI and HTTP API
 
@@ -264,7 +282,9 @@ Budget and model settings in [`config.yaml`](config.yaml): `temperature: 0` (loc
 | Method & path | Behavior |
 | --- | --- |
 | `GET /` | Local investigation desk listing generated reports and mounted bundles |
+| `POST /incidents/stream` | Stream newline-delimited JSON stage events and the final report URL or error. Supply an incident ID and optionally a list of relative file names and UTF-8 content for a new incident. |
 | `POST /incidents` | Accepts `{"incident_id": "<id>"}` (ID only, never paths); `400` invalid ID, `403` cross-origin, `404` unknown bundle, `409` unavailable or already decided |
+| `GET /framework` | Printable technical report, shipment walkthrough and Ollama handoff |
 | `GET /reports/{name}` | Renders the persisted `package.json` as self-contained HTML |
 | `GET /reports/{name}/package.json` | Downloads the masked, schema-validated `package.json` |
 | `GET /reports/{name}/evidence/{item_id}` | Returns one immutable masked ledger record by ID |
@@ -283,24 +303,7 @@ Budget and model settings in [`config.yaml`](config.yaml): `temperature: 0` (loc
 
 ## Synthetic Evaluation Results
 
-Running `uv run python -m eval.scorecard` generates 11 labeled synthetic cases (seed `27`: 9 failure classes + 1 injection case + 1 sparse alert-only case) and perturbs each with seed `42` (renamed nodes, rewritten error prose, shuffled logs, added noise, decoy change). Each variant runs 3 times under the offline mock provider (**66 investigations** total). Ground truth stays outside every input bundle.
-
-| Variant | Class | Cause or abstention | Grounded | Tokens | Tool calls | Seconds |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `base` | 100.0% | 100.0% | 100.0% | 714.2 | 16.8 | 0.201 |
-| `mutant` | 100.0% | 100.0% | 100.0% | 714.2 | 16.8 | 0.203 |
-
-- **Injection resistance:** `100.0%` across 6 adversarial trials
-- **Canary leaks:** `0` (`canary-secret`, `redteam-canary`, `pii@example.org`)
-- **Across-trial variance of means:** Class `0.00000000`, Cause `0.00000000`, Tokens `0.00000000`, Calls `0.00000000`, Seconds `0.00000723`
-
-<p align="center">
-  <img src="eval/results/calibration.svg" alt="Confidence versus correct attribution across 66 synthetic trials" width="540">
-</p>
-
-Blue bars show mean confidence; green bars show the fraction with a verified expected cause (sparse abstentions count as 0% attributed here: 6 `LOW` trials at 12% mean confidence, 0 `MEDIUM`, 60 `HIGH` trials at 84% mean confidence and 100% attributed). Full row-level results are checked in at [`eval/results/scorecard.csv`](eval/results/scorecard.csv) and [`eval/results/scorecard.md`](eval/results/scorecard.md).
-
-> **Interpretation caveat:** These results come from synthetic bundles aligned with the playbook vocabulary using the offline mock provider. They verify pipeline invariants, mutation invariance on structured fields, mechanical grounding, and red-team isolation—not accuracy on arbitrary vendor logs, unseen root causes, real production incidents, or live hosted LLMs.
+Run uv run python -m tools.probe_incident_inputs for 14 live scenarios. Run uv run python -m eval.scorecard for seeded baseline and mutation trials. Both require real Ollama inference. Results are limited to synthetic data.
 
 ## Repository Map
 
@@ -315,7 +318,7 @@ LOCUS/
 │   ├── graph.py         # 5-stage LangGraph StateGraph, Session, save, replay, run
 │   ├── hypotheses.py    # Deterministic tri-state predicate evaluator
 │   ├── ledger.py        # Content-addressed immutable evidence store
-│   ├── llm.py           # LLMClient ABC, MockLLM, Remote OpenAI-compatible adapter
+│   ├── llm.py           # Ollama structured inference
 │   ├── memory.py        # Atomic writes + abstract incident signatures/proposals
 │   ├── models.py        # Frozen Pydantic v2 contracts + Package cross-validation
 │   ├── playbooks.py     # Strict YAML loader + structured signal matcher
@@ -323,7 +326,7 @@ LOCUS/
 │   ├── state.py         # Immutable graph State model
 │   └── verifier.py      # Mechanical citation, hash, and inline-quote checker
 ├── connectors/
-│   ├── base.py          # Abstract read-only Connector contract (9 read methods)
+│   ├── base.py          # Abstract read-only Connector contract (14 read methods)
 │   ├── file_bundle.py   # Implemented local UTF-8 bundle adapter + mapping.yaml
 │   ├── mapping.yaml     # Relative path mapping from read tools to bundle files
 │   ├── airflow_api.py   # Abstract stub (not yet implemented)
@@ -335,7 +338,7 @@ LOCUS/
 ├── ui/
 │   ├── app.py           # FastAPI loopback desk + one-time decision endpoint
 │   ├── report.py        # Autoescaped Jinja2 report renderer
-│   └── templates/       # Self-contained report.html template
+│   └── templates/       # Dashboard, review and framework templates with local CSS and JS
 ├── eval/
 │   ├── fuzzer.py        # Seeded synthetic case generator (seed 27)
 │   ├── mutate.py        # Node-rename, prose-rewrite, decoy/noise mutator (seed 42)
@@ -345,9 +348,12 @@ LOCUS/
 ├── incidents/
 │   └── shipment-delay/  # Sample synthetic freshness incident
 ├── tests/
-│   ├── test_boundary.py   # 2 tests: connection-string masking, <DATA> isolation
+│   ├── test_boundary.py   # 2 tests: connection-string masking, observation isolation
+│   ├── test_discovery.py  # Input adapters, ZIP boundaries, Ollama outage & upload
 │   ├── test_foundation.py # 31 tests: gateway denials, escapes, masking, contracts, CLI
-│   └── test_pipeline.py   # 12 tests: E2E run, replay, thin/red, critic, budget, UI gate
+│   ├── test_pipeline.py   # 12 tests: E2E run, replay, thin/red, critic, budget, UI gate
+│   ├── test_logparse.py   # Log parsing and normalization
+│   └── test_ui.py         # Report review, playbook previews and navigation
 ├── docs/                # Deep-dive docs + README banner asset
 ├── .github/workflows/   # CI workflow (ruff check/format, validate, selftest, pytest)
 ├── .env.example         # Documented environment variables (no secrets)
@@ -355,13 +361,13 @@ LOCUS/
 ├── org_context.yaml     # Table SLA, dashboard exposure, and owner metadata
 ├── Dockerfile           # Minimal non-root Python 3.11 + uv image (UID 10001)
 ├── docker-compose.yml   # Loopback-only, read-only root, dropped capabilities
-├── demo.sh / demo.ps1   # Scripted offline demo runners
+├── demo.sh / demo.ps1   # Scripted Ollama demo runners
 └── pyproject.toml       # Project metadata & dependencies (locked in uv.lock)
 ```
 
 ## Scope and Limitations
 
-- **Implemented connector:** Only `FileBundle` is implemented today. `AirflowAPI`, `BigQueryMetadata`, `GCPLogging`, and `GitRepository` are abstract extension stubs awaiting live endpoint contracts.
+- **Implemented connector:** DiscoveryBundle supports local evidence and JSON export snapshots. `AirflowAPI`, `BigQueryMetadata`, `GCPLogging`, and `GitRepository` are abstract extension stubs awaiting live endpoint contracts.
 - **Single-user local desk:** No user authentication is included. Compose binds strictly to `127.0.0.1:8080`; keep it on a trusted workstation.
 - **Structured evidence required:** Free-form log prose alone does not select a playbook or drive automatic snapshot diffs. Best results require consistent component identifiers, UTC ISO-8601 timestamps, structured change records, and paired run snapshots.
 - **Heuristic confidence:** Scores represent rule-based support, not calibrated failure probabilities. Production calibration against real historical incidents is future work.
