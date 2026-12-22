@@ -50,6 +50,15 @@ def selftest() -> None:
                 raise RuntimeError("audit missing")
         else:
             raise RuntimeError("gateway allowed restart")
+    import yaml
+
+    from .llm import preflight, settings
+
+    cfg = settings(yaml.safe_load((ROOT / "config.yaml").read_text()))
+    digest = preflight(cfg)
+    print(
+        f"PASS Ollama structured output, canary and context {cfg.num_ctx} for {cfg.model} {digest[:12]}"
+    )
     count = validate_playbooks(ROOT / "playbooks")
     print(f"PASS gateway, audit, masking. Installed playbooks validated: {count}")
 
@@ -63,9 +72,25 @@ def main() -> None:
     for name in ("selftest", "validate-playbooks", "export-schemas"):
         commands.add_parser(name)
     commands.add_parser("serve")
+    commands.add_parser("mcp")
+    commands.add_parser("fetch").add_argument("--case", required=True)
     args = parser.parse_args()
     command = args.command
-    if command == "selftest":
+    if command == "mcp":
+        from integrations.mcp_server import server
+
+        server().run(transport="stdio")
+    elif command == "fetch":
+        from connectors.transport import fetch_snapshot, stage
+
+        from .graph import run
+
+        with TemporaryDirectory() as tmp:
+            entries = fetch_snapshot(args.case)
+            folder = Path(tmp) / args.case
+            stage(folder, entries)
+            print(run(folder, create_only=True).incident_id)
+    elif command == "selftest":
         selftest()
     elif command == "export-schemas":
         export_schemas()
@@ -79,10 +104,19 @@ def main() -> None:
 
         import uvicorn
 
+        container = bool(os.getenv("INCIDENT_ROOT"))
         uvicorn.run(
             "ui.app:app",
-            host="0.0.0.0" if os.getenv("INCIDENT_ROOT") else "127.0.0.1",
+            host="0.0.0.0" if container else "127.0.0.1",
             port=8080,
+            reload=not container,
+            reload_dirs=[
+                str(ROOT / name)
+                for name in ("core", "ui", "connectors", "integrations", "playbooks")
+                if (ROOT / name).is_dir()
+            ]
+            if not container
+            else None,
         )
     else:
         from .graph import replay, run
@@ -97,11 +131,27 @@ def main() -> None:
             if command == "run"
             else sorted(p for p in args.dir.iterdir() if p.is_dir())
         )
+        summary = []
         for path in paths:
             p = replay(path) if command == "replay" else run(path)
+            summary.append(
+                {
+                    "incident": p.incident_id,
+                    "class": p.detection.failure_class,
+                    "assessment": p.detection.assessment,
+                    "severity": p.detection.severity,
+                    "confidence": p.summary.confidence.value,
+                    "cause": p.summary.why,
+                }
+            )
             print(
                 f"{p.incident_id:24} {p.detection.failure_class:16} {p.detection.severity:9} {p.summary.confidence.value:<11.2f} {p.usage.tool_calls:<7} {p.usage.duration_sec:.2f}s"
             )
+        if command == "run-all":
+            from .memory import atomic
+
+            (ROOT / "out").mkdir(exist_ok=True)
+            atomic(ROOT / "out/batch-summary.json", json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,16 +1,18 @@
 """Five-stage LangGraph workflow. Only package artifacts are writable."""
 
 import json
+import os
 from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
+import httpx
 import jsonschema
 import yaml
 from filelock import FileLock
 from langgraph.graph import END, START, StateGraph
 
-from connectors.file_bundle import FileBundle
+from connectors.discovery import DiscoveryBundle
 
 from . import llm
 from .budget import Budget
@@ -28,11 +30,10 @@ from .models import (
     RootCause,
     Security,
     Summary,
-    Template,
     Usage,
 )
 from .playbooks import candidates, load
-from .security import mask, quarantine
+from .security import mask
 from .state import State
 from .verifier import verify_claim
 
@@ -43,21 +44,64 @@ STAGES = ("OBSERVE_DETECT", "INVESTIGATE", "DIAGNOSE", "RECOMMEND", "PACKAGE")
 class Session:
     """All mutable runtime resources belong to a single invocation."""
 
-    def __init__(self, source, out, cfg):
+    def __init__(self, source, out, cfg, on_stage=None, connector=None, deeper=False):
+        self.on_stage = on_stage
+        self.deeper = deeper
+        self.deeper_note: str | None = None
         self.budget = Budget(cfg)
         self.cfg = cfg
-        self.client = llm.client_for(cfg)
+        self.inferred = False
+        self.failures = set()
+        if cfg.max_tokens > 128 and os.getenv("LOCUS_CACHE_ONLY") != "1":
+            try:
+                self.budget.digest = llm.preflight(cfg, force=False)
+                self.budget.prepared = True
+                self.budget.start = monotonic()
+            except (ValueError, OSError, KeyError, TypeError, httpx.HTTPError) as exc:
+                reason = (
+                    str(exc)
+                    if str(exc)
+                    in {
+                        "generation truncated",
+                        "context near capacity",
+                        "canary check failed",
+                        "loaded context too small",
+                        "Ollama model missing",
+                    }
+                    else "invalid or inaccessible model response"
+                )
+                self.failures.update(
+                    {"Model review unavailable", f"Model preflight failed: {reason}"}
+                )
         self.books = load(ROOT / "playbooks")
         self.steps = []
+        self.queried = set()
         self.name = source.name
-        self.g = Gateway(FileBundle(source, memory=out), out, self.name)
+        self.bundle = (
+            connector
+            if connector is not None
+            else DiscoveryBundle(
+                source,
+                memory=out,
+                max_log_lines=cfg.max_log_lines,
+                max_log_bytes=cfg.max_log_bytes,
+            )
+        )
+        if isinstance(self.bundle, DiscoveryBundle):
+            self.bundle.flags = cfg.integrations
+        self.g = Gateway(self.bundle, out, self.name)
         self.folder = self.g.audit.parent
         self.ledger = self.g.ledger
+        from integrations.masking import Masker
+
+        self.ledger.masker = Masker(cfg.integrations, cfg.mask_allowlist)
         self.retry = False
-        self.failures = set()
+        self.ingestion_gaps: list[str] = []
 
     def log(self, step, **fields):
         """Record a sanitized event with cumulative usage."""
+        if self.on_stage and step in STAGES:
+            self.on_stage(step)
         self.steps.append(
             dict(
                 step=step,
@@ -87,10 +131,16 @@ class Session:
 
     def ask(self, role, context, items):
         """Request constrained interpretation without granting access to dispatch."""
-        result = llm.advise(self.client, role, context, items, self.budget)
+        if "Model review unavailable" in self.failures:
+            return llm.Advice(choice="unavailable")
+        safe = [e for e in items if not e.quarantined]
+        result = llm.advise(self.cfg, role, context, safe, self.budget)
+        if result.choice != "unavailable":
+            self.inferred = True
         self.log(
             "model",
             role=role,
+            reference=result.reference,
             choice=result.choice
             if result.choice
             in [*context.get("choices", []), "survive", "refute", "unavailable"]
@@ -99,6 +149,7 @@ class Session:
         )
         if result.choice == "unavailable":
             self.failures.add("Model review unavailable")
+            self.failures.update(self.budget.gaps)
         return result
 
     def observe(self, s: State):
@@ -134,17 +185,98 @@ class Session:
         org_entry = self.ledger.add("get_config", "org_context.yaml", json.dumps(org))
         org = json.loads(org_entry.excerpt)
         self.c = Correlation(events, org, org_entry)
-        choices = candidates(self.books, self.c.local + self.c.alerts)
+        from integrations.analysis import analyze
+
+        analyze(self, org)
+        choices = candidates(self.books, self.c.local + self.c.alerts, self.c)
+        if self.c.assessment in {"false alarm", "recovered"}:
+            choices = ["unknown"]
+        elif choices == ["unknown"] and self.c.real is True:
+            choices = list(self.books)
         pick = self.ask(
-            "classify", {"choices": choices}, [e.item for e in self.c.alerts]
+            "classify",
+            {
+                "choices": choices,
+                "component": self.c.node,
+                "changed": [k for k, (old, new) in self.c.diff.items() if old != new],
+            },
+            [self.c.seed.item, self.c.first.item]
+            + [
+                e.item
+                for e in self.c.changes + self.c.local
+                if e.status in {"error", "failed"} or e in self.c.changes
+            ][:5],
         ).choice
+        if pick not in choices:
+            pick = "unknown" if "unknown" in choices else choices[0]
         self.book = self.books[pick if pick in choices else choices[0]]
         self.log("playbook", name=self.book.failure_class, version=self.book.version)
+        self.assess_groups(org, org_entry)
+        from .reasoning import analyze as check_path
+
+        verified, self.path_gaps = check_path(self.c)
+        self.analysis.update(verified)
         self.key = signature(self.c, self.book)
         return {
             "detection": self.c.detect(self.book),
             "evidence": tuple(self.ledger.items.values()),
         }
+
+    def assess_groups(self, org, org_entry):
+        """Triage independent groups without mixing evidence into the lead diagnosis."""
+        for group, (_, members) in zip(self.c.others, self.c.secondary, strict=True):
+            if group["assessment"] != "requires investigation":
+                continue
+            if not self.budget.allow():
+                group["assessment"] = "budget exhausted"
+                continue
+            c = Correlation(members, org, org_entry)
+            choices = candidates(self.books, c.local + c.alerts, c)
+            book = self.books[choices[0]]
+            group.update(
+                assessment=c.assessment,
+                severity=c.detect(book).severity,
+                first=c.node,
+                family=book.failure_class,
+            )
+            if not c.real:
+                continue
+            ids = {e.item.id for e in members}
+
+            def scoped(tool, scope=ids, **args):
+                return [e for e in self.read(tool, **args) if e.id in scope]
+
+            checks = investigate(book, c, scoped)
+            leader = checks[0]
+            group["cause"] = "Cause unresolved"
+            if (
+                leader.status == "confirmed"
+                and not any(h.status == "confirmed" for h in checks[1:])
+                and c.good
+                and c.bad
+                and leader.id == book.hypothesis_templates[0].id
+                and len({self.ledger.items[r.id].source for r in leader.evidence}) >= 2
+                and book.failure_class != "unknown"
+                and not getattr(self.bundle, "truncations", [])
+            ):
+                observations = [self.ledger.items[r.id] for r in leader.evidence]
+                verdict = self.ask(
+                    "critic",
+                    {
+                        "choices": ["survive", "refute"],
+                        "leader": leader.claim,
+                        "confirmed": True,
+                        "predictions": leader.predictions,
+                    },
+                    observations,
+                )
+                if verdict.choice == "survive":
+                    verify_claim(claim(leader.claim, observations), self.ledger.items)
+                    group.update(
+                        cause=leader.claim,
+                        references=" ".join(r.id for r in leader.evidence),
+                    )
+            self.log("secondary", group=group)
 
     def probe(self, s: State):
         """Run paired checks, then gather independent corroboration on retries."""
@@ -153,6 +285,7 @@ class Session:
             STAGES[1],
             diff=c.diff,
             templates={k: sorted(v) for k, v in c.templates.items()},
+            new_log_templates=c.new_log_templates,
             iteration=len(s.loops),
         )
         if not s.loops:
@@ -161,41 +294,44 @@ class Session:
                 for e in self.read("search_past_incidents", signature=self.key)
                 if event(e).data.get("incident_id") != self.name
             ]
+            from .predicates import signals
+
+            self.diagnostics = signals(self.book, c, self.read)
+            self.log("diagnostics", results=self.diagnostics)
             templates = {
                 t.id: {"statement": t.statement, "predictions": t.predictions}
                 for t in self.book.hypothesis_templates
             }
-            proposals = self.ask(
-                "hypotheses", {"templates": templates}, [c.first.item]
-            ).hypotheses
-            updated = []
-            for h in self.book.hypothesis_templates:
-                fields = proposals.get(h.id, {})
-                try:
-                    t = Template(
-                        id=h.id,
-                        checks=h.checks,
-                        statement=fields["statement"],
-                        predictions=fields["predictions"],
-                    )
-                    fact = quarantine(json.dumps(fields))
-                    if (
-                        len(t.predictions) != len(h.checks)
-                        or fact.flagged
-                        or fact.masked
-                    ):
-                        t = h
-                except (KeyError, ValueError):
-                    t = h
-                updated.append(t)
-            self.book = self.book.model_copy(update={"hypothesis_templates": updated})
-            self.log("opened", ids=list(templates))
-        else:
-            # Broaden a sparse change window to independently dated repository commits.
+            proposed = self.ask(
+                "hypotheses",
+                {"choices": list(templates), "templates": templates},
+                [c.first.item, c.seed.item],
+            )
+            self.log("opened", ids=list(templates), priority=proposed.choice)
+            self.priority_id = proposed.choice
+        if s.loops or (self.deeper and self.deeper_note is None):
+            # Broaden a sparse change window or run a human-requested deeper pass.
             commits = self.read("list_repo_commits")
             self.read("get_metrics")
             self.extra = commits
+            from .exploration import explore
+
+            note = explore(
+                self,
+                s.loops[-1] if s.loops else "Human requested deeper investigation",
+                exhaustive=self.deeper,
+            )
+            if self.deeper and note and self.deeper_note is None:
+                self.deeper_note = note
         hypotheses = investigate(self.book, c, self.read, getattr(self, "extra", ()))
+        if self.priority_id and not any(h.status == "confirmed" for h in hypotheses):
+            hypotheses.sort(
+                key=lambda h: (
+                    h.status != "confirmed",
+                    -len(h.evidence),
+                    h.id != self.priority_id,
+                )
+            )
         self.log("checked", hypotheses=[h.model_dump() for h in hypotheses])
         self.log("closed", ids=[h.id for h in hypotheses if h.status == "rejected"])
         return {
@@ -210,7 +346,19 @@ class Session:
         h = s.hypotheses[0]
         items = [self.ledger.items[r.id] for r in h.evidence]
         confirmed = h.status == "confirmed"
-        missing = sorted(self.failures)
+        missing = sorted(self.failures) + self.path_gaps
+        self.ingestion_gaps = [
+            f"Log truncated at {mask(t['locator'])[0]} ({t['reason']}: read {t['lines_read']} lines / {t['bytes_read']} bytes, limit {t['limit']})"
+            for t in getattr(self.bundle, "truncations", [])
+        ]
+        self.ingestion_gaps.extend(getattr(self.bundle, "gaps", []))
+        if self.c.unlinked and not self.c.bad:
+            self.ingestion_gaps.append(
+                "Dependency evidence linking the alert to separate failures at "
+                + ", ".join(self.c.unlinked[:6])
+            )
+        missing.extend(self.ingestion_gaps)
+        missing.extend(f + " masking unavailable" for f in self.ledger.masker.failures)
         if not (c.good and c.bad):
             missing.append("Paired successful and failed runs")
         if confirmed and h.id != self.book.hypothesis_templates[0].id:
@@ -275,18 +423,79 @@ class Session:
                 )
             }.values()
         )
-        explanation = self.ask("diagnose", {"leader": h.claim, "draft": draft}, support)
-        critic = self.ask(
-            "critic",
-            {
-                "leader": h.claim,
-                "confirmed": confirmed,
-                "conflicts": conflicts,
-                "alternatives": [x.claim for x in s.hypotheses[1:]],
-            },
-            support + [c.first.item],
-        )
-        survived = critic.choice == "survive" and confirmed
+
+        if confirmed:
+            errors = [
+                e
+                for e in c.local
+                if e.source == "read_logs"
+                and e.status in {"error", "failed", "critical"}
+                and e.when
+                and c.seed.when
+                and e.when <= c.seed.when
+                and (not c.good or e.when > c.good.when)
+            ]
+            if errors and self.book.failure_class != "unknown":
+                sample = errors[0]
+                excerpt = sample.data.get("message", "")
+                if (
+                    isinstance(excerpt, str)
+                    and excerpt
+                    and not sample.item.id in {r.id for r in support}
+                ):
+                    support.append(sample.item)
+                    draft += ". Observed error: " + excerpt[:175].replace('"', "'")
+        from .verifier import verify_facts
+
+        verify_facts(self.analysis["facts"], self.ledger.items)
+        survived = False
+        if confirmed and not missing:
+            critic = self.ask(
+                "critic",
+                {
+                    "choices": ["survive", "refute"],
+                    "leader": draft,
+                    "rivals": [
+                        x.claim for x in s.hypotheses[1:] if x.status == "confirmed"
+                    ],
+                    "path": self.analysis["causal_edges"][:6],
+                    "confirmed": confirmed,
+                    "conflicts": conflicts,
+                    "predictions": h.predictions,
+                },
+                support + [c.first.item],
+            )
+            survived = critic.choice == "survive" and not conflicts
+        elif not s.loops:
+            options = [
+                "Run history",
+                "Change history",
+                "Dependency graph",
+                "Service metrics",
+                "Application logs",
+                "Alert status",
+            ]
+            review = self.ask(
+                "investigate",
+                {"choices": options, "missing": missing},
+                [c.seed.item, c.first.item],
+            )
+            if review.choice in options:
+                self.priority = review.choice
+        if confirmed and survived:
+            explanation = self.ask(
+                "diagnose",
+                {
+                    "choices": ["supported", "unsupported"],
+                    "leader": draft,
+                    "predictions": h.predictions,
+                },
+                support,
+            )
+            if explanation.choice != "supported" and not explanation.citations:
+                survived = False
+        else:
+            explanation = llm.Advice()
         if not survived:
             missing.append("Independent critic confirmation")
         verified = True
@@ -315,7 +524,21 @@ class Session:
         if self.budget.stopped:
             missing.append("Remaining investigation budget")
         missing = sorted(set(missing) | self.failures)
-        sources = {i.source for i in items}
+        from .reasoning import families
+
+        sources = families(items)
+        self.analysis["confidence_breakdown"] = [
+            {
+                "independent_families": sorted(sources),
+                "critic": survived,
+                "verified": verified,
+                "conflicts": conflicts,
+                "gaps": missing,
+                "next": "Collect missing sources and verify the temporal path"
+                if missing
+                else "Review the cited comparisons",
+            }
+        ]
         if len(sources) < 2:
             missing.append("Independent supporting source")
         self.conf = score(
@@ -330,11 +553,14 @@ class Session:
         self.why = chain[-1].text if not missing else "Cause unresolved"
         self.retry = (
             bool(missing)
-            and c.real
+            and c.real is not False
+            and c.assessment != "recovered"
             and len(s.loops) < self.cfg.max_loops
             and self.budget.allow()
         )
         loops = s.loops
+        if self.deeper_note and self.deeper_note not in loops:
+            loops = (*loops, self.deeper_note)
         if self.retry:
             loops = (*loops, ", ".join(missing))
             self.log("loop", to=STAGES[1], reason=loops[-1])
@@ -346,7 +572,7 @@ class Session:
         self.log(STAGES[3])
         b = self.book
         action = "escalate" if self.missing else b.remediation_types[0]
-        if not self.c.real:
+        if self.c.assessment in {"false alarm", "recovered"}:
             action = "wait"
         if s.hypotheses[0].id != b.hypothesis_templates[0].id and action != "wait":
             action = "escalate"
@@ -354,13 +580,39 @@ class Session:
             "wait": "Observe the next scheduled run",
             "escalate": "Ask the owner to review missing evidence before changing anything",
         }.get(action, b.description + " at " + self.target)
-        advice = self.ask(
-            "recommend", {"draft": draft, "action": action}, [self.c.first.item]
-        )
+        if not self.missing and action not in {"wait", "escalate"}:
+            proposal = self.ask(
+                "recommend",
+                {"choices": [action], "target": self.target, "cause": self.why},
+                [self.c.first.item],
+            )
+            if proposal.choice != action:
+                self.missing.extend(sorted(self.failures))
+                action = "escalate"
+                draft = "Request manual review of the proposed change"
+        if not self.missing:
+            hit = next(
+                (
+                    r
+                    for r in self.c.code
+                    if r.get("patch")
+                    and any(e.item.id in r["evidence"] for e in self.c.changes)
+                ),
+                None,
+            )
+            if hit and action == "code change":
+                self.target = hit["file"]
+                draft = "PROPOSED - NOT APPLIED\n" + hit["patch"]
+            elif action in {"config change", "permission change", "infra change"}:
+                for row in self.analysis.get("facts", []):
+                    if row["field"].split(".")[0] in {"config", "iam"}:
+                        draft += f". Restore {row['field']} from {row['new']} to {row['old']}"
+            elif action == "data correction":
+                draft += ". Isolate affected rows, verify the source and preserve a recovery copy before correction. Reconcile counts before release."
         self.remedy = Remediation(
             type=action,
             target=self.target,
-            proposed_patch=draft if self.missing else advice.text or draft,
+            proposed_patch=draft,
             risks=[b.severity_hints.get("risk", "Regression")],
             impacted_components=[self.c.node, *self.c.radius.downstream],
             validation_plan=b.validation_templates,
@@ -372,9 +624,37 @@ class Session:
         """Validate and persist a pending decision. This is the terminal node."""
         self.log(STAGES[4])
         b = self.budget
+        from integrations.base import invoke
+
+        for name, dist in [
+            ("presidio", "presidio-analyzer"),
+            ("detect_secrets", "detect-secrets"),
+        ]:
+            _, meta = invoke(
+                name,
+                dist,
+                self.cfg.integrations.get(name),
+                self.ledger.masker.result,
+                name,
+            )
+            self.analysis["integrations"].append(meta)
         usage = Usage(
             model=self.cfg.provider,
             model_version=self.cfg.model,
+            digest=b.digest,
+            context_size=self.cfg.num_ctx,
+            cache_hits=b.cached,
+            masking_seconds=self.ledger.masker.seconds,
+            options={
+                "roles": self.cfg.role_limits,
+                "temperature": 0,
+                "seed": self.cfg.seed,
+                "think": False,
+                "keep_alive": self.cfg.keep_alive,
+            },
+            inference="completed"
+            if self.inferred and "Model review unavailable" not in self.failures
+            else "unavailable",
             prompt_versions={k: self.cfg.prompt_version for k in llm.TASKS},
             tokens_in=b.inputs,
             tokens_out=b.outputs,
@@ -384,7 +664,7 @@ class Session:
         )
         p = Package(
             incident_id=self.name,
-            detection=s.detection,
+            detection=self.c.detect(self.book),
             evidence=list(s.evidence),
             usage=usage,
             remediation=self.remedy,
@@ -407,7 +687,12 @@ class Session:
                 claims=list(s.claims),
                 confidence=self.conf,
                 missing_evidence=self.missing,
-                next_best_checks=["Collect or verify " + m for m in self.missing],
+                next_best_checks=(
+                    [f"Check {self.priority.lower()} first"]
+                    if self.missing and hasattr(self, "priority")
+                    else []
+                )
+                + ["Collect or verify " + m for m in self.missing],
             ),
             investigation=Investigation(
                 hypotheses=list(s.hypotheses),
@@ -415,10 +700,27 @@ class Session:
                 blast_radius=self.c.radius,
                 loops=list(s.loops),
                 similar_past_incidents=self.past,
+                new_log_templates=self.c.new_log_templates,
             ),
+            diagnostics=self.diagnostics,
+            **self.analysis,
+            inventory=getattr(self.bundle, "inventory", []),
+            ingestion_gaps=self.ingestion_gaps,
         )
+        stages = [stage for stage in self.steps if stage["step"] in STAGES]
+        for index, stage in enumerate(stages):
+            end = (
+                stages[index + 1]["at_sec"]
+                if index + 1 < len(stages)
+                else usage.duration_sec
+            )
+            stage["duration_sec"] = round(end - stage["at_sec"], 4)
         save(self.folder, p, self.steps)
+        atomic(self.folder / "responses.json", json.dumps(b.replies, indent=2))
         remember(self.folder, self.name, self.key)
+        from .memory import extras
+
+        extras(self.folder, p, self.key)
         return {"package": p, "usage": usage, "security": p.security}
 
     def execute(self):
@@ -469,7 +771,9 @@ def replay(trace: Path):
     """Validate and restore an offline snapshot into a separate replay folder."""
     data = json.loads(trace.read_text(encoding="utf8"))
     p = Package.model_validate(data["snapshot"])
-    if sha256(p.model_dump_json(indent=2).encode()).hexdigest() != data["digest"]:
+    # Verify the exact stored fields, including snapshots predating new optional fields.
+    original = json.dumps(data["snapshot"], ensure_ascii=False, indent=2)
+    if sha256(original.encode()).hexdigest() != data["digest"]:
         raise ValueError("snapshot changed")
     folder = trace.resolve().parent / "replay"
     if folder.resolve() != folder:
@@ -483,9 +787,29 @@ def replay(trace: Path):
     return p
 
 
-def run(source: Path, out: Path = ROOT / "out", cfg=None):
+def run(
+    source: Path,
+    out: Path = ROOT / "out",
+    cfg=None,
+    *,
+    on_stage=None,
+    create_only=False,
+    connector=None,
+    deeper=False,
+):
     """Investigate one directory under an exclusive per-incident lock."""
     source = source.resolve(strict=True)
+    if source.is_file() and source.suffix.lower() == ".zip":
+        from tempfile import TemporaryDirectory
+
+        from connectors.transport import MAX_BYTES, stage, unpack_zip
+
+        if source.stat().st_size > MAX_BYTES or source.stat().st_nlink != 1:
+            raise ValueError("Archive exceeds limit or is linked")
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / source.name
+            stage(folder, unpack_zip(source.read_bytes()))
+            return run(folder, out, cfg, on_stage=on_stage, create_only=create_only)
     out = out.resolve()
     if out.is_relative_to(source) or source.is_relative_to(out):
         raise ValueError("input and output must be independent")
@@ -496,6 +820,10 @@ def run(source: Path, out: Path = ROOT / "out", cfg=None):
     with FileLock(
         str(out / ("." + sha256(source.name.encode()).hexdigest() + ".lock")), timeout=3
     ):
+        if create_only and (out / source.name).exists():
+            raise FileExistsError("report ID already in use")
         if (out / source.name / "decision.json").exists():
             raise ValueError("archived decision exists, use a new incident ID")
-        return Session(source, out, cfg).execute()
+        return Session(
+            source, out, cfg, on_stage=on_stage, connector=connector, deeper=deeper
+        ).execute()
