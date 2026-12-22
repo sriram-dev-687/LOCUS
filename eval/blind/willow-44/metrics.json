@@ -1,0 +1,15 @@
+[
+  {
+    "time": "2026-02-12T08:10:00Z",
+    "component": "bin_index",
+    "delay_minutes": 10,
+    "sla_breached": true
+  },
+  {
+    "time": "2026-02-12T08:14:00Z",
+    "component": "bin_index",
+    "delay_minutes": 0,
+    "sla_breached": false,
+    "anomaly": false
+  }
+]

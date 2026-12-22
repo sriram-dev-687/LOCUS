@@ -1,0 +1,10 @@
+[
+  {
+    "timestamp": "2026-05-07T14:48:30Z",
+    "component": "dispatch_topic",
+    "metric": "pubsub.googleapis.com/regionalpublisher",
+    "limit_kB_minute": 60000,
+    "requested_kB_minute": 73500,
+    "anomaly": true
+  }
+]

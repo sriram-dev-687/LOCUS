@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-02-12T08:17:00Z",
+  "component": "bin_index",
+  "upstream": [
+    "bin_refresh"
+  ],
+  "category": "freshness",
+  "status": "resolved",
+  "message": "Page queued 08:10 UTC during worker retry"
+}

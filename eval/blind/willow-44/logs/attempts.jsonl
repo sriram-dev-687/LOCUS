@@ -1,0 +1,3 @@
+{"time":"2026-02-12T08:08:09Z","component":"bin_refresh","run_id":"t68","status":"failed","attempt":1,"message":"worker unavailable"}
+{"time":"2026-02-12T08:12:20Z","component":"bin_refresh","run_id":"t68","status":"success","attempt":2,"message":"all 74 bins refreshed"}
+{"time":"2026-02-12T08:12:21Z","component":"bin_index","status":"healthy","message":"caught up"}

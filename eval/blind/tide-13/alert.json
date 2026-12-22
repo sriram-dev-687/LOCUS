@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-05-07T14:51:00Z",
+  "component": "dispatch_topic",
+  "component_type": "pubsub",
+  "category": "GCP quota",
+  "status": "breached"
+}

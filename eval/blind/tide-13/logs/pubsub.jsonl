@@ -1,0 +1,2 @@
+{"time":"2026-05-07T14:49:02Z","service":"dispatch_topic","status":"error","message":"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1"}
+{"time":"2026-05-07T14:50:20Z","service":"dispatch_topic","status":"failed","message":"publish retry #3 gave up, 600 messages held"}

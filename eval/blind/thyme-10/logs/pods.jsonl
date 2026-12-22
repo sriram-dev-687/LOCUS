@@ -1,0 +1,2 @@
+{"timestamp":"2026-03-14T02:01:58Z","component":"sort_worker","run_id":"s18","status":"failed","reason":"OOMKilled","message":"container terminated OOMKilled (exit 137)"}
+{"timestamp":"2026-03-14T02:04:32Z","component":"sort_worker","level":"error","message":"Back-off restarting failed container"}
