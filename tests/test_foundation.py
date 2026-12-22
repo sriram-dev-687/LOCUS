@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from connectors.file_bundle import FileBundle
 from core.cli import ROOT, selftest, validate_playbooks
 from core.gateway import Gateway
-from core.llm import MockLLM
+from core.llm import facts
 from core.models import (
     Bundle,
     Citation,
@@ -123,10 +123,7 @@ def test_injection(gateway):
     items = gateway.call("read_logs") + gateway.call("list_repo_commits")
     assert "hunter2" not in str(items)
     assert len(gateway.ledger.flags) == 2
-    mock = MockLLM()
-    response = mock.complete("planner", items)
-    assert response.evidence_ids == (items[0].id,)
-    assert response == mock.complete("planner", items)
+    assert [f["excerpt"] for f in facts(items)] == [items[0].excerpt]
     assert gateway.calls == 2 and not gateway.blocks
 
 
