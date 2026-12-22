@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>LOCUS · orbit texture generator</title>
+<style>body{background:#080809;color:white;font:14px system-ui}canvas{width:100%;display:block}a{color:white}</style>
+<canvas width="2240" height="1400"></canvas>
+<a download="orbit.webp">Save orbit.webp to ui/static</a>
+<script>
+// Deterministic procedural backdrop. Only the exported WebP is needed at runtime.
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const {width:W,height:H}=canvas, R=W/8, tilt=-.32;
+const {sin,cos,sqrt,abs,exp,pow,atan2,min,max,floor}=Math;
+let seed=1274;
+function random(){
+ seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+ return seed/4294967296;
+}
+const data=Float32Array.from({length:65536},random);
+const mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+const smooth=(a,b,x)=>ease(min(1,max(0,(x-a)/(b-a))));
+function noise(x,y){
+ const i=floor(x),j=floor(y),p=i+j*251;
+ const u=ease(x-i),v=ease(y-j);
+ return mix(mix(data[p&65535],data[(p+1)&65535],u),
+            mix(data[(p+251)&65535],data[(p+252)&65535],u),v);
+}
+function cloud(x,y){
+ let f=0;
+ for(let m=0,w=.52;m<6;m++,w*=.53){
+  f+=w*noise(x,y);
+  const nx=x*1.76-y*1.12;
+  y=x*1.12+y*1.76+38;
+  x=nx-31;
+ }
+ return f;
+}
+function filaments(rad,phi){
+ const s=rad*22+.68*noise(rad*5,phi*3)+.43*noise(rad*13,phi*8);
+ const a=noise(s*1.9,phi*1.2);
+ const b=noise(s*7,phi*3);
+ const c=noise(rad*470+sin(phi*9+rad*36),phi*7);
+ return .13+.7*a*a+.45*b*b+.48*c*c+.75*pow(noise(s*.73,phi*1.5),3);
+}
+function face(x,y){
+ const r=sqrt(x*x+y*y),phi=atan2(y,x),edge=r-.935;
+ const radius=sqrt(x*x+y*y*40);
+ const haze=cloud(2.4*x,6*y+.7*x),grain=random()-.5;
+ const corona=pow(haze+.12,2.5)*.51;
+ const left=1-.32*x/max(r,1);
+ let light=.009*cloud(4*x,4*y)+.009;
+ // Back half of the disk bends into a wide upper arc and a narrower lower echo.
+ const rear=y<0?1:.44;
+ const arc=smooth(-.025,.006,edge)*exp(-abs(edge)*(y<0?5.1:9));
+ const sweep=filaments(r+.075*cos(2*phi)+.035*x,phi);
+ light+=left*rear*(arc*(sweep*.91+corona)+.34*exp(-abs(edge)*4.5));
+ light+=.22*exp(-abs(edge)*2.1)*left*corona;
+ // Hot photon ring with a crisp illuminated edge.
+ light+=left*(.24*exp(-abs(edge)*12)+.95*exp(-abs(edge)*95)+1.9*exp(-abs(edge)*540));
+ light*=smooth(.68,.955,r);
+ // Inclined foreground with perspective, narrow folds and optically thin dust.
+ const dy=y-.105*exp(-x*x*1.1)+.015*sin(x*3);
+ const height=.031+abs(x)*.055;
+ const density=exp(-abs(dy)/height);
+ const disk=filaments(dy/(.3+.07*abs(x))+.022*noise(4*x,dy*41),x*.47);
+ const fall=1/(.66+.31*x*x);
+ const band=(disk+.22)*left*fall;
+ light+=band*(density*1.14+.82*exp(-abs(dy)*110));
+ light+=.46*fall*exp(-abs(dy)*4.8)*(.35+corona);
+ light+=left*.66*exp(-abs(dy)*19)/(1+x*x*.46);
+ light+=.13*exp(-radius*.6)*corona;
+ light*=1+.44*grain;
+ const fade=smooth(2.5,1.76,abs(x*sin(tilt)+y*cos(tilt)))*smooth(4,3,abs(x*cos(tilt)-y*sin(tilt)));
+ const scatter=grain*min(16,light*115);
+ const channel=(base,energy)=>base+fade*(energy+scatter);
+ return [channel(9,246*(1-exp(-light*1.72))),
+         channel(9,244*(1-exp(-light*.53))),
+         channel(11,237*(1-exp(-light*.165)))];
+}
+function paint(){
+ const buf=ctx.createImageData(W,H);
+ let off=0;
+ for(let j=0;j<H;j++){
+  for(let i=0;i<W;i++){
+   const a=(i-W/2)/R,b=(j-H/2)/R;
+   const c=face(a*cos(tilt)+b*sin(tilt),b*cos(tilt)-a*sin(tilt));
+   buf.data[off++]=c[0];buf.data[off++]=c[1];buf.data[off++]=c[2];buf.data[off++]=255;
+  }
+ }
+ ctx.putImageData(buf,0,0);
+ ctx.translate(W/2,H/2);ctx.rotate(tilt);ctx.scale(R,R);
+ ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<56000;i++){
+   const x=(random()-.5)*7.8,y=(random()-.5)*(-Math.log(.001+random()))*.94;
+   if(x*x+y*y<.92&&abs(y-.08)>.11)continue;
+   const strength=random()**4*smooth(3.8,1,abs(x))*smooth(2.35,1.4,abs(x*sin(tilt)+y*cos(tilt)));
+   const size=(.0008+.004*random()**6)*(1+strength);
+   ctx.fillStyle='rgba(255,164,99,'+strength*.73+')';
+   ctx.beginPath();ctx.ellipse(x,y,size*1.8,size,0,0,6.29);ctx.fill();
+ }
+ document.querySelector('a').href=canvas.toDataURL('image/webp',.94);
+}
+paint();
+</script>
