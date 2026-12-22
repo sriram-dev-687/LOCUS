@@ -2,15 +2,19 @@ services:
   agent:
     build: .
     read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     ports: ["127.0.0.1:8080:8080"]
     environment:
       INCIDENT_ROOT: /data/incidents
-      LLM_API_KEY: ${LLM_API_KEY:-}
+      LOCUS_UPLOAD_TMP: /tmp
       LLM_PROVIDER: ${LLM_PROVIDER:-}
-      LLM_URL: ${LLM_URL:-}
+      LLM_URL: ${LLM_URL:-http://host.docker.internal:11434/api/chat}
       LLM_MODEL: ${LLM_MODEL:-}
+    extra_hosts:
+      - host.docker.internal:host-gateway
     volumes:
       - ./incidents:/data/incidents:ro
       - ./out:/app/out
