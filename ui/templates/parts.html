@@ -1,0 +1,56 @@
+{% macro icon(name,size=17) -%}
+<svg class="icon" aria-hidden="true" width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="{{ {
+ 'arrow':'M4 12h16m-7-7 7 7-7 7','out':'M5 19 19 5M6 5h13v13','back':'M20 12H4m7-7-7 7 7 7',
+ 'book':'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14',
+ 'search':'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5 6 6',
+ 'layers':'M2 7 12 2l10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+ 'upload':'M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+ 'folder':'M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 10h18',
+ 'file':'M5 2h9l5 5v15H5ZM13 2v6h6M9 12h6m-6 4h4','plus':'M4 12h16M12 4v16',
+ 'pause':'M9 6v12M15 6v12','play':'M7 5v14l12-7Z',
+ 'check':'m4 12 5 5L20 6','x':'m5 5 14 14M5 19 19 5','down':'m6 9 6 6 6-6',
+ 'shield':'M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6',
+ 'activity':'M2 12h4l4-9 4 18 4-9h4','moon':'M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z',
+ 'sun':'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ 'download':'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5','clock':'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0ZM12 6v6l4 2',
+ 'overview':'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+ 'branch':'M6 9V3h12v6M3 9h6v6H3Zm12 0h6v6h-6Zm-9 6v6h12v-6',
+ 'target':'M21 12A9 9 0 1 1 3 12a9 9 0 1 1 18 0Zm-5 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+ 'filter':'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7Zm6 10h4v4h-4Z',
+ 'print':'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6ZM17 11h1',
+ 'alert':'M12 3 2 21h20ZM12 10v4m0 3v.1',
+ 'database':'M3 6a9 3.5 0 1 0 18 0A9 3.5 0 1 0 3 6Zm0 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+ 'previous':'m15 5-7 7 7 7','next':'m9 5 7 7-7 7','replay':'M4 10a8 8 0 1 1 1 7M4 5v5h5',
+ 'signal':'M2 12h3l3-6 4 12 3-10 3 4h4','terminal':'M4 6l6 6-6 6m9 0h7',
+ 'transform':'M4 6h4q4 0 4 6t4 6h5m-3-3 3 3-3 3M4 18h4q2 0 3-3m2-6q1-3 3-3h5m-3-3 3 3-3 3',
+ 'chart':'M3 18V6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2Zm5-2v-3m4 3V8m4 8v-5',
+ 'menu':'M3 6h18M3 12h18M3 18h18'
+ }[name] }}"/>
+</svg>
+{%- endmacro %}
+{% macro brand() %}
+<a href="/" class="brand" aria-label="LOCUS home"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="2.5" transform="rotate(-39 20 20)"><ellipse cx="20" cy="20" rx="19" ry="8"/><ellipse cx="20" cy="20" rx="19" ry="13"/><path d="M2 20h36"/></g></svg>LOCUS</a>
+{% endmacro %}
+{% macro theme() %}<button class="square theme" title="Switch theme" aria-label="Switch theme">{{icon('moon',18)}}{{icon('sun',18)}}</button>{% endmacro %}
+{% macro severity(value) %}<span class="severity {{value|lower}}"><i></i>{{value|capitalize}}</span>{% endmacro %}
+{% macro confidence(score) %}<span class="rating"><span style="--level:{{(score.value*100)|round|int}}%"></span>{{(score.value*100)|round|int}}%</span>{% endmacro %}
+{% macro setup(default) %}
+<script>
+const page=document.documentElement;
+try{page.dataset.theme=localStorage.getItem('locus-theme')||'{{default}}'}catch{page.dataset.theme='{{default}}'}
+document.addEventListener('click',e=>{
+ if(e.target.closest('.theme')){
+  const change=()=>{page.dataset.theme=page.dataset.theme==='dark'?'light':'dark'};
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   document.startViewTransition(change).updateCallbackDone.then(persistTheme);
+   return;
+  }
+  change();persistTheme();
+ }
+});
+function persistTheme(){
+  try{localStorage.setItem('locus-theme',page.dataset.theme)}catch{}
+}
+</script>
+{% endmacro %}
