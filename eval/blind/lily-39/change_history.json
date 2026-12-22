@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-09-03T01:58:42Z",
+    "kind": "iam",
+    "target": "roles/batch.sql",
+    "component": "manifest_reader",
+    "message": "REVOKE SELECT ON manifest_current FROM batch"
+  }
+]

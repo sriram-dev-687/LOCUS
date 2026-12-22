@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-06-12T02:05:00Z",
+  "component": "scan_gate",
+  "upstream": [
+    "scan_feed"
+  ],
+  "category": "data contract",
+  "symptom": "missing required field",
+  "status": "failed"
+}

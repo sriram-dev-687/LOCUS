@@ -1,0 +1,49 @@
+[
+  {
+    "timestamp": "2026-09-03T01:00:00Z",
+    "component": "manifest_reader",
+    "run_id": "m22",
+    "status": "success",
+    "code_version": "release.11",
+    "schema": {
+      "slot": "int",
+      "lane": "text"
+    },
+    "config": {
+      "role": "batch"
+    },
+    "data_profile": {
+      "rows_available": 107
+    },
+    "iam": [
+      "CONNECT",
+      "SELECT manifest_current"
+    ],
+    "log_templates": [
+      "query complete"
+    ]
+  },
+  {
+    "timestamp": "2026-09-03T02:00:00Z",
+    "component": "manifest_reader",
+    "run_id": "m23",
+    "status": "failed",
+    "code_version": "release.11",
+    "schema": {
+      "slot": "int",
+      "lane": "text"
+    },
+    "config": {
+      "role": "batch"
+    },
+    "data_profile": {
+      "rows_available": 107
+    },
+    "iam": [
+      "CONNECT"
+    ],
+    "log_templates": [
+      "permission denied"
+    ]
+  }
+]

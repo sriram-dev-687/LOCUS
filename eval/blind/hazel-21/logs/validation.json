@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-06-12T02:00:11Z",
+    "component": "scan_feed",
+    "status": "failed",
+    "run_id": "sf-46",
+    "message": "ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot."
+  }
+]

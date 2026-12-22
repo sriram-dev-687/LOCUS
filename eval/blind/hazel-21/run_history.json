@@ -1,0 +1,48 @@
+[
+  {
+    "timestamp": "2026-06-12T01:00:00Z",
+    "component": "scan_feed",
+    "run_id": "sf-45",
+    "status": "success",
+    "config": {
+      "contract": "3.1.0"
+    },
+    "iam": [
+      "produce"
+    ],
+    "data_profile": {
+      "rows": 833
+    },
+    "schema": {
+      "parcel_id": "string",
+      "depot": "string"
+    },
+    "code_version": "v3",
+    "log_templates": [
+      "validated"
+    ]
+  },
+  {
+    "timestamp": "2026-06-12T02:00:00Z",
+    "component": "scan_feed",
+    "run_id": "sf-46",
+    "status": "failed",
+    "config": {
+      "contract": "3.1.0"
+    },
+    "iam": [
+      "produce"
+    ],
+    "data_profile": {
+      "rows": 833
+    },
+    "schema": {
+      "label_id": "string",
+      "depot": "string"
+    },
+    "code_version": "v4",
+    "log_templates": [
+      "Required field missing"
+    ]
+  }
+]

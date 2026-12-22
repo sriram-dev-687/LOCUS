@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-03-31T09:10:40+02:00",
+  "component": "picklist",
+  "symptom": "stale data",
+  "category": "pipeline",
+  "status": "firing",
+  "upstream": [
+    "stock_hourly"
+  ],
+  "message": "Préparation · 06 UTC and 07 UTC batches absent"
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-06-12T01:55:00Z",
+    "component": "scan_feed",
+    "kind": "schema",
+    "target": "scans.avsc",
+    "message": "Standardize label_id across exporters"
+  }
+]

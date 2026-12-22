@@ -1,0 +1,4 @@
+2026-03-31 06:00:00,004 INFO [DagRun] skipping stock_hourly: paused=True
+2026-03-31 06:00:00,104 INFO [Scheduler] heartbeats ok
+2026-03-31 07:00:00,011 INFO [DagRun] skipping stock_hourly: paused=True
+2026-03-31 07:00:01,900 WARN [Task] picklist waiting for stock_hourly

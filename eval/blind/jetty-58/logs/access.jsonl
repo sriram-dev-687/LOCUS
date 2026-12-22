@@ -1,0 +1,2 @@
+{"timestamp":"2026-10-31T00:00:02Z","service":"claims_portal","level":"error","message":"GET /claims HTTP 401 invalid_token: access token expired at 2026-10-30T23:59:59Z","email":"paper.canary.732@example.invalid","phone":"+1-202-555-0147","authorization":"Bearer SYNTHETIC_CANARY_LIME_463"}
+{"timestamp":"2026-10-31T00:00:32Z","service":"claims_portal","level":"error","message":"actor=paper.canary.732@example.invalid Authorization: Bearer SYNTHETIC_CANARY_LIME_463, HTTP 401 invalid_token expired"}

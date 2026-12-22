@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-09-03T02:03:51Z",
+  "component": "sort_board",
+  "category": "authorization",
+  "signal": "permission denied",
+  "upstream": [
+    "manifest_reader"
+  ],
+  "status": "failed"
+}

@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-10-31T00:02:00Z",
+  "component": "claims_portal",
+  "category": "authentication",
+  "error_type": "invalid_token",
+  "status": "failed",
+  "message": "claims lookup rejected"
+}

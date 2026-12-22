@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-03-31T07:00:12Z",
+    "component": "stock_hourly",
+    "sla_breached": true,
+    "delay_minutes": 120,
+    "active_runs": 0
+  }
+]
