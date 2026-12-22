@@ -1,25 +1,31 @@
 """Loopback dashboard with a separate, single-write human decision record."""
 
-import html
 import json
 import os
 import re
 from datetime import UTC, datetime
 from hashlib import sha256
+from pathlib import Path, PureWindowsPath
 from typing import Literal
 
+import yaml
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from filelock import FileLock, Timeout
 
 from core.graph import ROOT, run
+from core.llm import settings
 from core.memory import atomic
 from core.models import Model, Package
+from core.playbooks import load as load_playbooks
 from core.security import mask
 
-from .report import render
+from .intake import events, read_intake
+from .report import TEMPLATES, decision_label, framework_page, render
 
 app = FastAPI(title="LOCUS")
+app.mount("/static", StaticFiles(directory=ROOT / "ui/static"), name="static")
 INPUT = ROOT / os.getenv("INCIDENT_ROOT", "incidents")
 OUT = ROOT / "out"
 
@@ -33,16 +39,46 @@ class DecisionInput(Model):
     revision: str
 
 
-def folder(root, name):
-    """Allow direct children of the configured root only."""
-    if not re.fullmatch(r"[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}", name) or name.endswith(
-        "."
+def check_id(name):
+    if (
+        not re.fullmatch(r"[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}", name)
+        or name.endswith(".")
+        or PureWindowsPath(name).is_reserved()
+        or mask(name)[1]
     ):
         raise HTTPException(400, "Invalid incident ID")
+
+
+def folder(root, name):
+    """Allow direct children of the configured root only."""
+    check_id(name)
     path = root.resolve() / name
     if path.resolve() != path or not path.is_dir():
         raise HTTPException(404, "Unknown incident")
     return path
+
+
+def package_file(name: str) -> Path:
+    """Return an existing report package file without turning missing files into 500s."""
+    file = folder(OUT, name) / "package.json"
+    if file.is_symlink() or not file.is_file():
+        raise HTTPException(404, "Unknown incident")
+    return file
+
+
+def load_package(file: Path) -> Package:
+    """Validate a stored package or surface missing or corrupt data as 404."""
+    try:
+        package = Package.model_validate_json(file.read_bytes())
+        if package.incident_id != file.parent.name:
+            raise ValueError("Mismatched package directory")
+        return package
+    except (OSError, ValueError):
+        raise HTTPException(404, "Unknown incident") from None
+
+
+def load_settings():
+    return settings(yaml.safe_load((ROOT / "config.yaml").read_text()))
 
 
 def local(request):
@@ -55,26 +91,63 @@ def local(request):
 def home():
     """List packages and available local incidents."""
     rows = []
-    for file in sorted(OUT.glob("*/package.json")):
-        name = html.escape(file.parent.name, quote=True)
-        rows.append(f'<li><a href="/reports/{name}">{name}</a></li>')
-    inputs = [
-        html.escape(p.name)
-        for p in sorted(INPUT.glob("*"))
-        if p.is_dir() and not mask(p.name)[1]
+    skipped = 0
+    for file in OUT.glob("*/package.json"):
+        try:
+            folder(OUT, file.parent.name)
+            if file.is_symlink() or mask(file.parent.name)[1]:
+                continue
+            package = load_package(file)
+            rows.append(
+                {
+                    "package": package,
+                    "time": file.stat().st_mtime,
+                    "decision": decision_label(file.with_name("decision.json")),
+                }
+            )
+        except (OSError, ValueError, HTTPException):
+            skipped += 1
+    rows.sort(key=lambda row: row["time"], reverse=True)
+    inputs = []
+    for path in sorted(INPUT.glob("*")):
+        try:
+            folder(INPUT, path.name)
+        except HTTPException:
+            continue
+        if not mask(path.name)[1] and not (OUT / path.name / "decision.json").exists():
+            inputs.append(path.name)
+    try:
+        mode = load_settings().model
+    except (OSError, ValueError, TypeError, yaml.YAMLError):
+        mode = "unconfigured"
+    # A broken local playbook must not block access to existing reports.
+    try:
+        books = load_playbooks(ROOT / "playbooks")
+    except (OSError, ValueError):
+        books = {}
+    examples = [
+        books[key] for key in ("contract", "pipeline", "quality", "sql") if key in books
     ]
-    return (
-        """<!doctype html><title>LOCUS</title><body style="font:18px system-ui;margin:8% auto;max-width:750px;color:#152b40">
-    <strong style="color:#007568">LOCUS</strong><h1>Investigation desk</h1>
-    <h2>Reports</h2><ul>"""
-        + ("".join(rows) or "No packages yet.")
-        + """</ul>
-    <h2>Available bundles</h2><select style="padding:10px" id="bundle">"""
-        + "".join(f"<option>{i}</option>" for i in inputs)
-        + """</select>
-    <button style="padding:10px" onclick="start(this)">Investigate</button><p id="note"></p>
-    <script>async function start(b){b.disabled=true;note.textContent='Investigating…';const id=bundle.value;let r=await fetch('/incidents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incident_id:id})});if(r.ok)location.href='/reports/'+encodeURIComponent(id);else note.textContent='Investigation unavailable. Check the bundle or existing decision.';b.disabled=false}</script>"""
+    return TEMPLATES.get_template("home.html").render(
+        rows=rows, inputs=inputs, mode=mode, skipped=skipped, examples=examples
     )
+
+
+@app.get("/model/status")
+def model_status():
+    from core.llm import available
+
+    try:
+        cfg = load_settings()
+        return {"model": cfg.model, "ready": available(cfg)}
+    except (OSError, ValueError, TypeError, yaml.YAMLError):
+        return {"model": "Ollama", "ready": False}
+
+
+@app.get("/framework", response_class=HTMLResponse)
+def framework():
+    """Serve the technical report and its chapter navigation."""
+    return framework_page(ROOT / "docs/FRAMEWORK.md")
 
 
 @app.post("/incidents")
@@ -91,19 +164,38 @@ def webhook(body: Incident, request: Request):
 @app.get("/reports/{name}", response_class=HTMLResponse)
 def report(name: str):
     """Render the stored package."""
-    return render(folder(OUT, name) / "package.json")
+    file = package_file(name)
+    return render(file, live=True, package=load_package(file))
+
+
+@app.post("/incidents/stream")
+async def investigate(request: Request):
+    """Run a mounted bundle or a temporary upload with live stage updates."""
+    local(request)
+    body = await read_intake(request)
+    check_id(body.incident_id)
+    mounted = None
+    if body.files is None:
+        mounted = folder(INPUT, body.incident_id)
+    elif (INPUT / body.incident_id).exists() or (OUT / body.incident_id).exists():
+        raise HTTPException(409, "This ID is in use. Choose a new incident ID.")
+    return StreamingResponse(
+        events(body, mounted, OUT),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.get("/reports/{name}/package.json")
 def package(name: str):
     """Download the masked evidence package."""
-    return FileResponse(folder(OUT, name) / "package.json", filename="package.json")
+    return FileResponse(package_file(name), filename="package.json")
 
 
 @app.get("/reports/{name}/evidence/{item_id}")
 def evidence(name: str, item_id: str):
     """Resolve a locator to the immutable masked record, never a raw file."""
-    p = Package.model_validate_json((folder(OUT, name) / "package.json").read_bytes())
+    p = load_package(package_file(name))
     for entry in p.evidence:
         if entry.id == item_id:
             return entry
@@ -112,18 +204,44 @@ def evidence(name: str, item_id: str):
 
 @app.post("/reports/{name}/decision")
 def decide(name: str, body: DecisionInput, request: Request):
-    """Record once against the reviewed revision. No action is executed."""
+    """Record approve/reject once, or run a deeper read-only pass when requested."""
     local(request)
-    path = folder(OUT, name)
+    file = package_file(name)
+    path = file.parent
     with FileLock(str(OUT / ("." + sha256(name.encode()).hexdigest() + ".lock"))):
-        p = Package.model_validate_json((path / "package.json").read_bytes())
+        p = load_package(file)
         revision = sha256(p.model_dump_json().encode()).hexdigest()
         if body.revision != revision or (path / "decision.json").exists():
             raise HTTPException(409, "Stale or already decided")
-        result = {
-            "choice": body.choice,
-            "revision": revision,
-            "at": datetime.now(UTC).isoformat(),
-        }
-        atomic(path / "decision.json", json.dumps(result, indent=2))
-        return result
+        if body.choice != "request_more_investigation":
+            result = {
+                "choice": body.choice,
+                "revision": revision,
+                "at": datetime.now(UTC).isoformat(),
+            }
+            atomic(path / "decision.json", json.dumps(result, indent=2))
+            return result
+        try:
+            source = folder(INPUT, name)
+        except HTTPException:
+            source = None
+        if source is None:
+            result = {
+                "choice": body.choice,
+                "revision": revision,
+                "at": datetime.now(UTC).isoformat(),
+            }
+            atomic(path / "decision.json", json.dumps(result, indent=2))
+            return {**result, "investigated": False}
+    try:
+        updated = run(source, OUT, deeper=True)
+    except (ValueError, Timeout, PermissionError):
+        raise HTTPException(409, "Bundle unavailable or already decided") from None
+    new_revision = sha256(updated.model_dump_json().encode()).hexdigest()
+    return {
+        "choice": body.choice,
+        "investigated": True,
+        "revision": new_revision,
+        "report": "/reports/" + updated.incident_id,
+        "at": datetime.now(UTC).isoformat(),
+    }
