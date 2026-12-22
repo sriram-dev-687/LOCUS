@@ -1,0 +1,7 @@
+{
+  "boundary": "Discovery, gateway, both masking adapters and ledger. Repeated INFO lines plus one distinct error. Excludes graph reasoning and report generation.",
+  "records": 50000,
+  "first_read_sec": 722.985,
+  "repeat_read_sec": 2.328,
+  "masking_sec": 680.722
+}
