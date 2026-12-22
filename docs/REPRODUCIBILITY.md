@@ -15,13 +15,13 @@ Docker uses UID 10001. On Linux with an existing user-owned output directory, cr
 
 ## Saved results
 
-Select mock mode explicitly when your environment already contains LLM_API_KEY. On PowerShell set `$env:LLM_PROVIDER = "mock"`. The default seed is 42, temperature zero and prompt version v1. Versioned role instructions are in core/llm.py. The trace records ordered reads, evidence IDs, mined templates, paired fields, selected playbook version, hypothesis transitions, retries, model roles, token counts and elapsed seconds. Mock tokens approximate whitespace-separated input and output units.
+Start Ollama and pull the configured qwen3:4b-instruct model before the suite. Temperature is zero, seed 42, prompt version v3. The trace records cumulative tokens reported by Ollama. Run python -m tools.probe_incident_inputs for the 14 live intake scenarios.
 
 Fresh investigations can differ in retrieval timestamps, wall time and available memory. To recover exactly the reviewed package, run `uv run python -m core.cli replay --trace out/shipment-delay/trace.json`. This is snapshot replay. It checks the package digest, citations and schema, then regenerates the report from the saved data. It does not rerun the model or query current inputs. A digest detects accidental changes, not deliberate replacement of a trace by someone who can write the directory. Keep traces private and use trusted files.
 
 ## Evaluation method
 
-The fuzzer creates eleven labeled cases with seed 27, including one injection and one thin-evidence case. The mutation pass uses seed 42 to rename nodes, change error prose, vary log ordering, pad noise and inject unrelated changes. Each original and its mutation run three times with the offline provider in temporary directories. The test ground truth stays outside the input. See eval/results for the row-level CSV, SVG and Markdown.
+The fuzzer creates eleven labeled cases with seed 27, including one injection and one thin-evidence case. The mutation pass uses seed 42 to rename nodes, change error prose, vary log ordering, pad noise and inject unrelated changes. Each original and its mutation run three times with Ollama in temporary directories. The test ground truth stays outside the input. See eval/results for the row-level CSV, SVG and Markdown.
 
 Class accuracy measures structured signal matching. The root score checks the expected component, class, leading change hypothesis and changed field, or a correct low-confidence abstention. Grounding checks are mechanical. The suite intentionally uses structured symptoms aligned with the playbook vocabulary and mostly change-driven failures. It does not estimate performance on arbitrary vendor logs, unseen causes, remote LLMs or real incidents. The calibration chart compares confidence against successful attribution with sparse cases marked unattributed. Variance is the population variance of three trial means.
 
