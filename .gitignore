@@ -7,3 +7,6 @@ out/
 
 build.log
 compose.override.yaml
+
+.uv-cache/
+.phase-results/
