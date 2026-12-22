@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-07-22T02:00:56Z",
+  "component": "photo_cache",
+  "status": "firing",
+  "category": "infrastructure",
+  "signal": "disk full"
+}

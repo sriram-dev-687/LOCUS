@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-04-17T15:25:00Z",
+  "component": "locker_client",
+  "message": "Locker partner maintenance in progress, service unavailable 15:25–15:45 UTC",
+  "http_status": 503
+}

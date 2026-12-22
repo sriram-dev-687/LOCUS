@@ -1,0 +1,7 @@
+2026-08-24T02:00:30Z ERROR label_maker handling payload={'zone': None}
+Traceback (most recent call last):
+  File "/srv/worker.py", line 36, in handle
+    output = label(payload)
+  File "/srv/render.py", line 2, in label
+    return payload.get("zone").upper()
+AttributeError: 'NoneType' object has no attribute 'upper'

@@ -1,0 +1,46 @@
+[
+  {
+    "timestamp": "2026-08-24T01:00:00Z",
+    "component": "label_maker",
+    "run_id": "r53",
+    "status": "success",
+    "iam": [
+      "render"
+    ],
+    "schema": {
+      "zone": "nullable text"
+    },
+    "config": {
+      "locale": "en"
+    },
+    "data_profile": {
+      "null_zone": 4
+    },
+    "code_version": "ba82341",
+    "log_templates": [
+      "rendered"
+    ]
+  },
+  {
+    "timestamp": "2026-08-24T02:00:00Z",
+    "component": "label_maker",
+    "run_id": "r54",
+    "status": "failed",
+    "iam": [
+      "render"
+    ],
+    "schema": {
+      "zone": "nullable text"
+    },
+    "config": {
+      "locale": "en"
+    },
+    "data_profile": {
+      "null_zone": 4
+    },
+    "code_version": "b23108c",
+    "log_templates": [
+      "AttributeError"
+    ]
+  }
+]

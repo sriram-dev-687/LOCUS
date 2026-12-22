@@ -1,0 +1,12 @@
+[
+  {
+    "timestamp": "2026-07-29T15:30:11Z",
+    "component": "ledger_import",
+    "category": "schema mismatch",
+    "status": "failed",
+    "upstream": [
+      "settlement"
+    ],
+    "message": "reader v8 / writer v9 incompatible"
+  }
+]

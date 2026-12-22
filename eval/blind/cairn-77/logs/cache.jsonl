@@ -1,0 +1,2 @@
+{"timestamp":"2026-07-22T01:59:43Z","service":"photo_cache","level":"warn","message":"spool at high watermark"}
+{"timestamp":"2026-07-22T02:00:01Z","service":"photo_cache","run_id":"c07","level":"error","message":"OSError: [Errno 28] No space left on device: /spool/batch-7.tmp"}

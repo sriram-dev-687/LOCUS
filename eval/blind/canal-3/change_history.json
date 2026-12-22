@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-07-29T14:56:33Z",
+    "kind": "schema",
+    "component": "settlement",
+    "target": "wire/settlement.avsc",
+    "message": "fractional precision for fuel adjustment"
+  }
+]

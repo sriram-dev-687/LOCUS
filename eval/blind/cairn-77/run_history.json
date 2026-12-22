@@ -1,0 +1,46 @@
+[
+  {
+    "timestamp": "2026-07-22T01:00:00Z",
+    "component": "photo_cache",
+    "run_id": "c06",
+    "status": "success",
+    "iam": [
+      "spool.write"
+    ],
+    "config": {
+      "volume_gib": 16
+    },
+    "code_version": "v51",
+    "schema": {
+      "uri": "text"
+    },
+    "data_profile": {
+      "files": 399
+    },
+    "log_templates": [
+      "spool synced"
+    ]
+  },
+  {
+    "timestamp": "2026-07-22T02:00:00Z",
+    "component": "photo_cache",
+    "run_id": "c07",
+    "status": "failed",
+    "iam": [
+      "spool.write"
+    ],
+    "config": {
+      "volume_gib": 16
+    },
+    "code_version": "v51",
+    "schema": {
+      "uri": "text"
+    },
+    "data_profile": {
+      "files": 399
+    },
+    "log_templates": [
+      "No space left on device"
+    ]
+  }
+]

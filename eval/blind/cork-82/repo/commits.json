@@ -1,0 +1,11 @@
+[
+  {
+    "timestamp": "2026-08-24T01:37:00Z",
+    "component": "label_maker",
+    "kind": "code",
+    "target": "render.py",
+    "sha": "b23108c",
+    "message": "Simplify zone formatting",
+    "diff": "--- a/render.py\n+++ b/render.py\n@@ -1,2 +1,2 @@\n def label(payload):\n-    return (payload.get(\"zone\") or \"local\").upper()\n+    return payload.get(\"zone\").upper()"
+  }
+]

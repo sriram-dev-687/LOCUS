@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-08-24T02:02:00Z",
+  "component": "label_maker",
+  "category": "application",
+  "error_type": "AttributeError",
+  "status": "failed",
+  "message": "render failed for return labels"
+}

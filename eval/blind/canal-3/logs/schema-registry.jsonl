@@ -1,0 +1,2 @@
+{"time":"2026-07-29T15:29:00Z","component":"settlement","status":"failed","message":"Contract violation at amount_cents. Expected INT64, got DECIMAL(14,2). Sample 20.45."}
+{"time":"2026-07-29T15:30:02Z","component":"ledger_import","level":"error","message":"batch dropped, skipped 450 rows"}

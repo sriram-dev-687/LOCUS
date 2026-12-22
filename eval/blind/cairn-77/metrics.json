@@ -1,0 +1,10 @@
+[
+  {
+    "timestamp": "2026-07-22T02:00:00Z",
+    "component": "photo_cache",
+    "mount": "/spool",
+    "free_bytes": 0,
+    "free_inodes": 99177,
+    "anomaly": true
+  }
+]

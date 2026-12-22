@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-04-17T15:30:21Z",
+  "component": "locker_client",
+  "category": "API",
+  "status": "failed",
+  "signal": "HTTP 503"
+}
