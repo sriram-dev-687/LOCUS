@@ -16,3 +16,13 @@
 !org_context.yaml
 !pyproject.toml
 !uv.lock
+
+!ui/templates/*.css
+!ui/templates/*.js
+!docs/
+!docs/FRAMEWORK.md
+!ui/static/
+!ui/static/*
+
+!integrations/
+!integrations/*.py
