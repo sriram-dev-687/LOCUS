@@ -1,0 +1,142 @@
+"""Attach derived facts to the same ledger as their primary source records."""
+
+import json
+
+from .base import AdapterResult, invoke
+from .column_lineage import trace
+from .contracts import compare, diff
+
+
+def analyze(session, org):
+    bundle = session.bundle
+    c = session.c
+    ledger = session.ledger
+    assets = (
+        {e.locator: e for e in session.read("list_repo_files")}
+        if getattr(bundle, "assets", {})
+        else {}
+    )
+    session.assets = assets
+    reports = []
+    changes = []
+    schemas = {}
+
+    def contract_analysis():
+        pairs = {
+            path.rsplit("/", 1)[0]
+            for path in assets
+            if path.startswith("contracts/")
+            and path.endswith(("/before.yaml", "/after.yaml"))
+        }
+        for folder in sorted(pairs):
+            before, after = [
+                assets.get(folder + "/" + k + ".yaml") for k in ("before", "after")
+            ]
+            if not before or not after:
+                return AdapterResult("partial", warnings=["Incomplete ODCS pair"])
+            result = compare(
+                before.excerpt,
+                after.excerpt,
+                min(
+                    90,
+                    max(
+                        1, (session.cfg.wall_clock_seconds - session.budget.elapsed) / 2
+                    ),
+                ),
+            )
+            if result.status == "failed":
+                return result
+            schemas.update(result.data.get("schemas", {}))
+            for row in result.data.get("changes", []):
+                changes.append({**row, "evidence": [before.id, after.id]})
+            if result.warnings:
+                return result
+        if not pairs and "schema" in c.diff:
+            old, new = c.diff["schema"]
+            if isinstance(old, dict) and isinstance(new, dict):
+                table = c.node
+                schemas[table] = {
+                    k: v if isinstance(v, str) else "STRING" for k, v in new.items()
+                }
+                for change in diff(old, new, table):
+                    changes.append(
+                        {**change, "evidence": [c.good.item.id, c.bad.item.id]}
+                    )
+        return AdapterResult()
+
+    flags = session.cfg.integrations
+    _, meta = invoke(
+        "contracts", "datacontract-cli", flags.get("contracts", True), contract_analysis
+    )
+    reports.append(meta)
+    for i, change in enumerate(changes):
+        entry = ledger.add("contracts", f"contract-diff#{i}", json.dumps(change))
+        change["evidence"].append(entry.id)
+        meta["evidence"].append(entry.id)
+    c.contracts = changes
+    c.derived = ledger.items
+    for path, entry in assets.items():
+        if path.startswith("config/") and path.endswith("schemas.json"):
+            try:
+                schemas.update(json.loads(entry.excerpt))
+            except (ValueError, TypeError):
+                session.failures.add("Invalid table schemas")
+    ol = getattr(bundle, "ol", AdapterResult())
+    ol_meta = getattr(bundle, "ol_meta", None)
+    if ol_meta:
+        reports.append(ol_meta)
+    sql = {loc: e.excerpt for loc, e in assets.items() if loc.lower().endswith(".sql")}
+    result, meta = invoke(
+        "sqlglot",
+        "sqlglot",
+        flags.get("sqlglot", True),
+        trace,
+        sql,
+        schemas,
+        [c["path"] for c in changes],
+        org.get("dashboards", {}),
+        ol.data.get("edges", []),
+    )
+    reports.append(meta)
+    edges = result.data.get("edges", [])
+    for edge in edges:
+        record = ledger.add("column_lineage", edge["locator"], json.dumps(edge))
+        edge["evidence"] = [record.id]
+        meta["evidence"].append(record.id)
+        if edge["origin"] == "openlineage" and ol_meta:
+            ol_meta["evidence"].append(record.id)
+    impacts = result.data.get("impact", [])
+    for impact in impacts:
+        chain = set(zip(impact["path"], impact["path"][1:], strict=False))
+        impact["evidence"] = [
+            i
+            for edge in edges
+            if (edge["source"], edge["target"]) in chain
+            for i in edge["evidence"]
+        ]
+        impact["evidence"].extend(
+            i for ch in changes if ch["path"] in impact["path"] for i in ch["evidence"]
+        )
+    from .code_index import index
+
+    code, meta = invoke(
+        "code_index",
+        "tree-sitter",
+        flags.get("code_index", True),
+        index,
+        assets,
+        getattr(c, "all_events", c.events),
+        ledger,
+    )
+    reports.append(meta)
+    c.code = code.data.get("hits", [])
+    for m in reports:
+        if m["status"] != "ok" and m["warnings"] != ["Disabled by configuration"]:
+            session.failures.update(m["warnings"])
+    session.analysis = {
+        "contract_changes": changes,
+        "column_impact": impacts,
+        "column_edges": edges,
+        "code_traces": c.code,
+        "integrations": reports,
+    }
