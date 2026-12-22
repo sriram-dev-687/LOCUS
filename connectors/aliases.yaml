@@ -1,0 +1,12 @@
+category: signal symptom alert_type error_type
+component: service service_name table dataset resource_name task_id dag_id job pipeline
+  system
+kind: change_type change_kind
+message: msg description summary detail
+run_id: execution_id job_run_id dag_run_id
+sql: query statement
+status: state level outcome result
+target: path file resource_path
+timestamp: time ts event_time occurred_at datetime created_at starts_at @timestamp
+trace_id: traceid correlation_id
+upstream: depends_on inputs dependencies parents upstream_tasks
