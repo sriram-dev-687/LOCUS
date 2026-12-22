@@ -1,0 +1,12 @@
+{
+  "text": "shipment-delay",
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "plain_text",
+        "text": "HIGH \u00b7 shipment-delay \u00b7 normalize\\nA recent schema change introduced a regression at normalize. Changed fields include schema, log_templates. schema.parcel_id from integer to string\\nPROPOSED - NOT APPLIED \u00b7 Restore backward compatibility for the changed fields at contracts/parcels.yaml"
+      }
+    }
+  ]
+}

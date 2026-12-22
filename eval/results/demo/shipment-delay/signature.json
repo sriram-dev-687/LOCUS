@@ -1,0 +1,9 @@
+{
+  "incident_id": "shipment-delay",
+  "signature": {
+    "failure_class": "contract",
+    "component_type": "transform",
+    "change_type": "schema",
+    "symptom_pattern": "freshness"
+  }
+}

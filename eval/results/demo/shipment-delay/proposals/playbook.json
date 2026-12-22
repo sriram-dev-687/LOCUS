@@ -1,0 +1,31 @@
+{
+  "state": "PROPOSED",
+  "requires_human_merge": true,
+  "failure_class": "contract",
+  "review": [],
+  "observed_templates": [
+    "Input field parcel_id now has type string. Consumer requires integer."
+  ],
+  "checks": [
+    {
+      "predicate": "contract_breaking:*",
+      "outcome": true,
+      "evidence": [
+        "E-0ff8b71b9fb44faec9d8",
+        "E-7a0b7bbfff29098243b6",
+        "E-cba7a1d66195eef51c24"
+      ]
+    },
+    {
+      "predicate": "schema_field_changed:*",
+      "outcome": true,
+      "evidence": [
+        "E-0ff8b71b9fb44faec9d8",
+        "E-7a0b7bbfff29098243b6"
+      ]
+    }
+  ],
+  "evidence": [
+    "E-b9754d070e0b3c5a2608"
+  ]
+}

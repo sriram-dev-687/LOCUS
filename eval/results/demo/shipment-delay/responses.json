@@ -1,0 +1,44 @@
+{
+  "e62e65a9a62ef712702c7e766b17bb0bfc5d35e963430da37ff429a17e1fcf1c": {
+    "answer": {
+      "choice": "contract"
+    },
+    "role": "classify",
+    "inputs": 834,
+    "outputs": 10
+  },
+  "cfb9f966c61dc6b69223b94a8ba320fc2ca560c4d8212859f7b4d14d24f0c42d": {
+    "answer": {
+      "choice": "dependency"
+    },
+    "role": "hypotheses",
+    "inputs": 476,
+    "outputs": 9
+  },
+  "ffa9734864728fd359012d6f93ceed3db6f0e89875476181995eec92ce018336": {
+    "answer": {
+      "choice": "survive",
+      "reference": "E-7a0b7bbfff29098243b6"
+    },
+    "role": "critic",
+    "inputs": 1124,
+    "outputs": 33
+  },
+  "479b47da6434aa57049c0df6349c40875040ba2477f6c1a37943f6491debaa1c": {
+    "answer": {
+      "choice": "supported",
+      "reference": "E-55290b04f3e394283167"
+    },
+    "role": "diagnose",
+    "inputs": 773,
+    "outputs": 34
+  },
+  "ecde6a326ce1ad0d4166c030f16c37015d0bd9444def2dba42f46254cf342878": {
+    "answer": {
+      "choice": "code change"
+    },
+    "role": "recommend",
+    "inputs": 254,
+    "outputs": 8
+  }
+}
