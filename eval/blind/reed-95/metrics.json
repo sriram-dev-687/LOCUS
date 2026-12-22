@@ -1,0 +1,14 @@
+[
+  {
+    "time": "2026-10-02T23:10:00Z",
+    "component": "door_in",
+    "delay_minutes": 60,
+    "sla_breached": true
+  },
+  {
+    "time": "2026-10-02T23:10:00Z",
+    "component": "door_out",
+    "delay_minutes": 60,
+    "sla_breached": true
+  }
+]

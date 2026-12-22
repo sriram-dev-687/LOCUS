@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-04-01T00:01:10Z",
+  "service": "pickup_client",
+  "status": "failed",
+  "message": "HTTP 410 Gone",
+  "body": {
+    "detail": "v1 retired on April 1 UTC, use /v2/pickups",
+    "reason": "END_OF_LIFE"
+  }
+}

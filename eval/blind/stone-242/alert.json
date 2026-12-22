@@ -1,0 +1,7 @@
+{
+  "time": "2026-04-01T00:04:44Z",
+  "component": "pickup_client",
+  "category": "api",
+  "status": "failed",
+  "symptom": "4xx responses"
+}

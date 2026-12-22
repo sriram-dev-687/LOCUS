@@ -1,0 +1,2 @@
+{"time":"2026-10-02T23:08:00Z","component":"door_out","status":"failed","message":"sensor timeout awaiting west gate"}
+{"time":"2026-10-02T23:08:00Z","component":"door_in","status":"failed","message":"sensor timeout awaiting east gate"}

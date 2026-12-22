@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-10-02T23:11:20Z",
+  "component": "yard_join",
+  "category": "pipeline",
+  "signal": "missing partition",
+  "status": "failed",
+  "upstream": [
+    "door_in",
+    "door_out"
+  ],
+  "message": "one or more required markers not found"
+}
