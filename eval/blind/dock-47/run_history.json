@@ -1,0 +1,48 @@
+[
+  {
+    "timestamp": "2026-05-11T01:00:00Z",
+    "component": "unload_scans",
+    "run_id": "w01",
+    "status": "success",
+    "iam": [
+      "bucket.read"
+    ],
+    "code_version": "r177",
+    "schema": {
+      "bay": "int",
+      "seen": "timestamp"
+    },
+    "data_profile": {
+      "bad_records": 0
+    },
+    "config": {
+      "prefix": "scans/{{ interval_start }}/"
+    },
+    "log_templates": [
+      "Found _READY"
+    ]
+  },
+  {
+    "timestamp": "2026-05-11T02:00:00Z",
+    "component": "unload_scans",
+    "run_id": "w02",
+    "status": "failed",
+    "iam": [
+      "bucket.read"
+    ],
+    "code_version": "r177",
+    "schema": {
+      "bay": "int",
+      "seen": "timestamp"
+    },
+    "data_profile": {
+      "bad_records": 0
+    },
+    "config": {
+      "prefix": "scans/{{ interval_end }}/"
+    },
+    "log_templates": [
+      "AirflowSensorTimeout"
+    ]
+  }
+]

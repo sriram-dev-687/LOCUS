@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-06-30T02:00:11Z",
+  "component": "waybill_load",
+  "status": "failed",
+  "run_id": "j891",
+  "resource": {
+    "type": "bigquery_resource"
+  },
+  "protoPayload": {
+    "serviceName": "bigquery.googleapis.com",
+    "status": {
+      "code": 5,
+      "message": "Not found: Dataset mock-freight:manifests was not found in location US"
+    }
+  },
+  "message": "jobReference.location=US, dataset location EU"
+}

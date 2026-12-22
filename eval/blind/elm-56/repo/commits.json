@@ -1,0 +1,11 @@
+[
+  {
+    "timestamp": "2026-07-06T19:31:00Z",
+    "component": "sort_plan",
+    "kind": "code",
+    "target": "demo/Planner.java",
+    "sha": "993ac1e",
+    "message": "include terminal stop",
+    "diff": "--- a/demo/Planner.java\n+++ b/demo/Planner.java\n@@ -5,2 +5,2 @@\n-    for (int i=0; i<stops.size(); ++i) {\n+    for (int i=0; i<=stops.size(); ++i) {\n       System.out.println(stops.get(i));"
+  }
+]

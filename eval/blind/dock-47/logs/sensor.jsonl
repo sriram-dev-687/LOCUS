@@ -1,0 +1,3 @@
+{"time":"2026-05-11T02:08:11Z","component":"dock_rollup","upstream":["unload_scans"],"status":"failed","message":"Dependency unmet. No scan marker from unload_scans"}
+{"time":"2026-05-11T02:03:30Z","component":"unload_scans","status":"failed","run_id":"w02","message":"AirflowSensorTimeout waiting on scans/0300/_READY. Bucket lists 0100,0200 only."}
+{"time":"2026-05-11T01:48:02Z","component":"badge_reader","level":"error","message":"printer busy"}

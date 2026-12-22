@@ -1,0 +1,7 @@
+{
+  "time": "2026-07-06T19:42:04Z",
+  "component": "sort_plan",
+  "category": "application exception",
+  "error_type": "IndexOutOfBoundsException",
+  "status": "failed"
+}

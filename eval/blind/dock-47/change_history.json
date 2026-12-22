@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-05-11T01:39:29Z",
+    "component": "unload_scans",
+    "kind": "config",
+    "target": "jobs/scan.yml",
+    "message": "sensor now follows end boundary"
+  }
+]

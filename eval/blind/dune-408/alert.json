@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-06-30T02:04:02Z",
+  "component": "customs_report",
+  "upstream": [
+    "waybill_load"
+  ],
+  "category": "gcp",
+  "signal": "BigQuery job failure",
+  "status": "failed"
+}

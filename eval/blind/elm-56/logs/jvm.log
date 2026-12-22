@@ -1,0 +1,6 @@
+2026-07-06T19:40:00Z INFO build=993ac1e stop_count=3
+2026-07-06T19:40:01Z ERROR sort_plan delivery loop failed
+java.lang.IndexOutOfBoundsException: Index 3 out of bounds for length 3
+    at java.base/java.util.ArrayList.get(ArrayList.java:427)
+    at demo.Planner.route(Planner.java:6)
+    at demo.Main.main(Main.java:21)

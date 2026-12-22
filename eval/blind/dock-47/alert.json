@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-05-11T02:18:19Z",
+  "component": "dock_tiles",
+  "category": "freshness",
+  "signal": "pipeline delay",
+  "upstream": [
+    "dock_rollup"
+  ],
+  "status": "firing",
+  "message": "Last good window 01:00 UTC • all bays grey"
+}

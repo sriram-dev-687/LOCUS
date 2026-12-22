@@ -1,0 +1,8 @@
+[
+  {
+    "timestamp": "2026-05-11T02:17:00Z",
+    "component": "dock_tiles",
+    "delay_minutes": 77,
+    "sla_breached": true
+  }
+]

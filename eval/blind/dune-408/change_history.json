@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-06-30T01:48:00Z",
+    "component": "waybill_load",
+    "target": "environments/jobs.tfvars",
+    "kind": "config",
+    "message": "shared job defaults → US"
+  }
+]
