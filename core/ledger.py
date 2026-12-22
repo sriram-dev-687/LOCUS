@@ -13,10 +13,25 @@ class Ledger:
         self.items: dict[str, Evidence] = {}
         self.flags: list[Flag] = []
         self.masked = 0
+        self.masker = None
+        self.seen = {}
 
     def add(self, source: Tool, locator: str, raw: str) -> Evidence:
         """Mask before storage, deduplicate and flag possible instructions."""
-        fact = quarantine(raw)
+        cache_key = (source, locator, sha256(raw.encode()).digest())
+        if cache_key in self.seen:
+            return self.seen[cache_key]
+        fact = quarantine(raw, metadata=False)
+        if self.masker:
+            clean, count = self.masker.clean(
+                fact.excerpt,
+                code=locator.split("#")[0]
+                .lower()
+                .endswith((".sql", ".py", ".java", ".diff", ".patch", ".yaml", ".yml")),
+            )
+            fact = fact.model_copy(
+                update={"excerpt": clean, "masked": fact.masked + count}
+            )
         path, n = mask(locator)
         digest = sha256(fact.excerpt.encode()).hexdigest()
         key = (
@@ -28,6 +43,7 @@ class Ledger:
                 source=source,
                 locator=path,
                 excerpt=fact.excerpt,
+                quarantined=fact.flagged,
                 retrieved_at=datetime.now(UTC),
                 hash=digest,
             )
@@ -36,4 +52,5 @@ class Ledger:
                 self.flags.append(
                     Flag(evidence=key, note="Possible instruction in untrusted data")
                 )
+        self.seen[cache_key] = self.items[key]
         return self.items[key]
