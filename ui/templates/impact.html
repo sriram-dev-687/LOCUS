@@ -1,0 +1,38 @@
+{% macro ids(row) %}{% for id in row.get('evidence',[]) %}{% if id in evidence_numbers %} {{ref(id)}}{% endif %}{% endfor %}{% endmacro %}
+<section id="impact">
+<h2>Column impact</h2>
+<div class="panel paths">
+{% for change in p.contract_changes %}
+<div class="hop"><b>{{change.severity|capitalize}}</b> <code>{{change.path}}</code> · {{change.change}} {{ids(change)}}<small>{{change.get('source','')}}</small></div>
+{% endfor %}
+{% for row in p.column_impact %}
+<div class="hop {{row.state}}">
+<div class="topline"><span class="label">{{row.dashboard}}</span><b>{{row.state|replace('_',' ')|capitalize}}</b></div>
+<div class="route">{% for node in row.path or [row.field] %}{% if not loop.first %}<i aria-hidden="true"></i>{% endif %}<code>{{node}}</code>{% endfor %}
+{% if row.state=='unknown' %}<i aria-hidden="true"></i> <span>Trace incomplete</span>{% endif %}{{ids(row)}}</div>
+</div>
+{% else %}<p>No dashboard fields traced. Impact remains unknown.</p>{% endfor %}
+{% if p.column_edges %}<details><summary>Inspect column dependencies · {{p.column_edges|length}}</summary>
+{% for edge in p.column_edges %}<p><code>{{edge.source}} → {{edge.target}}</code> {{ids(edge)}}<br><small>{{edge.origin}} · {{edge.kind}} · {{edge.locator}}</small></p>{% endfor %}</details>{% endif %}
+</div>
+{% if p.causal_edges %}<div class="panel paths">
+<h3>Causal links</h3>
+{% for row in p.causal_edges %}<div class="hop {{'affected' if row.proven else 'unknown'}}"><div class="route"><code>{{row.source}}</code><i aria-hidden="true"></i><code>{{row.target}}</code>{{ids(row)}}</div>
+<small>{{row.reason}}</small></div>{% endfor %}</div>{% endif %}
+</section>
+<section id="coverage"><h2>Coverage &amp; confidence</h2>
+{% for row in p.confidence_breakdown %}<div class="panel paths"><h3>{{row.independent_families|length}} independent sources</h3>
+<p>{{row.independent_families|join(' · ')}}</p><p>Verification {{'passed' if row.verified else 'incomplete'}} · Critic {{'accepted' if row.critic else 'unconfirmed'}} · {{row.conflicts}} conflicts</p><small>{{row.next}}</small></div>{% endfor %}
+<div class="panel paths">
+{% for row in p.coverage %}<details><summary><b>{{row.component}}</b> · {{row.status}} · {{row.reason}}</summary>
+<p>{% for tool,status in row.sources.items() %}<code>{{tool}}</code> · {{status}}<br>{% endfor %}{{ids(row)}}</p></details>{% endfor %}
+{% for label,items in [('Verified changes',p.facts),('Code traces',p.code_traces),('Playbook checks',p.diagnostics),('Input inventory',p.inventory)] %}
+{% if items %}<details><summary>{{label}} · {{items|length}}</summary>
+{% for row in items %}<p>{% for key,value in row.items() if key!='evidence' %}<small>{{key|replace('_',' ')}}</small> <code>{{value}}</code> {% endfor %}{{ids(row)}}</p>{% endfor %}</details>{% endif %}{% endfor %}
+<details open><summary>Agent checks &amp; deeper investigation · {{checks.available|length}} open</summary>
+<p><small>Completed read-only checks</small>{% for c in checks.completed %}<code>{{c.label}} ({{c.records}})</code> {% endfor %}</p>
+{% if checks.available %}{% for item in checks.available %}<p><code>{{item.tool}}</code> · {{item.detail}}</p>{% endfor %}
+{% else %}<p>All deeper read-only checks have been run for the available sources.</p>{% endif %}
+</details>
+{% for gap in p.ingestion_gaps %}<p class="warning">{{gap}}</p>{% endfor %}
+</div></section>
