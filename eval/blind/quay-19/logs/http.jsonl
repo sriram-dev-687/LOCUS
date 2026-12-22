@@ -1,0 +1,2 @@
+{"time":"2026-08-21T03:20:34Z","service":"tariff_client","status":"error","message":"GET /v2/tariffs HTTP/1.1 429 Too Many Requests","headers":{"Retry-After":"30","X-RateLimit-Remaining":"0"}}
+{"time":"2026-08-21T03:20:35Z","service":"tariff_client","status":"failed","message":"retry after 250ms rejected: HTTP 429"}

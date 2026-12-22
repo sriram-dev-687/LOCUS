@@ -1,0 +1,25 @@
+{
+  "eventType": "COMPLETE",
+  "eventTime": "2026-10-18T06:00:00Z",
+  "run": {
+    "runId": "08c08809-f1e8-4b65-abe2-d57125f34860"
+  },
+  "job": {
+    "namespace": "airflow://demo",
+    "name": "compute_cost"
+  },
+  "inputs": [
+    {
+      "namespace": "postgres://demo/ops",
+      "name": "scale_readings"
+    }
+  ],
+  "outputs": [
+    {
+      "namespace": "postgres://demo/ops",
+      "name": "pallet_cost"
+    }
+  ],
+  "producer": "https://example.invalid/demo/1",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/definitions/RunEvent"
+}

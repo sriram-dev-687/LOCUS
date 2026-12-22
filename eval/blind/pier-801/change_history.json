@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-10-03T18:44:00Z",
+    "component": "handover_flow",
+    "kind": "config",
+    "target": "worker.toml",
+    "message": "retire previous pool"
+  }
+]

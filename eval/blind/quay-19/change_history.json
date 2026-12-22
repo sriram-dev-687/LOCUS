@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-08-21T03:20:16Z",
+    "component": "tariff_client",
+    "kind": "config",
+    "target": "http/parallelism",
+    "message": "raise max in-flight calls from 4 to 64"
+  }
+]

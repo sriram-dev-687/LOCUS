@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-10-19T06:05:00Z",
+  "component": "pallet_cost",
+  "category": "quality",
+  "status": "failed",
+  "message": "weights excluded in cost run"
+}

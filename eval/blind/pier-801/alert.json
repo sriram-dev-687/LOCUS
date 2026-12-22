@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-10-03T18:11:05Z",
+  "component": "handover_ui",
+  "category": "freshness",
+  "upstream": [
+    "handover_flow"
+  ],
+  "status": "firing",
+  "message": "17:00 handover totals stale"
+}

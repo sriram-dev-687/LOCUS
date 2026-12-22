@@ -1,0 +1,2 @@
+{"time":"2026-10-03T18:51:00Z","component":"handover_flow","status":"failed","message":"19:00 preflight failed, worker offline"}
+{"time":"2026-10-03T18:02:00Z","component":"handover_ui","status":"healthy","message":"HTTP health probe passed"}

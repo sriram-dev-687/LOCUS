@@ -1,0 +1,10 @@
+{
+  "time": "2026-08-21T08:53:28+05:30",
+  "component": "quote_cart",
+  "category": "API error",
+  "status": "firing",
+  "upstream": [
+    "tariff_client"
+  ],
+  "message": "Quote panel spinning, 3 regions"
+}

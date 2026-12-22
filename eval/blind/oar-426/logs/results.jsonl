@@ -1,0 +1,2 @@
+{"time":"2026-10-19T06:01:01Z","table":"scale_readings","status":"failed","message":"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7"}
+{"time":"2026-10-19T06:01:02Z","table":"pallet_cost","status":"failed","message":"Materialization blocked by upstream validation."}

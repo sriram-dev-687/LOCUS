@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-05-31T05:02:00Z",
+  "table": "country_rollup",
+  "status": "healthy",
+  "message": "live test not_null(country) passed, 0 nulls in 600 records"
+}

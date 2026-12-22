@@ -1,0 +1,8 @@
+{
+  "time": "2026-05-31T05:02:04Z",
+  "component": "country_rollup",
+  "category": "data quality",
+  "status": "firing",
+  "false_alarm": true,
+  "message": "[TEST] null ratio exceeds threshold ● paging drill"
+}
