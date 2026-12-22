@@ -7,6 +7,10 @@ from .models import Hypothesis
 def check(expect, rows, c):
     """Return tri-state prediction outcome and supporting or conflicting records."""
     op, _, key = expect.partition(":")
+    from .predicates import REGISTRY, evaluate
+
+    if op in REGISTRY:
+        return evaluate(op, key, rows, c)
     available = {r.id for r in rows}
     local = [e for e in c.local if e.item.id in available]
     if op == "diff":
@@ -18,7 +22,8 @@ def check(expect, rows, c):
         matches = [
             e
             for e in c.changes
-            if e.item.id in available and (key == "any" or e.data.get("kind") == key)
+            if e.item.id in available
+            and (key == "any" or e.data.get("kind") in key.split("|"))
         ]
         return (True, [matches[-1].item]) if matches else (None, [])
     if op == "upstream":
