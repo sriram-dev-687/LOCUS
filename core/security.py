@@ -5,6 +5,7 @@ import math
 import re
 import unicodedata
 from collections import Counter
+from functools import lru_cache
 
 from .models import Model
 
@@ -24,14 +25,33 @@ _INJECTION = re.compile(
 )
 
 
+@lru_cache(maxsize=512)
+def _is_sensitive_key(key: str) -> bool:
+    return bool(
+        _FIELDS.fullmatch(key + "=value")
+        or re.search(r"(?i)credentials?$|secret[_-]?key$|^privatekey$|^mobile$", key)
+    )
+
+
 def _plain(text: str) -> tuple[str, int]:
     """Replace credential fields, common identifiers and high-entropy tokens."""
-    text = unicodedata.normalize("NFKC", text)
-    text, n = _PRIVATE.subn("[MASKED]", text)
-    text, urls = re.subn(r"(?<=://)[^/\s@]+@", "[MASKED]@", text)
-    text, k = _FIELDS.subn(lambda m: m[1] + '"[MASKED]"', text)
-    text, j = _PII.subn("[MASKED]", text)
+    if not text:
+        return text, 0
+    if not text.isascii():
+        text = unicodedata.normalize("NFKC", text)
+    n = urls = k = j = 0
+    if "BEGIN " in text:
+        text, n = _PRIVATE.subn("[MASKED]", text)
+    if "://" in text and "@" in text:
+        text, urls = re.subn(r"(?<=://)[^/\s@]+@", "[MASKED]@", text)
+    if ":" in text or "=" in text:
+        text, k = _FIELDS.subn(lambda m: m[1] + '"[MASKED]"', text)
+    if len(text) >= 3:
+        text, j = _PII.subn("[MASKED]", text)
     count = n + k + j + urls
+
+    if len(text) < 20:
+        return text, count
 
     def redact(m: re.Match) -> str:
         nonlocal count
@@ -43,6 +63,20 @@ def _plain(text: str) -> tuple[str, int]:
         return s
 
     return _TOKEN.sub(redact, text), count
+
+
+_LOG_KEYS = {
+    "timestamp",
+    "raw_timestamp",
+    "component",
+    "level",
+    "message",
+    "exception_type",
+    "frames",
+    "source_locator",
+    "run_id",
+}
+_LOG_KEY_MASKS = {key: _plain(key) for key in _LOG_KEYS}
 
 
 def mask(text: str) -> tuple[str, int]:
@@ -60,11 +94,23 @@ def mask(text: str) -> tuple[str, int]:
         if isinstance(value, dict):
             result = {}
             for key, v in value.items():
-                safe, n = _plain(key)
+                safe, n = _LOG_KEY_MASKS.get(key) or _plain(key)
                 count += n
-                if _FIELDS.fullmatch(key + "=value") or re.search(
-                    r"(?i)credentials?$|secret[_-]?key$|^privatekey$|^mobile$", key
+                if (
+                    key.lower()
+                    in {
+                        "revision",
+                        "commit_id",
+                        "sha",
+                        "run_id",
+                        "trace_id",
+                        "code_version",
+                    }
+                    and isinstance(v, str)
+                    and re.fullmatch(r"(?:[a-fA-F0-9]{7,64}|[a-fA-F0-9-]{36})", v)
                 ):
+                    result[safe] = v
+                elif _is_sensitive_key(key):
                     result[safe] = "[MASKED]"
                     count += 1
                 else:
@@ -91,22 +137,44 @@ class Observation(Model):
     category: str | None
 
 
-def quarantine(raw: str) -> Observation:
+def quarantine(raw: str, *, metadata: bool = True) -> Observation:
     """Extract passive fields only. No tool or plan is derived from free text."""
     clean, count = mask(raw)
-    flat = "".join(
-        c for c in unicodedata.normalize("NFKC", raw) if unicodedata.category(c) != "Cf"
+    flat = (
+        raw
+        if raw.isascii()
+        else "".join(
+            c
+            for c in unicodedata.normalize("NFKC", raw)
+            if unicodedata.category(c) != "Cf"
+        )
+    )
+    collapsed = (
+        " ".join(flat.split())
+        if ("\n" in flat or "\r" in flat or "\t" in flat or "  " in flat)
+        else flat
     )
 
     def field(key: str) -> str | None:
         match = re.search(r'(?i)"(?:' + key + r')"\s*:\s*"([\w.:+/-]{1,100})"', clean)
         return match[1] if match else None
 
+    import base64
+
+    for token in re.findall(r"[A-Za-z0-9+/]{24,4096}={0,2}", collapsed)[:32]:
+        try:
+            decoded = base64.b64decode(token, validate=True).decode()
+        except (ValueError, UnicodeError):
+            continue
+        if _INJECTION.search(decoded) or _plain(decoded)[1]:
+            clean = clean.replace(token, "[MASKED]")
+            collapsed += " " + decoded
+            count += 1
     return Observation(
         excerpt=clean,
         masked=count,
-        flagged=bool(_INJECTION.search(" ".join(flat.split()))),
-        timestamp=field("timestamp|time"),
-        component=field("component|service"),
-        category=field("category|level"),
+        flagged=bool(_INJECTION.search(collapsed)),
+        timestamp=field("timestamp|time") if metadata else None,
+        component=field("component|service") if metadata else None,
+        category=field("category|level") if metadata else None,
     )
