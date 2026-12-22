@@ -1,0 +1,3 @@
+Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B
+Jan 09 00:01:21 gateway: peer=preview_proxy accepted
+Jan 09 00:02:10 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B

@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-11-20T01:00:00Z",
+    "component": "parcel_fact",
+    "run_id": "a102",
+    "status": "success",
+    "code_version": "m.8",
+    "iam": [
+      "warehouse.write"
+    ],
+    "config": {
+      "mode": "incremental"
+    },
+    "schema": {
+      "parcel_id": "bigint",
+      "pieces": "integer"
+    },
+    "data_profile": {
+      "rows": 9732,
+      "distinct_parcel_id": 9732
+    },
+    "log_templates": [
+      "unique passed"
+    ]
+  },
+  {
+    "timestamp": "2026-11-20T02:00:00Z",
+    "component": "parcel_fact",
+    "run_id": "a103",
+    "status": "failed",
+    "code_version": "m.8",
+    "iam": [
+      "warehouse.write"
+    ],
+    "config": {
+      "mode": "incremental"
+    },
+    "schema": {
+      "parcel_id": "bigint",
+      "pieces": "integer"
+    },
+    "data_profile": {
+      "rows": 9804,
+      "distinct_parcel_id": 9732
+    },
+    "log_templates": [
+      "unique check failed"
+    ]
+  }
+]

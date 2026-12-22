@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-08-04T02:07:15Z",
+  "component": "capacity_view",
+  "category": "sql",
+  "status": "failed",
+  "sql": "SELECT region, SUM(pieces) AS total FROM bay_totals GROUP BY region"
+}

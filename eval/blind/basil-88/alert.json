@@ -1,0 +1,7 @@
+{
+  "time": "2026-04-08T17:10:05-03:00",
+  "component": "savings",
+  "category": "query failure",
+  "status": "failed",
+  "sql": "SELECT courier, AVG(ratio) FROM route_kpi GROUP BY courier"
+}

@@ -1,0 +1,7 @@
+{
+  "time": "2026-01-09T00:08:00Z",
+  "component": "print_proxy",
+  "category": "authentication",
+  "status": "failed",
+  "message": "Label queue > 30. Other sites OK."
+}

@@ -1,0 +1,10 @@
+{
+  "time": "2026-11-20T02:04:45Z",
+  "component": "daily_volume",
+  "category": "data quality",
+  "symptom": "duplicate keys",
+  "status": "failed",
+  "upstream": [
+    "parcel_fact"
+  ]
+}

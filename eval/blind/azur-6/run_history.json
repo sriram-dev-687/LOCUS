@@ -1,0 +1,44 @@
+[
+  {
+    "timestamp": "2026-08-04T01:00:00Z",
+    "component": "bay_totals",
+    "run_id": "b21",
+    "status": "success",
+    "config": {
+      "warehouse": "nano"
+    },
+    "iam": [
+      "select"
+    ],
+    "data_profile": {},
+    "schema": {
+      "depot": "text",
+      "pieces": "bigint"
+    },
+    "code_version": "21ef321",
+    "log_templates": [
+      "view refreshed"
+    ]
+  },
+  {
+    "timestamp": "2026-08-04T02:00:00Z",
+    "component": "bay_totals",
+    "run_id": "b22",
+    "status": "failed",
+    "config": {
+      "warehouse": "nano"
+    },
+    "iam": [
+      "select"
+    ],
+    "data_profile": {},
+    "schema": {
+      "depot": "text",
+      "pieces": "bigint"
+    },
+    "code_version": "ab407e1",
+    "log_templates": [
+      "column reference is ambiguous"
+    ]
+  }
+]

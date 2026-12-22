@@ -1,0 +1,10 @@
+{
+  "time": "2026-01-09T00:05:12Z",
+  "service": "print_proxy",
+  "status": "error",
+  "message": "TLS alert certificate expired",
+  "client_cert": {
+    "serial": "7C:1B",
+    "notAfter": "2026-01-08T23:59:59Z"
+  }
+}

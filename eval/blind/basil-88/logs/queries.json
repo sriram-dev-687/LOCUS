@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-04-08T20:08:00Z",
+    "component": "routes",
+    "status": "success",
+    "message": "loaded 521 records, including one pickup-only route (plan_km=0)"
+  },
+  {
+    "time": "2026-04-08T20:08:12Z",
+    "component": "route_kpi",
+    "status": "failed",
+    "error_type": "SQLSTATE 22012",
+    "message": "division by zero",
+    "sql": "SELECT courier, actual_km / plan_km AS ratio FROM routes WHERE active"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "time": "2026-11-20T02:01:00Z",
+  "component": "parcel_fact",
+  "run_id": "a103",
+  "status": "failed",
+  "message": "unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+  "checks": {
+    "unique": false,
+    "not_null": true
+  }
+}

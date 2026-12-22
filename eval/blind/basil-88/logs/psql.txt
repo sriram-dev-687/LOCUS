@@ -1,0 +1,2 @@
+NOTICE: table "tmp_savings" does not exist, skipping
+ROLLBACK

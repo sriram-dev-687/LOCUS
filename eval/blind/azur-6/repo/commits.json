@@ -1,0 +1,11 @@
+[
+  {
+    "timestamp": "2026-08-04T01:40:00Z",
+    "component": "bay_totals",
+    "kind": "sql",
+    "target": "models/bay_totals.sql",
+    "sha": "ab407e1",
+    "message": "Include regional breakdown",
+    "diff": "-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region"
+  }
+]
