@@ -11,12 +11,12 @@ rollback_templates: ["If validation fails, have the owner restore the pre-interv
 severity_hints: {risk: "resource contention"}
 hypothesis_templates:
   - id: change
-    statement: A recent capacity change introduced a regression
+    statement: A recent infra configuration change introduced a regression
     predictions:
       - A relevant change precedes the first failure
       - The config differs from the last success
     checks:
-      - {tool: list_changes, args_template: {}, expect: "change:capacity"}
+      - {tool: list_changes, args_template: {}, expect: "change:capacity|config"}
       - {tool: get_run_history, args_template: {}, expect: "diff:config"}
   - id: source
     statement: The upstream input changed
@@ -46,3 +46,8 @@ hypothesis_templates:
     checks:
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
       - {tool: read_logs, args_template: {}, expect: "category:exception"}
+diagnostics:
+  - {tool: get_run_history, args_template: {}, expect: "config_key_changed:*"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_threshold:memory_percent>90"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_threshold:disk_percent>90"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_trend:replicas:down"}
