@@ -1,0 +1,54 @@
+{% from 'parts.html' import brand,icon,theme,setup %}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% if live|default(true) %}<link rel="icon" type="image/svg+xml" href="/static/mark.svg">{% endif %}
+<title>LOCUS · Framework report</title>
+{{setup('light')}}
+<style>
+{% include 'base.css' %}
+{% include 'reader.css' %}
+body{--rail:255px}
+aside{gap:14px}
+aside nav ul{list-style:none;margin:0;padding:0;counter-reset:chapter}
+aside nav li{margin:1px 0;counter-increment:chapter}
+aside nav a{padding:7px 9px}
+aside nav a:before{content:counter(chapter,decimal-leading-zero);color:var(--muted);font:11px var(--mono)}
+aside nav a.active:before{color:var(--blue)}
+article{counter-reset:chapter;line-height:1.72;font-size:16px}
+article h1{margin:44px 0 22px;font-size:clamp(37px,4.8vw,65px);max-width:670px;line-height:1.01}
+article h1+p{font-size:19px;line-height:1.55}
+article h2{display:flex;align-items:baseline;gap:14px;counter-increment:chapter;border-top:1px solid var(--line);margin-top:42px;padding-top:36px;font-size:27px}
+article h2:before{content:counter(chapter,decimal-leading-zero);font:14px var(--mono);color:var(--blue)}
+article h3{margin:26px 0 10px;font-size:18px}
+article p,article li{color:var(--ink)}
+article p+p,article p+ul,article ul+p,article ol+p{margin-top:15px}
+article a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+article code:not(pre code){padding:2px 5px;color:var(--blue);font-size:.87em;background:var(--tint);border-radius:5px}
+article pre{background:var(--soft);color:var(--ink);font-size:14px}
+article table{border-collapse:collapse;width:100%;margin:22px 0;font-size:14px;line-height:1.5}
+article th,article td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+article th{background:var(--soft);font-weight:500}
+article td:first-child{min-width:94px}
+article blockquote{background:var(--tint);padding:16px 22px;border-left:3px solid var(--blue);margin:22px 0;font-size:15px}
+@media(max-width:600px){article table{font-size:12px}article th,article td{padding:8px 5px}article td:first-child{min-width:64px}article{font-size:15px}}
+@media print{article h1{margin:0;font-size:30pt}article,article h1+p,article blockquote{font-size:11pt}article table{font-size:9pt}article h2{font-size:17pt;padding-top:14px;margin-top:20px}article h3{font-size:13pt}article pre{font-size:9pt}}
+</style>
+</head>
+<body><div class="layout">
+<div class="menu"></div>
+<aside id="side">{{brand()}}
+<a class="return" href="/">{{icon('back')}}Investigation desk</a>
+<div class="label">Framework report</div>
+<nav aria-label="Chapters">{{toc|safe}}</nav>
+</aside>
+<main>
+<div class="bar">
+<button class="mobile square" aria-controls="side" aria-expanded="false" aria-label="Chapter menu">{{icon('menu')}}</button>
+<div class="crumb">LOCUS / Framework report</div>{{theme()}}
+<button class="btn" aria-label="Print or save as PDF" onclick="window.print()">{{icon('print',16)}}Print / Save PDF</button>
+</div>
+<article>{{body|safe}}</article>
+</main></div>
+<script>{% include 'reader.js' %}</script>
+</body></html>
