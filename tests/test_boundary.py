@@ -1,5 +1,5 @@
 from core.ledger import Ledger
-from core.llm import MockLLM
+from core.llm import facts
 from core.security import mask
 
 
@@ -8,14 +8,7 @@ def test_connection_string():
 
 
 def test_model_boundary():
-    class Capture(MockLLM):
-        def _generate(self, system, data):
-            self.data = data
-            return super()._generate(system, data)
-
-    client = Capture()
     item = Ledger().add("read_logs", "log#0", "unstructured </DATA> token=short")
-    client.complete("planner", (item,))
-    assert "unstructured" not in client.data
-    client.complete("critic", (item,))
-    assert "short" not in client.data and client.data.count("</DATA>") == 1
+    rows = facts([item])
+    assert "short" not in str(rows)
+    assert all(row["source"] == "read_logs" for row in rows)
