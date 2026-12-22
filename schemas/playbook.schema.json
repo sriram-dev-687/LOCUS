@@ -5,6 +5,11 @@
       "properties": {
         "tool": {
           "enum": [
+            "search_logs",
+            "get_metric_window",
+            "list_repo_files",
+            "read_repo_range",
+            "repo_blame",
             "list_alerts",
             "read_logs",
             "get_metrics",
@@ -120,6 +125,13 @@
       "title": "Signals",
       "type": "array"
     },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
     "hypothesis_templates": {
       "items": {
         "$ref": "#/$defs/Template"
@@ -141,6 +153,11 @@
     "tools": {
       "items": {
         "enum": [
+          "search_logs",
+          "get_metric_window",
+          "list_repo_files",
+          "read_repo_range",
+          "repo_blame",
           "list_alerts",
           "read_logs",
           "get_metrics",
