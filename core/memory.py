@@ -37,3 +37,43 @@ def remember(folder, incident_id, key):
         proposals / "signature.json",
         json.dumps(dict(status="PROPOSED", **entry), indent=2),
     )
+
+
+def extras(folder, p, key):
+    """Local artifacts only. The card is never transmitted."""
+    similarities = [
+        {
+            "evidence": eid,
+            "why": "Exact match on " + ", ".join(key.keys()),
+            "signature": key,
+        }
+        for eid in p.investigation.similar_past_incidents
+    ]
+    atomic(folder / "similarities.json", json.dumps(similarities, indent=2))
+    card = {
+        "text": p.incident_id,
+        "blocks": [
+            {
+                "type": "section",
+                "text": {
+                    "type": "plain_text",
+                    "text": (
+                        f"{p.detection.severity} · {p.incident_id} · {p.summary.where}\n"
+                        f"{p.summary.why}\n"
+                        f"{p.remediation.label} · {p.remediation.proposed_patch}"
+                    )[:2900],
+                },
+            }
+        ],
+    }
+    atomic(folder / "slack-card.json", json.dumps(card, indent=2))
+    suggestion = {
+        "state": "PROPOSED",
+        "requires_human_merge": True,
+        "failure_class": p.detection.failure_class,
+        "review": p.root_cause.next_best_checks,
+        "observed_templates": p.investigation.new_log_templates[:8],
+        "checks": [r for r in p.diagnostics if r["outcome"] is True],
+        "evidence": p.detection.grouped_alerts,
+    }
+    atomic(folder / "proposals" / "playbook.json", json.dumps(suggestion, indent=2))
