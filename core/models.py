@@ -19,6 +19,11 @@ class Model(BaseModel):
 Text = Annotated[str, Field(min_length=1, pattern=r"\S")]
 Objects = list[dict[str, JsonValue]]
 Tool = Literal[
+    "search_logs",
+    "get_metric_window",
+    "list_repo_files",
+    "read_repo_range",
+    "repo_blame",
     "list_alerts",
     "read_logs",
     "get_metrics",
@@ -72,6 +77,7 @@ class Playbook(Model):
     failure_class: Text
     description: Text
     signals: list[Text]
+    diagnostics: list[Check] = Field(default_factory=list)
     hypothesis_templates: list[Template] = Field(min_length=3, max_length=5)
     required_evidence: list[Text]
     tools: list[Tool]
@@ -87,6 +93,8 @@ class Playbook(Model):
             self.hypothesis_templates
         ):
             raise ValueError("duplicate hypothesis ID")
+        if any(rule.tool not in self.tools for rule in self.diagnostics):
+            raise ValueError("unauthorized diagnostic")
         for h in self.hypothesis_templates:
             if len(h.predictions) != len(h.checks) or any(
                 c.tool not in self.tools for c in h.checks
@@ -102,6 +110,7 @@ class Evidence(Model):
     source: Text
     locator: Text
     excerpt: Text
+    quarantined: bool = False
     retrieved_at: AwareDatetime
     hash: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
 
@@ -130,7 +139,12 @@ class Summary(Model):
 
 
 class Detection(Model):
-    is_real_incident: bool
+    is_real_incident: bool | None
+    assessment: Literal[
+        "confirmed", "recovered", "false alarm", "insufficient evidence", "unverified"
+    ] = "unverified"
+    candidates: Objects = Field(default_factory=list)
+    other_groups: list[dict[str, str]] = Field(default_factory=list)
     failure_class: Text
     severity: Text
     severity_justification: list[Claim]
@@ -157,6 +171,7 @@ class Investigation(Model):
     blast_radius: Radius
     loops: list[Text]
     similar_past_incidents: list[Text]
+    new_log_templates: list[str] = []
 
 
 class RootCause(Model):
@@ -204,6 +219,12 @@ Count = Annotated[int, Field(ge=0)]
 class Usage(Model):
     model: Text
     model_version: Text
+    digest: str = ""
+    context_size: int = 0
+    options: dict[str, JsonValue] = Field(default_factory=dict)
+    cache_hits: int = 0
+    masking_seconds: float = 0
+    inference: Literal["completed", "unavailable", "unverified"] = "unverified"
     prompt_versions: dict[str, Text]
     tokens_in: Count
     tokens_out: Count
@@ -220,6 +241,7 @@ class Decision(Model):
 
 
 class Package(Model):
+    schema_version: str = "1.1"
     incident_id: Text
     status: Literal["AWAITING_HUMAN_DECISION"] = "AWAITING_HUMAN_DECISION"
     summary: Summary
@@ -231,11 +253,23 @@ class Package(Model):
     security: Security
     usage: Usage
     decision: Decision = Decision()
+    diagnostics: Objects = Field(default_factory=list)
+    integrations: Objects = Field(default_factory=list)
+    column_edges: Objects = Field(default_factory=list)
+    column_impact: Objects = Field(default_factory=list)
+    contract_changes: Objects = Field(default_factory=list)
+    code_traces: Objects = Field(default_factory=list)
+    causal_edges: Objects = Field(default_factory=list)
+    coverage: Objects = Field(default_factory=list)
+    facts: Objects = Field(default_factory=list)
+    confidence_breakdown: Objects = Field(default_factory=list)
+    inventory: Objects = Field(default_factory=list)
+    ingestion_gaps: list[Text] = []
 
     @model_validator(mode="after")
     def verify(self) -> Self:
         """Check citations and consistent confidence at the package boundary."""
-        from .verifier import verify_claim
+        from .verifier import verify_claim, verify_facts
 
         items = {e.id: e for e in self.evidence}
         if (
@@ -248,8 +282,32 @@ class Package(Model):
         for e in self.evidence:
             if sha256(e.excerpt.encode()).hexdigest() != e.hash:
                 raise ValueError("Invalid ledger digest")
+        verify_facts(self.facts, items)
         references = [
+            *(
+                ref
+                for records in [
+                    self.column_edges,
+                    self.column_impact,
+                    self.contract_changes,
+                    self.code_traces,
+                    self.facts,
+                    self.causal_edges,
+                    self.coverage,
+                    self.integrations,
+                    self.diagnostics,
+                    self.detection.candidates,
+                ]
+                for row in records
+                for ref in row.get("evidence", [])
+            ),
             *self.detection.grouped_alerts,
+            *(g.get("evidence") for g in self.detection.other_groups),
+            *(
+                ref
+                for g in self.detection.other_groups
+                for ref in g.get("references", "").split()
+            ),
             *self.investigation.similar_past_incidents,
             *(x.get("evidence") for x in self.investigation.timeline),
             *(flag.evidence for flag in self.security.injection_flags),
