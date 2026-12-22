@@ -1,36 +1,189 @@
+{% from 'parts.html' import icon,brand,theme,setup,severity,confidence %}
+{% set inv=p.investigation %}
+{% set root=p.root_cause %}
+{% set rem=p.remediation %}
+{% set sec=p.security %}
+{% set labels={'approve':'Approve','reject':'Reject','request_more_investigation':'Request more investigation'} %}
+{% macro ref(id) %}<a class="source" href="#{{id}}" title="{{id}}" aria-label="Evidence {{evidence_numbers[id]}}">{{icon('file',12)}}{{evidence_numbers[id]}}</a>{% endmacro %}
+{% macro cites(items) %}{% if items %}<div class="sources">Evidence {% for c in items %}{{ref(c.id)}}{% endfor %}</div>{% endif %}{% endmacro %}
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% if live|default(true) %}<link rel="icon" type="image/svg+xml" href="/static/mark.svg">{% endif %}
 <title>{{p.incident_id}} · LOCUS</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#193246;font:16px/1.55 system-ui,sans-serif}main,nav{max-width:1080px;margin:auto;padding:0 24px}header{background:#102a3c;color:white}nav,.line,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{height:68px}nav a{color:#b6ede8}nav strong{letter-spacing:2px;margin-right:auto}nav b{color:#5de0c7}a{color:#007367}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:8px 0}h2,p{margin:6px 0}small,label{font:700 12px system-ui;text-transform:uppercase;letter-spacing:1.1px;color:#526778}section,details{background:white;border:1px solid #d9e1e6;border-radius:12px;margin:12px 0;padding:18px 24px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}.tag{background:#ffefd6;color:#884603;padding:6px 10px;border-radius:6px;font:700 12px system-ui}.dot{color:#b13c29}summary,button{cursor:pointer;font-weight:650}summary{font-size:17px}details[open] summary{margin-bottom:20px}button{background:#fff;border:1px solid #b5c1ca;padding:11px 16px;color:#193246;border-radius:7px}button:first-child{background:#006f64;color:white}button:disabled{opacity:.6}footer{border-top:1px solid #d9e1e6;padding-top:16px;margin-top:16px}pre{white-space:pre-wrap;background:#eef3f6;padding:14px;border-radius:8px;font:14px/1.55 monospace}article{border-top:1px solid #d9e1e6;padding:14px 0}article:target{background:#fff5cd}meter{display:block;width:100%;height:18px}.chain{display:flex;align-items:center;gap:10px}.chain a{flex:1;border:1px solid #9fccc4;border-radius:9px;background:#f1fcfa;padding:12px;text-decoration:none}.chain a:hover{border-color:#006f64}main{padding-top:26px;padding-bottom:48px}@media(max-width:720px){.grid{grid-template-columns:1fr}.chain{display:grid}section,details{padding:14px}main{padding:16px}}
-</style>
-<header><nav><strong>LOCUS</strong><a href="/">Desk</a><a href="/reports/{{p.incident_id}}/package.json">Package ↓</a></nav></header>
+{{setup('dark')}}
+<style>{% include 'base.css' %}{% include 'reader.css' %}{% include 'report.css' %}</style>
+</head>
+<body>
+<div class="layout">
+<div class="menu"></div>
+<aside id="side">
+{{brand()}}
+<a class="return" href="/#investigations">{{icon('back')}}All investigations</a>
+<div class="label">Incident report</div>
+<nav aria-label="Report sections">
+{% for id,name,symbol,count in [
+('overview','Overview','overview',none),('proposal','Proposed change','check',none),
+('cause','Cause & impact','branch',none),('impact','Column impact','layers',none),('coverage','Coverage','check',none),('timeline','Timeline','clock',inv.timeline|length),
+('hypotheses','Hypotheses','layers',inv.hypotheses|length),('ledger','Evidence','database',p.evidence|length),
+('security','Security','shield',sec.injection_flags|length),('usage','Run details','activity',none)] %}
+<a href="#{{id}}">{{icon(symbol,16)}}{{name}}{% if count is not none %}<small>{{count}}</small>{% endif %}</a>
+{% endfor %}
+</nav>
+<div class="foot"><a href="/framework">{{icon('book',16)}}Framework guide</a><span class="label">{{p.usage.model}} · read only</span></div>
+</aside>
 <main>
-<div class="line"><small>{{p.incident_id}} / {{p.detection.failure_class}}</small><span class="tag">{{p.remediation.label}}</span></div>
-<h1>{{p.summary.what_broke}}</h1>
-<section><div class="grid"><div><label>First affected</label><h2>{{p.summary.where}}</h2><label>Why</label><p>{{p.summary.why}}</p></div>
-<div><label>Severity</label><h2 class="dot">{{p.detection.severity}}</h2><label>Confidence</label><p>{{p.summary.confidence.band}} · {{(p.summary.confidence.value*100)|round|int}}%</p><meter min="0" max="1" value="{{p.summary.confidence.value}}"></meter></div></div>
-<article><label>{{p.remediation.type}} / {{p.remediation.target}}</label><p>{{p.summary.recommended_change}}</p></article>
-{% if p.root_cause.missing_evidence %}<p><b>Missing evidence</b> · {{p.root_cause.missing_evidence|join(' · ')}}</p>{% endif %}
-<footer>{% for choice in p.decision.options %}<button data-choice="{{choice}}">{{choice|replace('_',' ')|capitalize}}</button>{% endfor %}<small id="notice" role="status">Records a decision only</small></footer></section>
-{% macro refs(items) %}{% for r in items %}<a href="#{{r.id}}">{{r.id[:9]}}</a> {% endfor %}{% endmacro %}
-<details open><summary>Evidence chain</summary><div class="chain">{% for x in p.root_cause.causal_chain %}<a href="#{{x.evidence[0].id}}">{{x.text}}</a>{% if not loop.last %}→{% endif %}{% endfor %}</div>
-{% for x in p.detection.severity_justification %}<p>{{x.text}} {{refs(x.evidence)}}</p>{% endfor %}
-<p>Upstream · {{p.investigation.blast_radius.upstream|join(', ') or '—'}} &nbsp; Downstream · {{p.investigation.blast_radius.downstream|join(', ') or '—'}}</p></details>
-<details><summary>Timeline · {{p.investigation.timeline|length}}</summary>{% for x in p.investigation.timeline %}<article><a href="#{{x.evidence}}">{{x.timestamp}}</a> · {{x.component}} · {{x.event}}</article>{% endfor %}</details>
-<details><summary>Hypotheses · {{p.investigation.hypotheses|length}}</summary>{% for h in p.investigation.hypotheses %}<article><small>{{h.status}}</small><p>{{h.claim}}</p>{{h.predictions|join(' · ')}} {{refs(h.evidence)}}</article>{% endfor %}<p>Further investigation · {{p.investigation.loops|join(' / ') or 'None'}}</p></details>
-<details id="ledger"><summary>Evidence ledger · {{p.evidence|length}}</summary>{% for e in p.evidence %}<article id="{{e.id}}"><a href="/reports/{{p.incident_id}}/evidence/{{e.id}}">{{e.locator}}</a> · {{e.id}}<pre>{{e.excerpt}}</pre><small>{{e.retrieved_at}} · SHA256 {{e.hash}}</small></article>{% endfor %}</details>
-<details><summary>Risk, validation and rollback</summary>{% for title,items in [('Risk',p.remediation.risks),('Impact',p.remediation.impacted_components),('Validation',p.remediation.validation_plan),('Rollback',p.remediation.rollback),('Next checks',p.root_cause.next_best_checks)] %}<label>{{title}}</label><p>{{items|join(' · ') or '—'}}</p>{% endfor %}</details>
-<details><summary>Security and usage</summary><p>{{p.security.masked_items}} masked · {{p.security.injection_flags|length}} flagged · {{p.security.blocked_actions|length}} blocked</p>{% for f in p.security.injection_flags %}<a href="#{{f.evidence}}">{{f.note}} · {{f.evidence}}</a><br>{% endfor %}{% for b in p.security.blocked_actions %}<p>{{b.tool}} · {{b.reason}}</p>{% endfor %}<pre>{{p.usage.model_dump_json(indent=2)}}</pre>Cost · {{'Offline, no provider charge' if p.usage.model=='mock' else 'Consult provider billing'}}</details>
-</main>
-<script>
-function reveal(){let el=document.getElementById(location.hash.slice(1));if(el){document.getElementById('ledger').open=true;el.scrollIntoView()}}
-window.addEventListener('hashchange',reveal);reveal()
-const buttons=document.querySelectorAll('button'),notice=document.getElementById('notice')
-buttons.forEach(b=>b.onclick=async()=>{
-if(location.protocol==='file:'){notice.textContent='Open this report in the LOCUS server to record a decision.';return}
-buttons.forEach(x=>x.disabled=true)
-try{const r=await fetch('/reports/{{p.incident_id}}/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice:b.dataset.choice,revision:'{{revision}}'})})
-notice.textContent=r.ok?'Recorded '+b.textContent+'. No change applied.':'Report changed or decision already recorded.'}
-catch{notice.textContent='Unable to confirm decision. Check server.'}})
-</script></html>
+<div class="bar">
+<button class="mobile square" aria-controls="side" aria-expanded="false" aria-label="Report menu">{{icon('menu')}}</button>
+<div class="crumb"><a href="/#investigations">Investigations</a>{{icon('arrow',14)}}<span>{{p.incident_id}}</span></div>
+{{theme()}}
+<button class="square" id="print" aria-label="Print report" title="Print report">{{icon('print')}}</button>
+<a class="btn" aria-label="Download package JSON" href="{{'/reports/'~p.incident_id~'/package.json' if live else 'package.json'}}" download>{{icon('download',16)}}Package JSON</a>
+</div>
+<section id="overview">
+<div class="title"><h1>{{p.incident_id|replace('-',' ')|replace('_',' ')|capitalize}}</h1>
+<span class="state row {{'done' if decision}}"><i class="dot"></i><span id="state">{{decision or ('Awaiting review' if live else 'Package snapshot')}}</span></span></div>
+<p class="symptom">{{symptom}} {% for id in p.detection.grouped_alerts %}{{ref(id)}} {% endfor %}</p>
+<div class="signal-summary">
+<strong>{{p.detection.assessment|capitalize}}</strong>
+<span>{{p.usage.model|capitalize}} · {{p.usage.model_version}} · Review {{p.usage.inference}}</span>
+</div>
+{% if p.detection.other_groups %}
+<details class="panel"><summary>Other signal groups · {{p.detection.other_groups|length}}</summary>
+{% for group in p.detection.other_groups %}<p><strong>{{group.component}}</strong> · {{(group.get('assessment') or group.get('status') or '')|capitalize}} {{ref(group.evidence)}}
+{% if group.family is defined %}<br>{{group.family|capitalize}} · {{group.severity}} · {{group.first}}{% endif %}
+{% if group.cause is defined %}<br>{{group.cause}}{% for id in group.get('references','').split() %} {{ref(id)}}{% endfor %}{% endif %}</p>{% endfor %}
+</details>
+{% endif %}
+<div class="stats">
+<div><span class="label">Severity</span>{{severity(p.detection.severity)}}</div>
+<div><span class="label">Confidence</span>{{confidence(p.summary.confidence)}}</div>
+<div><span class="label">Failure class</span>{{p.detection.failure_class|capitalize}}</div>
+<div><span class="label">First affected</span><code>{{p.summary.where}}</code></div>
+</div>
+{% set affected=p.column_impact|selectattr('state','equalto','affected')|list|length %}
+{% set unknown=p.column_impact|selectattr('state','equalto','unknown')|list|length %}
+<a class="impact-link" href="#impact">{{icon('branch',16)}}{% if p.column_impact %}{{affected}} field{{'' if affected==1 else 's'}} affected · {{unknown}} unknown{% else %}Column impact unknown{% endif %} {{icon('arrow',15)}}</a>
+<div class="panel diagnosis">
+<div class="topline">{{icon('target',19)}}<h3>{{'Investigation gaps' if root.missing_evidence else 'Root cause'}}</h3></div>
+<p>{{p.summary.why}}</p>
+<p class="quick-fix"><a href="#proposal">Proposed fix</a> · {{p.summary.recommended_change|truncate(140)}}</p><div class="review">
+{% if live and not decision %}
+{% for choice in p.decision.options %}
+<button class="btn {{'blue' if loop.first}}" data-choice="{{choice}}">{% if loop.first %}{{icon('check',16)}}{% endif %}{{labels[choice]}}</button>
+{% endfor %}
+{% endif %}
+<span class="fine">{{icon('shield',15)}}{{'No changes applied' if live else 'Open the live report to review this proposal.'}}</span>
+</div>
+<p role="status" id="notice">{% if decision %}Decision on file · {{decision}}{% endif %}</p>
+{% if root.missing_evidence %}
+<details><summary>Missing evidence · {{root.missing_evidence|length}}</summary><ul>{% for m in root.missing_evidence %}<li>{{m}}</li>{% endfor %}</ul></details>
+{% elif root.causal_chain %}{{cites(root.causal_chain[-1].evidence)}}{% endif %}
+{% if sec.injection_flags or sec.blocked_actions %}<a class="row warning" href="#security">{{icon('alert',15)}}{{sec.injection_flags|length}} flagged records · {{sec.blocked_actions|length}} blocked actions {{icon('arrow',15)}}</a>{% endif %}
+</div>
+</section>
+<section id="proposal">
+<div class="panel proposal">
+<div class="topline">{{icon('layers',19)}}<h2>Proposed change</h2><span class="label">{{rem.label}}</span></div>
+<p>{{p.summary.recommended_change}}</p>
+<div class="path row">{{icon('file',15)}}<code>{{rem.target}}</code> · {{rem.type}}</div>
+<details><summary>Risks, validation &amp; rollback {{icon('down',16)}}</summary>
+<div class="plan">{% for title,entries in [('Risk',rem.risks),('Affected components',rem.impacted_components),('Validation',rem.validation_plan),('Rollback',rem.rollback),('Next checks',root.next_best_checks)] %}
+{% if entries %}<div><b>{{title}}</b><ul>{% for entry in entries %}<li>{{entry}}</li>{% endfor %}</ul></div>{% endif %}
+{% endfor %}</div>
+</details>
+
+</div>
+</section>
+<section id="cause">
+<h2>Cause &amp; impact</h2>
+{% if diff %}
+<div class="panel compare">
+<div class="comparison"><b>Run comparison</b><span>Last good {{ref(diff.before)}}</span><span>First bad {{ref(diff.after)}}</span></div>
+{% for name,old,new in diff.changes %}<div class="comparison"><code>{{name}}</code><code>{{old}}</code><code>{{new}}</code></div>
+{% else %}<p>No differences in comparable fields.</p>{% endfor %}
+</div>
+{% endif %}
+<div class="flow">
+{% for x in root.causal_chain %}
+<div class="step"><span>0{{loop.index}}</span><div><b>{{['Symptom','First affected component','Cause'][loop.index0] if loop.index<4 else 'Finding'}}</b><p>{{x.text}}</p>{{cites(x.evidence)}}</div></div>
+{% endfor %}
+</div>
+<div class="panel"><h3>Dependency impact</h3>
+<div class="impact">
+{% if inv.blast_radius.upstream %}<span class="tag" title="Upstream">{{inv.blast_radius.upstream|join(', ')}}</span>{{icon('arrow',15)}}{% endif %}
+<span class="tag focus">{{p.summary.where}}</span>
+{% if inv.blast_radius.downstream %}{{icon('arrow',15)}}<span class="tag" title="Downstream">{{inv.blast_radius.downstream|join(', ')}}</span>{% endif %}
+</div>
+{% for x in p.detection.severity_justification %}<p>{{x.text}}</p>{{cites(x.evidence)}}{% endfor %}
+</div>
+</section>
+{% include 'impact.html' %}
+<section id="timeline"><h2>Timeline <span class="label">UTC</span></h2>
+{% if inv.timeline %}<div class="panel table">
+{% for x in inv.timeline %}<a class="event" href="#{{x.evidence}}">
+<time>{{x.get('timestamp','')[:19]|replace('T',' ')}}</time><code>{{x.component}}</code>
+<span class="{{'confirmed' if x.event=='success' else 'rejected' if x.event in ['error','failed','breached']}}">{{x.event|replace('_',' ')}}</span>
+<span class="source">{{icon('file',12)}}{{evidence_numbers[x.evidence]}}</span></a>{% endfor %}
+</div>{% else %}<p>No dated observations in the connected group.</p>{% endif %}</section>
+<section id="hypotheses"><h2>Hypotheses</h2>
+<div class="panel table">{% for h in inv.hypotheses %}
+<details {{'open' if loop.first}}><summary>{{h.claim}}<span class="tag {{h.status}}">{{h.status|capitalize}}</span>{{icon('down',15)}}</summary>
+<div class="inside"><span class="label">Predictions</span><ul>{% for prediction in h.predictions %}<li>{{prediction}}</li>{% endfor %}</ul>
+{{cites(h.evidence)}}{% if not h.evidence %}<p>No matching observations.</p>{% endif %}</div></details>
+{% endfor %}</div>
+{% if inv.loops %}<div class="notes">Additional passes<ol>{% for reason in inv.loops %}<li>{{reason}}</li>{% endfor %}</ol></div>{% endif %}
+{% if inv.similar_past_incidents %}<div class="notes">Related signatures {% for id in inv.similar_past_incidents %}{{ref(id)}}{% endfor %}</div>{% endif %}
+</section>
+<section id="ledger">
+<h2>Evidence ledger</h2>
+<form class="panel paths no-print" id="ask">
+<label for="ask-text">Ask the ledger</label>
+<div class="route"><input type="search" id="ask-text" required maxlength="240" placeholder="Which field changed?"><button class="btn blue">Find evidence</button></div>
+<small>Quoted from masked records only. Flagged records are excluded.</small>
+<div id="answers" aria-live="polite"></div></form>
+{% set flags=sec.injection_flags|map(attribute='evidence')|list %}
+<input type="search" class="no-print" id="query" aria-label="Search evidence" placeholder="Search sources, IDs and masked excerpts">
+<div class="panel table">{% for e in p.evidence %}
+<details id="{{e.id}}" {% if e.id in flags %}data-flagged{% endif %}><summary><code>{{evidence_numbers[e.id]}}</code><span>{{e.locator}}</span>{{icon('down',15)}}</summary>
+<div class="inside">{{e.source}} · {{e.id}}<pre>{{e.excerpt}}</pre>Retrieved {{e.retrieved_at.isoformat()}}<br>SHA-256 · {{e.hash}}
+{% if live %}<a href="/reports/{{p.incident_id}}/evidence/{{e.id}}">Open masked record ↗</a>{% endif %}
+</div></details>{% endfor %}</div>
+<p hidden id="empty">No records match this search.</p>
+</section>
+<section id="security"><h2>Security</h2>
+<div class="panel usage">
+{% for name,value in [('Masked items',sec.masked_items),('Injection flags',sec.injection_flags|length),('Blocked actions',sec.blocked_actions|length)] %}
+<div><span class="label">{{name}}</span>{{value}}</div>{% endfor %}
+</div>
+{% for f in sec.injection_flags %}<p class="notes">{{ref(f.evidence)}} {{f.note}}</p>{% endfor %}
+{% for b in sec.blocked_actions %}<p class="notes">{{b.at}} · {{b.tool}} · {{b.reason}}</p>{% endfor %}
+</section>
+<section id="usage"><h2>Run details</h2>
+<div class="panel paths">
+{% for row in p.integrations %}<p><b>{{row.name}}</b> {{row.version}} · {{row.status}} · {{row.seconds}} s {% for id in row.evidence %}{{ref(id)}}{% endfor %}</p>
+{% for warning in row.warnings %}<small>{{warning}}</small>{% endfor %}{% endfor %}
+<details><summary>Model settings</summary><p>Digest <code>{{p.usage.digest}}</code></p><p>Context {{p.usage.context_size}} · Cached calls {{p.usage.cache_hits}} · Masking {{p.usage.masking_seconds|round(3)}} s</p><code>{{p.usage.options}}</code></details></div>
+<div class="panel usage">
+{% for name,value in [('Provider',p.usage.model),('Model',p.usage.model_version),('Seed',p.usage.seed),('Tokens in',p.usage.tokens_in),('Tokens out',p.usage.tokens_out),('Tool calls',p.usage.tool_calls),('Run time',p.usage.duration_sec|round(3)~' s'),('Model review',p.usage.inference|capitalize),('Alert assessment',p.detection.assessment|capitalize)] %}
+<div><span class="label">{{name}}</span>{{value}}</div>{% endfor %}
+</div>
+{% if p.usage.inference!='completed' %}<p>Model review {{p.usage.inference}}. This report requires independent verification.</p>{% endif %}
+</section>
+</main></div>
+{% if live and not decision %}
+<dialog id="confirm" aria-labelledby="question" data-revision="{{revision}}" data-url="/reports/{{p.incident_id}}/decision">
+<h2 id="question">Record decision?</h2><p id="confirm-body">This saves a single decision for <strong>{{p.incident_id}}</strong> and locks this report. No fix or further investigation will run automatically.</p>
+<div class="actions"><button class="btn" id="cancel">Cancel</button><button class="btn blue" id="save">Record decision</button></div>
+</dialog>
+{% endif %}
+<script>{% if not live %}
+if(location.protocol==='file:'){
+ for(const link of document.querySelectorAll('a[href^="/"]')){
+  link.href="http://127.0.0.1:8080"+link.getAttribute('href');
+ }
+}
+{% endif %}
+{% include 'reader.js' %}
+{% include 'report.js' %}</script></body></html>
