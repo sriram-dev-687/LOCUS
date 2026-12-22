@@ -9,7 +9,12 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      LLM_PROVIDER: mock
+      LLM_PROVIDER: ollama
+    services:
+      ollama:
+        image: ollama/ollama
+        ports:
+          - 11434:11434
     steps:
       - uses: actions/checkout@v4
 
@@ -26,6 +31,9 @@ jobs:
           uv run ruff check
           uv run ruff format --check .
 
+      - name: Prepare Qwen for integration tests
+        run: |
+          curl --fail --retry 4 -H "Content-Type: application/json" -d '{"model":"qwen3:4b-instruct","stream":false}' http://localhost:11434/api/pull
       - name: Validate playbooks and run offline self-test
         run: |
           uv run python -m core.cli validate-playbooks
