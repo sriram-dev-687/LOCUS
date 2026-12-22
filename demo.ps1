@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 $previous = $env:LLM_PROVIDER
 Push-Location $PSScriptRoot
 try {
-    $env:LLM_PROVIDER = "mock"
+    $env:LLM_PROVIDER = "ollama"
     docker compose up --build -d
     if ($LASTEXITCODE) { throw "Compose startup failed" }
     docker compose run --rm agent selftest
