@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-export LLM_PROVIDER=mock
+export LLM_PROVIDER=ollama
 docker compose up --build -d
 docker compose run --rm agent selftest
 docker compose run --rm agent run --incident /data/incidents/shipment-delay
