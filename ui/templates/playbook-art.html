@@ -1,0 +1,152 @@
+{# Shared geometry, projected at one vertical unit per two horizontal units. #}
+{% macro materials() %}
+<svg class="book-defs" width="0" height="0" aria-hidden="true">
+<defs>
+ <linearGradient id="obsidian" x1="0" x2=".9" y1="0" y2="1">
+  <stop stop-color="var(--plate-hi)"/><stop offset=".36" stop-color="var(--plate)"/>
+  <stop offset=".69" stop-color="var(--plate-low)"/><stop offset="1" stop-color="var(--plate)"/>
+ </linearGradient>
+ <linearGradient id="edge">
+  {% for offset,color in [(0,'hi'),(0.04,'plate'),(0.43,'low'),(0.485,'plate'),(0.5,'hi'),(0.52,'plate'),(0.77,'low'),(1,'hi')] %}
+  <stop offset="{{offset}}" stop-color="var(--{{'plate' if color=='plate' else 'plate-'+color}})"/>
+  {% endfor %}
+ </linearGradient>
+ <linearGradient id="rim">
+  <stop stop-color="var(--rim)"/><stop offset=".21" stop-color="var(--plate-hi)"/>
+  <stop offset=".51" stop-color="var(--rim)"/><stop offset=".8" stop-color="var(--plate-hi)"/>
+  <stop offset="1" stop-color="var(--rim)"/>
+ </linearGradient>
+ <linearGradient id="copper" x2=".8" y2=".7">
+  <stop stop-color="#ffba67"/><stop offset=".46" stop-color="#ff792c"/><stop offset="1" stop-color="#ed4913"/>
+ </linearGradient>
+ <linearGradient id="ember">
+  <stop stop-color="#fa591c"/><stop offset=".47" stop-color="#b9330a"/>
+  <stop offset=".5" stop-color="#ff9952"/><stop offset=".61" stop-color="#ff762b"/><stop offset="1" stop-color="#ffbb7a"/>
+ </linearGradient>
+ <filter id="halo" x="-75%" y="-100%" width="250%" height="300%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="9"/>
+ </filter>
+ <pattern id="lattice" width="80" height="40" patternUnits="userSpaceOnUse">
+  <path d="M0 0L80 40M80 0L0 40" stroke="currentColor" stroke-width=".65" opacity=".15"/>
+  <circle cx="40" cy="20" r="1.15" fill="currentColor" opacity=".4"/>
+ </pattern>
+ <path id="top" d="M-174 -5L-10 -87Q0 -92 10 -87L174 -5Q184 0 174 5L10 87Q0 92 -10 87L-174 5Q-184 0 -174 -5Z"/>
+ <path id="bevel" d="M-179 0V12Q-179 15 -174 17L-10 99Q0 104 10 99L174 17Q179 15 179 12V0Z"/>
+ <g id="glass">
+  <use href="#bevel" fill="url(#edge)" stroke="var(--plate-hi)" stroke-width="1"/>
+  <use href="#top" fill="url(#obsidian)" stroke="url(#rim)" stroke-width="1.5"/>
+  <use href="#top" transform="scale(0.94)" fill="none" stroke="var(--rim)" opacity=".22"/>
+  <path d="M-147 24l26 13m4 2 5 2.5m4 2 5 2.5" fill="none" stroke="var(--rim)" stroke-width="2" stroke-linecap="round"/>
+ </g>
+ <g id="hot-glass">
+  <use href="#top" fill="#ff6115" filter="url(#halo)"/>
+  <use href="#bevel" fill="url(#ember)"/>
+  <use href="#top" fill="url(#copper)" stroke="#ffd398" stroke-width="2"/>
+ </g>
+ <g id="board">
+  <g transform="matrix(1 .5 -1 .5 0 0)" fill="var(--rim)">
+   {% for y in [-65,-37,-9,19,47] %}
+    <rect x="-72" y="{{y}}" width="144" height="21" rx="4" opacity=".1"/>
+    <rect x="-65" y="{{y+6}}" width="9" height="9" rx="2" opacity=".68"/>
+    <rect x="-46" y="{{y+8}}" width="{{[52,40,58,45,32][loop.index0]}}" height="5" rx="2.5" opacity=".62"/>
+    <rect x="28" y="{{y+8}}" width="{{[29,24,33,36,25][loop.index0]}}" height="5" rx="2.5" opacity=".4"/>
+   {% endfor %}
+  </g>
+ </g>
+</defs>
+</svg>
+{% endmacro %}
+
+{% macro diagram(kind) %}
+<svg class="model" viewBox="0 0 600 404" fill="none" aria-hidden="true">
+ <rect class="blueprint" width="600" height="404" fill="url(#lattice)"/>
+ <g transform="translate(300 0)">
+  <g class="traces" stroke="var(--trace)" stroke-linecap="round">
+   <path d="M-330 96L-111 205M-332 362L-100 246M330 100L95 218M322 364L88 247" stroke-dasharray="3 6"/>
+   <path d="M-314 179L-186 243H-144L-90 270M312 195L216 243H175L113 274"/>
+   <circle cx="-186" cy="243" r="3" fill="var(--plate)"/>
+   <circle cx="216" cy="243" r="3" fill="var(--plate)"/>
+  </g>
+  <use href="#top" transform="translate(0 286)" fill="var(--shade)" filter="url(#halo)"/>
+  {% if kind=='contract' %}
+   {% for y in [268,196,124] %}
+   <g transform="translate(0 {{y}})">
+    <g class="stratum" style="--i:{{loop.index0}};--depth:{{loop.index0-1}}">
+     {% if not loop.last %}<use href="#top" stroke="#ff7127" transform="translate(0 -9)" filter="url(#halo)" stroke-width="8"/>{% endif %}
+     <use href="#glass"/>
+     <use href="#board" opacity="{{1 if loop.last else 0.55}}"/>
+     {% if loop.last %}
+      <g transform="matrix(1 .5 -1 .5 0 -8)">
+       <g class="highlight-row">
+        <rect x="-77" y="-12" width="154" height="27" rx="5" fill="#ff5d12" filter="url(#halo)"/>
+        <rect x="-77" y="-8" width="154" height="26" rx="5" fill="#ab3811"/>
+        <rect x="-77" y="-12" width="154" height="26" rx="5" fill="url(#copper)" stroke="#ffcb88"/>
+        <path d="M-62 1h6m10 0h48m27 0h32" stroke="#ffebcb" stroke-linecap="round" stroke-width="5"/>
+       </g>
+      </g>
+     {% else %}
+      <path d="M-161 -3v-48M161 -3v-48M0 80V26" stroke="var(--trace)" stroke-dasharray="2 4"/>
+      <path d="M-161 0l11 5.5M161 0l-11 5.5M-8 77l8 4 8-4" stroke="#ff8a37" stroke-width="2"/>
+     {% endif %}
+    </g>
+   </g>
+   {% endfor %}
+  {% elif kind=='pipeline' %}
+   <path d="M-240 250L0 130L158 209L-5 290L-130 228" stroke="var(--rim)" stroke-width="3" stroke-dasharray="5 6"/>
+   <path d="M-160 210L0 130L160 210" stroke="#ff7028" stroke-width="12" filter="url(#halo)"/>
+   <path class="route" d="M-160 210L0 130L160 210" stroke="#ff8b39" stroke-width="3"/>
+   {% for x,y,symbol in [(0,112,'clock'),(-160,198,'in'),(160,198,'out'),(0,276,'check')] %}
+    <g transform="translate({{x}} {{y}})">
+     <g class="stratum" style="--i:{{loop.index0}};--depth:{{[1,-0.4,0.4,-1][loop.index0]}}">
+      <use href="#glass" transform="translate(0 18) scale(0.51)"/>
+      <use href="{{'#hot-glass' if loop.first else '#glass'}}" transform="scale(0.51)"/>
+      <g transform="matrix(1 .5 -1 .5 0 0)" stroke="{{'#ffedd2' if loop.first else 'var(--rim)'}}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+       {% if symbol=='clock' %}<circle r="22"/><path d="M0 -13V0L11 6"/>
+       {% elif symbol=='check' %}<path d="M-18 0l12 12 24-24"/>
+       {% else %}<path d="M-16 -16l16 16-16 16m18-32 16 16-16 16" transform="rotate({{ -90 if symbol=='in' else 90 }})"/>
+       {% endif %}
+      </g>
+     </g>
+    </g>
+   {% endfor %}
+  {% elif kind=='quality' %}
+   <use href="#glass" transform="translate(0 262)"/>
+   <g transform="translate(0 239)">
+    <use href="#glass"/>
+    {% for n in range(5) %}
+     {% set line=loop.index0 %}
+     {% for h in [[50,64,83,60,80],[55,50,162,65,59],[37,65,62,47,35],[33,42,44,34,40],[27,39,30,31,22]][n] %}
+      {% set col=loop.index0 %}
+      <g transform="translate({{(col-line)*30}} {{(line+col-4)*15}})">
+       <g class="bar-rise" style="--i:{{col+line}}">
+        <path d="M-24 -{{h}}v{{h}}L0 12 24 0v-{{h}}Z" fill="url(#{{'ember' if h>100 else 'edge'}})"/>
+        <use href="{{'#hot-glass' if h>100 else '#glass'}}" transform="translate(0 -{{h}}) scale(0.135)"/>
+       </g>
+      </g>
+     {% endfor %}
+    {% endfor %}
+   </g>
+  {% else %}
+   <use href="#glass" transform="translate(0 260)"/>
+   <use href="#board" transform="translate(0 260)" opacity=".45"/>
+   <path d="M-130 244V158M130 244V158M0 322V194" stroke="var(--trace)" stroke-dasharray="4 5"/>
+   {% for x in [-62,62] %}
+    <g transform="translate({{x}} 156)">
+     <g class="stratum" style="--i:{{loop.index}};--depth:{{0.55 if loop.first else -0.55}}">
+      <ellipse rx="111" ry="60" cy="16" fill="url(#edge)" stroke="var(--plate-hi)"/>
+      <ellipse rx="111" ry="60" fill="url(#obsidian)" stroke="url(#rim)" stroke-width="2" opacity=".92"/>
+      <ellipse rx="101" ry="54" stroke="var(--rim)" stroke-dasharray="2 5"/>
+     </g>
+    </g>
+   {% endfor %}
+   <g transform="translate(0 141)">
+    <g class="stratum" style="--i:3;--depth:1">
+     <path id="join-lens" d="M0 -50C65 -26 65 26 0 50C-65 26 -65 -26 0 -50Z" fill="url(#ember)" transform="translate(0 10)"/>
+     <use href="#join-lens" y="-10" filter="url(#halo)"/>
+     <path d="M0 -50C65 -26 65 26 0 50C-65 26 -65 -26 0 -50Z" fill="url(#copper)" stroke="#ffd69c" stroke-width="2"/>
+    </g>
+   </g>
+  {% endif %}
+ </g>
+</svg>
+{% endmacro %}
