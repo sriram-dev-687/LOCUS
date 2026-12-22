@@ -16,7 +16,7 @@ hypothesis_templates:
       - A relevant change precedes the first failure
       - The iam differs from the last success
     checks:
-      - {tool: list_changes, args_template: {}, expect: "change:access"}
+      - {tool: list_changes, args_template: {}, expect: "change:access|iam"}
       - {tool: get_run_history, args_template: {}, expect: "diff:iam"}
   - id: source
     statement: The upstream input changed
@@ -46,3 +46,7 @@ hypothesis_templates:
     checks:
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
       - {tool: read_logs, args_template: {}, expect: "category:exception"}
+diagnostics:
+  - {tool: read_logs, args_template: {}, expect: "status_code:401|403"}
+  - {tool: get_run_history, args_template: {}, expect: "config_key_changed:binding"}
+  - {tool: read_logs, args_template: {}, expect: "log_matches:dns|expired|permission|denied"}

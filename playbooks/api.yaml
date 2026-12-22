@@ -11,12 +11,12 @@ rollback_templates: ["If validation fails, have the owner restore the pre-interv
 severity_hints: {risk: "increased queue delay"}
 hypothesis_templates:
   - id: change
-    statement: A recent quota change introduced a regression
+    statement: A recent api configuration change introduced a regression
     predictions:
       - A relevant change precedes the first failure
       - The config differs from the last success
     checks:
-      - {tool: list_changes, args_template: {}, expect: "change:quota"}
+      - {tool: list_changes, args_template: {}, expect: "change:quota|config"}
       - {tool: get_run_history, args_template: {}, expect: "diff:config"}
   - id: source
     statement: The upstream input changed
@@ -46,3 +46,7 @@ hypothesis_templates:
     checks:
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
       - {tool: read_logs, args_template: {}, expect: "category:exception"}
+diagnostics:
+  - {tool: read_logs, args_template: {}, expect: "status_code:429"}
+  - {tool: read_logs, args_template: {}, expect: "log_matches:timeout|backoff|rate limit"}
+  - {tool: get_run_history, args_template: {}, expect: "config_key_changed:version"}
