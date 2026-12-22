@@ -3,3 +3,8 @@ tables:
     dashboards: [Delivery operations]
     owners: [Logistics analytics]
     sla_minutes: 30
+
+dashboards:
+  delivery:
+    sla_minutes: 30
+    fields: [shipments.parcel_id, shipments.delay_minutes]
