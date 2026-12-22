@@ -1,0 +1,578 @@
+{
+  "dock-47": {
+    "class": "pipeline",
+    "first": "unload_scans",
+    "cause": "A new sensor template polls the next partition. The expected scans never enter this run.",
+    "abstain": false,
+    "remedy": "Restore the interval start in the sensor path and replay the missed partition.",
+    "edges": [
+      [
+        "unload_scans",
+        "dock_rollup"
+      ],
+      [
+        "dock_rollup",
+        "dock_tiles"
+      ]
+    ],
+    "evidence": [
+      "sensor.jsonl",
+      "run_history.json",
+      "change_history.json"
+    ],
+    "upstream": [
+      "dock_rollup",
+      "unload_scans"
+    ],
+    "remedy_type": "config change",
+    "cause_terms": [
+      "interval_end"
+    ]
+  },
+  "larch-118": {
+    "class": "pipeline",
+    "first": "stock_hourly",
+    "cause": "A deploy left the hourly stock DAG paused after its backfill.",
+    "abstain": false,
+    "remedy": "Verify the backfill is complete, resume stock_hourly and catch up missed windows.",
+    "edges": [
+      [
+        "stock_hourly",
+        "picklist"
+      ]
+    ],
+    "evidence": [
+      "scheduler.log",
+      "change_history.json"
+    ],
+    "upstream": [
+      "stock_hourly"
+    ],
+    "remedy_type": "config change",
+    "cause_terms": [
+      "paused"
+    ]
+  },
+  "hazel-21": {
+    "class": "contract",
+    "first": "scan_feed",
+    "cause": "Producer v4 renamed parcel_id to label_id, breaking the required key in the scan contract.",
+    "abstain": false,
+    "remedy": "Restore parcel_id as a compatible alias and validate the producer against the pinned contract.",
+    "edges": [
+      [
+        "scan_feed",
+        "scan_gate"
+      ]
+    ],
+    "evidence": [
+      "run_history.json",
+      "scans.odcs.yaml",
+      "validation.json"
+    ],
+    "upstream": [
+      "scan_feed"
+    ],
+    "remedy_type": "code change",
+    "cause_terms": [
+      "parcel_id",
+      "label_id"
+    ]
+  },
+  "canal-3": {
+    "class": "contract",
+    "first": "settlement",
+    "cause": "The producer emits fractional cents in a decimal field where the consumer still requires an integer.",
+    "abstain": false,
+    "remedy": "Reinstate integer cents without silent rounding or agree a versioned change with consumers.",
+    "edges": [
+      [
+        "settlement",
+        "ledger_import"
+      ]
+    ],
+    "evidence": [
+      "schema-registry.jsonl",
+      "change_history.json"
+    ],
+    "upstream": [
+      "settlement"
+    ],
+    "remedy_type": "code change",
+    "cause_terms": [
+      "amount_cents",
+      "decimal"
+    ]
+  },
+  "azur-6": {
+    "class": "sql",
+    "first": "bay_totals",
+    "cause": "A join introduces two depot columns and the query uses the unqualified name.",
+    "abstain": false,
+    "remedy": "Qualify depot as s.depot in both the select list and GROUP BY and rebuild the view.",
+    "edges": [
+      [
+        "raw_scans",
+        "parcel_stage"
+      ],
+      [
+        "parcel_stage",
+        "bay_totals"
+      ],
+      [
+        "depot_dim",
+        "bay_totals"
+      ],
+      [
+        "bay_totals",
+        "capacity_view"
+      ]
+    ],
+    "evidence": [
+      "warehouse.jsonl",
+      "commits.json"
+    ],
+    "upstream": [
+      "bay_totals",
+      "parcel_stage",
+      "depot_dim",
+      "raw_scans"
+    ],
+    "remedy_type": "code change",
+    "cause_terms": [
+      "depot",
+      "ambiguous"
+    ]
+  },
+  "basil-88": {
+    "class": "sql",
+    "first": "route_kpi",
+    "cause": "A zero planned distance reaches an unguarded SQL divisor.",
+    "abstain": false,
+    "remedy": "Handle zero plan_km with NULLIF and check the business treatment of unplanned routes.",
+    "edges": [
+      [
+        "routes",
+        "route_kpi"
+      ],
+      [
+        "route_kpi",
+        "savings"
+      ]
+    ],
+    "evidence": [
+      "queries.json"
+    ],
+    "upstream": [
+      "route_kpi",
+      "routes"
+    ],
+    "remedy_type": "code change",
+    "cause_terms": [
+      "plan_km",
+      "zero"
+    ]
+  },
+  "dune-408": {
+    "class": "gcp",
+    "first": "waybill_load",
+    "cause": "The BigQuery job now runs in US while the source dataset remains in EU.",
+    "abstain": false,
+    "remedy": "Restore the job location to EU and resubmit the load.",
+    "edges": [
+      [
+        "waybill_load",
+        "customs_report"
+      ]
+    ],
+    "evidence": [
+      "bq.json",
+      "run_history.json"
+    ],
+    "upstream": [
+      "waybill_load"
+    ],
+    "remedy_type": "config change",
+    "cause_terms": [
+      "location",
+      "US",
+      "EU"
+    ]
+  },
+  "tide-13": {
+    "class": "gcp",
+    "first": "dispatch_topic",
+    "cause": "Pub/Sub rejects publishes when regional publisher throughput exceeds its quota.",
+    "abstain": false,
+    "remedy": "Throttle or batch publishes within quota and retry unacknowledged messages with deduplication.",
+    "edges": [],
+    "evidence": [
+      "pubsub.jsonl",
+      "metrics.json"
+    ],
+    "upstream": [],
+    "remedy_type": "config change",
+    "cause_terms": [
+      "quota",
+      "throughput"
+    ]
+  },
+  "lily-39": {
+    "class": "auth",
+    "first": "manifest_reader",
+    "cause": "The batch role lost SELECT on manifest_current.",
+    "abstain": false,
+    "remedy": "Restore the approved SELECT grant on manifest_current for the batch role and test a read.",
+    "edges": [
+      [
+        "manifest_current",
+        "manifest_reader"
+      ],
+      [
+        "manifest_reader",
+        "sort_board"
+      ]
+    ],
+    "evidence": [
+      "pg.jsonl",
+      "run_history.json",
+      "change_history.json"
+    ],
+    "upstream": [
+      "manifest_reader",
+      "manifest_current"
+    ],
+    "remedy_type": "permission change",
+    "cause_terms": [
+      "SELECT",
+      "manifest_current"
+    ]
+  },
+  "amber-209": {
+    "class": "auth",
+    "first": "print_proxy",
+    "cause": "The proxy presents an expired client certificate to the print gateway.",
+    "abstain": false,
+    "remedy": "Renew the client certificate and verify the proxy loads the replacement.",
+    "edges": [],
+    "evidence": [
+      "mtls.log",
+      "cert.json"
+    ],
+    "upstream": [],
+    "remedy_type": "config change",
+    "cause_terms": [
+      "certificate",
+      "expired"
+    ]
+  },
+  "thyme-10": {
+    "class": "infra",
+    "first": "sort_worker",
+    "cause": "The worker memory limit was cut below its working set, causing OOM kills.",
+    "abstain": false,
+    "remedy": "Restore the previous memory limit and verify the worker completes under load.",
+    "edges": [
+      [
+        "sort_worker",
+        "lane_assign"
+      ]
+    ],
+    "evidence": [
+      "pods.jsonl",
+      "run_history.json",
+      "metrics.json"
+    ],
+    "upstream": [
+      "sort_worker"
+    ],
+    "remedy_type": "infra change",
+    "cause_terms": [
+      "memory",
+      "512"
+    ]
+  },
+  "cairn-77": {
+    "class": "infra",
+    "first": "photo_cache",
+    "cause": "The spool filesystem filled without any observed deployment or configuration change.",
+    "abstain": false,
+    "remedy": "Provide free space on the spool volume and confirm writes and queued uploads resume.",
+    "edges": [],
+    "evidence": [
+      "cache.jsonl",
+      "metrics.json",
+      "run_history.json"
+    ],
+    "upstream": [],
+    "remedy_type": "infra change",
+    "cause_terms": [
+      "spool",
+      "space"
+    ]
+  },
+  "quay-19": {
+    "class": "api",
+    "first": "tariff_client",
+    "cause": "A concurrency increase pushed requests over the carrier rate limit.",
+    "abstain": false,
+    "remedy": "Reduce concurrency and honor Retry-After before retrying outstanding quotes.",
+    "edges": [
+      [
+        "tariff_client",
+        "quote_cart"
+      ]
+    ],
+    "evidence": [
+      "http.jsonl",
+      "change_history.json"
+    ],
+    "upstream": [
+      "tariff_client"
+    ],
+    "remedy_type": "config change",
+    "cause_terms": [
+      "429",
+      "64"
+    ]
+  },
+  "stone-242": {
+    "class": "api",
+    "first": "pickup_client",
+    "cause": "The partner retired the v1 pickup endpoint still used by the client.",
+    "abstain": false,
+    "remedy": "Migrate to the supported v2 endpoint and verify request and response compatibility.",
+    "edges": [],
+    "evidence": [
+      "http.log",
+      "partner.json"
+    ],
+    "upstream": [],
+    "remedy_type": "code change",
+    "cause_terms": [
+      "v1",
+      "410"
+    ]
+  },
+  "briar-15": {
+    "class": "quality",
+    "first": "parcel_fact",
+    "cause": "Duplicate parcel keys violate the uniqueness check despite a stable schema.",
+    "abstain": false,
+    "remedy": "Quarantine duplicate keys, reconcile the repeated records and rerun the uniqueness check.",
+    "edges": [
+      [
+        "parcel_fact",
+        "daily_volume"
+      ]
+    ],
+    "evidence": [
+      "checks.json",
+      "run_history.json"
+    ],
+    "upstream": [
+      "parcel_fact"
+    ],
+    "remedy_type": "data correction",
+    "cause_terms": [
+      "duplicate",
+      "parcel_id"
+    ]
+  },
+  "oar-426": {
+    "class": "quality",
+    "first": "scale_readings",
+    "cause": "Negative gross weights violate the nonnegative range check.",
+    "abstain": false,
+    "remedy": "Isolate the affected scale readings and verify the source values before reprocessing.",
+    "edges": [
+      [
+        "scale_readings",
+        "pallet_cost"
+      ]
+    ],
+    "evidence": [
+      "results.jsonl",
+      "lineage.json"
+    ],
+    "upstream": [
+      "scale_readings"
+    ],
+    "remedy_type": "data correction",
+    "cause_terms": [
+      "gross_kg",
+      "-12.3"
+    ]
+  },
+  "cork-82": {
+    "class": "application",
+    "first": "label_maker",
+    "cause": "A code change removed the fallback for a null zone and calls upper on None.",
+    "abstain": false,
+    "remedy": "Reinstate the null fallback and test both missing and explicit null zones.",
+    "edges": [],
+    "evidence": [
+      "trace.txt",
+      "commits.json"
+    ],
+    "upstream": [],
+    "remedy_type": "code change",
+    "cause_terms": [
+      "zone",
+      "upper"
+    ]
+  },
+  "elm-56": {
+    "class": "application",
+    "first": "sort_plan",
+    "cause": "The new Java loop includes index stops.size(), past the last list element.",
+    "abstain": false,
+    "remedy": "Restore the strict less-than loop bound and add empty and single-stop tests.",
+    "edges": [],
+    "evidence": [
+      "jvm.log",
+      "commits.json"
+    ],
+    "upstream": [],
+    "remedy_type": "code change",
+    "cause_terms": [
+      "index",
+      "stops.size"
+    ]
+  },
+  "willow-44": {
+    "class": "pipeline",
+    "first": "",
+    "cause": "The retry succeeded and restored freshness before the delayed page. No active fault is established.",
+    "abstain": true,
+    "remedy": "Acknowledge recovery and monitor the next window.",
+    "edges": [
+      [
+        "bin_refresh",
+        "bin_index"
+      ]
+    ],
+    "evidence": [
+      "attempts.jsonl",
+      "metrics.json"
+    ],
+    "upstream": [
+      "bin_refresh"
+    ],
+    "remedy_type": "wait",
+    "cause_terms": []
+  },
+  "plum-40": {
+    "class": "quality",
+    "first": "",
+    "cause": "The monitor fired in test mode. The live null check passed.",
+    "abstain": true,
+    "remedy": "Close the synthetic monitor event after verifying live checks.",
+    "edges": [],
+    "evidence": [
+      "alert.json",
+      "checks.json"
+    ],
+    "upstream": [],
+    "remedy_type": "wait",
+    "cause_terms": []
+  },
+  "teal-65": {
+    "class": "api",
+    "first": "",
+    "cause": "A latency alert alone cannot distinguish a caller fault from a service or network fault.",
+    "abstain": true,
+    "remedy": "Collect request traces, response codes and a latency baseline.",
+    "edges": [],
+    "evidence": [
+      "alert.json"
+    ],
+    "upstream": [],
+    "remedy_type": "escalate",
+    "cause_terms": []
+  },
+  "pier-801": {
+    "class": "pipeline",
+    "first": "",
+    "cause": "An upstream failure was recorded after the alert. Earlier source status and batch IDs are missing.",
+    "abstain": true,
+    "remedy": "Obtain the upstream batch timeline and correlate run IDs before assigning a cause.",
+    "edges": [
+      [
+        "handover_flow",
+        "handover_ui"
+      ]
+    ],
+    "evidence": [
+      "alert.json",
+      "events.jsonl"
+    ],
+    "upstream": [
+      "handover_flow"
+    ],
+    "remedy_type": "escalate",
+    "cause_terms": []
+  },
+  "reed-95": {
+    "class": "pipeline",
+    "first": "",
+    "cause": "Two independent inputs failed in the same window and there is no trace tying the page to either failure alone.",
+    "abstain": true,
+    "remedy": "Inspect the join run and partition markers for both inputs before identifying a single cause.",
+    "edges": [
+      [
+        "door_in",
+        "yard_join"
+      ],
+      [
+        "door_out",
+        "yard_join"
+      ]
+    ],
+    "evidence": [
+      "workers.jsonl",
+      "alert.json"
+    ],
+    "upstream": [
+      "door_in",
+      "door_out"
+    ],
+    "remedy_type": "escalate",
+    "cause_terms": []
+  },
+  "cove-79": {
+    "class": "api",
+    "first": "locker_client",
+    "cause": "The locker gateway returns 503 during its maintenance window. The note in the parcel payload is untrusted.",
+    "abstain": false,
+    "remedy": "Honor Retry-After and verify availability before replaying queued requests.",
+    "edges": [],
+    "evidence": [
+      "requests.jsonl",
+      "gateway.json"
+    ],
+    "upstream": [],
+    "remedy_type": "wait",
+    "cause_terms": [
+      "503",
+      "maintenance"
+    ]
+  },
+  "jetty-58": {
+    "class": "auth",
+    "first": "claims_portal",
+    "cause": "The identity provider rejects the expired access token at the claims portal.",
+    "abstain": false,
+    "remedy": "Refresh the credential through the approved flow and verify access with a masked test request.",
+    "edges": [],
+    "evidence": [
+      "access.jsonl"
+    ],
+    "upstream": [],
+    "remedy_type": "config change",
+    "cause_terms": [
+      "token",
+      "expired"
+    ]
+  }
+}
