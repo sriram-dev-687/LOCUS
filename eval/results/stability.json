@@ -1,0 +1,123 @@
+{
+  "trials": [
+    {
+      "seconds": 20.453,
+      "model": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "summary": {
+        "what_broke": "shipments reported freshness",
+        "where": "normalize",
+        "why": "A recent schema change introduced a regression at normalize. Changed fields include schema, log_templates. schema.parcel_id from integer to string",
+        "recommended_change": "Restore backward compatibility for the changed fields at contracts/parcels.yaml",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "impact": [
+        {
+          "dashboard": "delivery",
+          "field": "shipments.parcel_id",
+          "state": "affected",
+          "path": [
+            "normalize.parcel_id",
+            "shipments.parcel_id"
+          ],
+          "evidence": [
+            "E-f58f9886ab480a1bc53f",
+            "E-0ff8b71b9fb44faec9d8",
+            "E-7a0b7bbfff29098243b6",
+            "E-cba7a1d66195eef51c24"
+          ]
+        },
+        {
+          "dashboard": "delivery",
+          "field": "shipments.delay_minutes",
+          "state": "unknown",
+          "path": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "seconds": 16.406,
+      "model": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "summary": {
+        "what_broke": "shipments reported freshness",
+        "where": "normalize",
+        "why": "A recent schema change introduced a regression at normalize. Changed fields include schema, log_templates. schema.parcel_id from integer to string",
+        "recommended_change": "Restore backward compatibility for the changed fields at contracts/parcels.yaml",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "impact": [
+        {
+          "dashboard": "delivery",
+          "field": "shipments.parcel_id",
+          "state": "affected",
+          "path": [
+            "normalize.parcel_id",
+            "shipments.parcel_id"
+          ],
+          "evidence": [
+            "E-f58f9886ab480a1bc53f",
+            "E-0ff8b71b9fb44faec9d8",
+            "E-7a0b7bbfff29098243b6",
+            "E-cba7a1d66195eef51c24"
+          ]
+        },
+        {
+          "dashboard": "delivery",
+          "field": "shipments.delay_minutes",
+          "state": "unknown",
+          "path": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "seconds": 12.172,
+      "model": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "summary": {
+        "what_broke": "shipments reported freshness",
+        "where": "normalize",
+        "why": "A recent schema change introduced a regression at normalize. Changed fields include schema, log_templates. schema.parcel_id from integer to string",
+        "recommended_change": "Restore backward compatibility for the changed fields at contracts/parcels.yaml",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "impact": [
+        {
+          "dashboard": "delivery",
+          "field": "shipments.parcel_id",
+          "state": "affected",
+          "path": [
+            "normalize.parcel_id",
+            "shipments.parcel_id"
+          ],
+          "evidence": [
+            "E-f58f9886ab480a1bc53f",
+            "E-0ff8b71b9fb44faec9d8",
+            "E-7a0b7bbfff29098243b6",
+            "E-cba7a1d66195eef51c24"
+          ]
+        },
+        {
+          "dashboard": "delivery",
+          "field": "shipments.delay_minutes",
+          "state": "unknown",
+          "path": [],
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "offline_role_calls": 5,
+  "stable": true
+}
