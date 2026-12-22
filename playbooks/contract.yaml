@@ -46,3 +46,8 @@ hypothesis_templates:
     checks:
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
       - {tool: read_logs, args_template: {}, expect: "category:exception"}
+diagnostics:
+  - {tool: get_run_history, args_template: {}, expect: "contract_breaking:*"}
+  - {tool: get_run_history, args_template: {}, expect: "schema_field_changed:*"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_threshold:rejected_rows>0"}
+  - {tool: read_logs, args_template: {}, expect: "log_matches:incompatible|cast|type mismatch"}

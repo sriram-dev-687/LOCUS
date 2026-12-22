@@ -16,7 +16,7 @@ hypothesis_templates:
       - A relevant change precedes the first failure
       - The code_version differs from the last success
     checks:
-      - {tool: list_changes, args_template: {}, expect: "change:query"}
+      - {tool: list_changes, args_template: {}, expect: "change:query|sql"}
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
   - id: source
     statement: The upstream input changed
@@ -46,3 +46,7 @@ hypothesis_templates:
     checks:
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
       - {tool: read_logs, args_template: {}, expect: "category:exception"}
+diagnostics:
+  - {tool: read_logs, args_template: {}, expect: "log_matches:syntax|unrecognized name|ambiguous|parse error"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_threshold:fan_out>1"}
+  - {tool: read_logs, args_template: {}, expect: "log_first_seen_after:join"}
