@@ -11,12 +11,12 @@ rollback_templates: ["If validation fails, have the owner restore the pre-interv
 severity_hints: {risk: "missed or duplicate runs"}
 hypothesis_templates:
   - id: change
-    statement: A recent schedule change introduced a regression
+    statement: A recent pipeline configuration change introduced a regression
     predictions:
       - A relevant change precedes the first failure
       - The config differs from the last success
     checks:
-      - {tool: list_changes, args_template: {}, expect: "change:schedule"}
+      - {tool: list_changes, args_template: {}, expect: "change:schedule|config"}
       - {tool: get_run_history, args_template: {}, expect: "diff:config"}
   - id: source
     statement: The upstream input changed
@@ -46,3 +46,7 @@ hypothesis_templates:
     checks:
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
       - {tool: read_logs, args_template: {}, expect: "category:exception"}
+diagnostics:
+  - {tool: get_run_history, args_template: {}, expect: "time_order:success<failed"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_threshold:retries>0"}
+  - {tool: read_logs, args_template: {}, expect: "log_matches:upstream|scheduler|task failed|not complete"}

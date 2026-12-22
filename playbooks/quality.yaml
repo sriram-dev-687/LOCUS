@@ -46,3 +46,8 @@ hypothesis_templates:
     checks:
       - {tool: get_run_history, args_template: {}, expect: "diff:code_version"}
       - {tool: read_logs, args_template: {}, expect: "category:exception"}
+diagnostics:
+  - {tool: get_metrics, args_template: {}, expect: "metric_trend:nulls:up"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_threshold:duplicates>0"}
+  - {tool: get_metrics, args_template: {}, expect: "metric_trend:row_count:down"}
+  - {tool: list_changes, args_template: {}, expect: "no_change_in_window:release"}
