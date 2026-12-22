@@ -1,0 +1,88 @@
+{% if examples %}
+{% from 'playbook-art.html' import materials, diagram %}
+{% set scenes = {
+ 'contract': ('layers','Schema','A field changed type', 'parcel_id', 'INT', 'STRING'),
+ 'pipeline': ('branch','Pipelines','A pipeline ran late', 'start_time', '09:00', '10:00'),
+ 'quality': ('chart','Data quality','Null values spiked', 'null_rate', '0.2%', '18.6%'),
+ 'sql': ('terminal','SQL','A join dropped rows', 'join_type', 'LEFT', 'INNER')
+} %}
+<section id="playbooks" aria-labelledby="books-title">
+<div class="book-pin">
+<div class="wrap book-frame">
+<div class="book-heading">
+<h2 class="label row" id="books-title">{{icon('book',17)}}Incident playbooks</h2>
+<a class="row" href="/framework#playbook-selection">How playbooks work {{icon('out',15)}}</a>
+</div>
+{{materials()}}
+<div class="book-preview" aria-live="polite" aria-atomic="true">
+{% for book in examples %}
+{% set scene=scenes[book.failure_class] %}
+<article data-kind="{{book.failure_class}}" class="sheet" id="book-{{loop.index}}" aria-labelledby="pick-{{loop.index}}" {% if not loop.first %}hidden{% endif %}>
+<div class="book-copy">
+<div class="label row"><i></i>Example 0{{loop.index}} <span>/</span> {{book.name}}</div>
+<h3>{{scene[2]}}<span>.</span></h3>
+<p>{{book.hypothesis_templates[0].statement}}.</p>
+<dl>
+{% for symbol,heading,value in [
+('transform','Proposed fix',book.description),
+('check','Validation',book.validation_templates[0])
+] %}
+<div>
+<dt><span>{{icon(symbol,17)}}</span>{{heading}}</dt>
+<dd>{{value[:1]|upper}}{{value[1:]}}.</dd>
+</div>
+{% endfor %}
+</dl>
+</div>
+<figure class="book-art">
+<div class="graticule" aria-hidden="true"></div>
+<div class="instrument">{{diagram(book.failure_class)}}</div>
+<figcaption>{{scene[3]}}<span>{{scene[4]}}</span>{{icon('arrow',15)}}<strong>{{scene[5]}}</strong></figcaption>
+</figure>
+</article>
+{% endfor %}
+</div>
+<div class="book-controls">
+<div class="book-buttons" role="group" aria-label="Incident type">
+{% for book in examples %}
+{% set scene=scenes[book.failure_class] %}
+<button class="book-link" id="pick-{{loop.index}}" aria-controls="book-{{loop.index}}" aria-pressed="{{'true' if loop.first else 'false'}}">
+<span class="index">0{{loop.index}}</span>{{icon(scene[0],18)}}{{scene[1]}}
+</button>
+{% endfor %}
+</div>
+<a class="square skip-books" href="#faq" aria-label="Continue to common questions" title="Continue to common questions">{{icon('arrow',20)}}</a>
+</div>
+</div>
+</div>
+</section>
+{% endif %}
+<section id="faq" class="wrap explore" aria-labelledby="faq-title">
+<div>
+<div class="label row">{{icon('signal',17)}} FAQ</div>
+<h2 id="faq-title">Common questions</h2>
+<a href="/framework" class="row guide-link">Read the framework {{icon('arrow',16)}}</a>
+</div>
+<div class="questions">
+<details name="faq">
+<summary>What do I need to start an investigation?{{icon('plus',18)}}</summary>
+<p>Paste a signal or upload logs, CSV, YAML, JSON, a folder or a ZIP. Include run history and change records when available.</p>
+<a class="row" href="/framework#input-bundles">See the bundle format {{icon('arrow',14)}}</a>
+</details>
+<details name="faq">
+<summary>Can I run LOCUS without a model server?{{icon('plus',18)}}</summary>
+<p>Yes. Ollama runs Qwen locally after the model download. If Ollama is unavailable, LOCUS reports the evidence gap and withholds the diagnosis.</p>
+<a class="row" href="/framework#ollama-handoff">Configure Ollama {{icon('arrow',14)}}</a>
+</details>
+<details name="faq">
+<summary>How should I read the confidence score?{{icon('plus',18)}}</summary>
+<p>The score measures support for the leading explanation. It takes account of corroborating sources, confirmed predictions and competing causes. A low score is a reason to check the evidence gaps before acting.</p>
+<a class="row" href="/framework#confidence-calculation">See the calculation {{icon('arrow',14)}}</a>
+</details>
+<details name="faq">
+<summary>Does approval change my pipeline?{{icon('plus',18)}}</summary>
+<p>No. Approval saves a decision alongside the report and locks the review. Your team controls whether and when to apply the proposed fix.</p>
+<a class="row" href="/framework#human-review">Review the decision process {{icon('arrow',14)}}</a>
+</details>
+</div>
+</section>
