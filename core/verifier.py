@@ -25,6 +25,34 @@ def verify_facts(rows, items):
     import json
 
     for row in rows:
+        if row.get("kind") == "shortfall":
+            refs = row.get("evidence", [])
+            if len(refs) != 3 or any(
+                ref not in items
+                or items[ref].quarantined
+                or items[ref].source != "get_run_history"
+                for ref in refs
+            ):
+                raise ValueError("Missing reconciliation source")
+            source, writer, audit = [json.loads(items[ref].excerpt) for ref in refs]
+            expected, actual = source.get("row_count"), writer.get("rows_written")
+            if not (
+                type(expected) is int
+                and type(actual) is int
+                and expected > actual >= 0
+                and source.get("snapshot")
+                and source["snapshot"]
+                == writer.get("snapshot")
+                == audit.get("snapshot")
+                and writer.get("upstream") == [source.get("component")]
+                and audit.get("upstream") == [writer.get("component")]
+                and row.get("field") == "row_count"
+                and row.get("old") == audit.get("expected") == expected
+                and row.get("new") == audit.get("observed") == actual
+                and row.get("missing") == expected - actual
+            ):
+                raise ValueError("Invalid record balance")
+            continue
         if row.get("kind") != "changed" or len(row["evidence"]) != 2:
             raise ValueError("Invalid typed fact")
         root, sep, key = row["field"].partition(".")

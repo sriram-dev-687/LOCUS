@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime, timedelta
+from math import isfinite
 
 import networkx as nx
 import sqlglot
@@ -192,10 +193,51 @@ def groups(events, graph):
     return sorted(parts, key=lambda x: signal_rank(x[0]), reverse=True)
 
 
+def sla_status(events, tables, cutoff):
+    """Use the latest comparable observation per component, not historical breaches."""
+    latest = {}
+    for e in ordered(events):
+        if e.source not in {"get_metrics", "get_run_history", "list_alerts"}:
+            continue
+        if cutoff and (not e.when or e.when > cutoff):
+            continue
+        flag = e.data.get("sla_breached")
+        delay = e.data.get("delay_minutes")
+        limit = tables.get(e.component, {}).get("sla_minutes")
+        readings = {flag} if type(flag) is bool else set()
+        if (
+            all(
+                type(v) in (int, float) and 0 <= v < 1e100 and isfinite(v)
+                for v in (delay, limit)
+            )
+            and limit
+        ):
+            readings.add(delay > limit)
+        if (
+            not readings
+            and "delay_minutes" not in e.data
+            and "sla_breached" not in e.data
+        ):
+            continue
+        if e.component not in latest or latest[e.component][0] != e.when:
+            latest[e.component] = (e.when, set())
+        latest[e.component][1].update(readings)
+    values = [v for _, v in latest.values()]
+    if {True} in values:
+        return "breached"
+    if any(len(v) > 1 for v in values):
+        return "conflicting evidence"
+    if values and all(v == {False} for v in values):
+        return "within target"
+    return "not established"
+
+
 class Correlation:
     """One connected alert group with deterministic first failure and snapshots."""
 
-    def __init__(self, events: list[Event], org: dict, org_entry: Evidence):
+    def __init__(
+        self, events: list[Event], org: dict, org_entry: Evidence | None = None
+    ):
         self.org_entry = org_entry
         self.all_events = events
         graph = lineage(events)
@@ -401,27 +443,36 @@ class Correlation:
                 if None not in values:
                     self.diff[field] = values
 
-    def detect(self, book) -> Detection:
+    def radius_for(self, origin):
+        return Radius(
+            upstream=sorted(nx.ancestors(self.graph, origin)),
+            downstream=sorted(nx.descendants(self.graph, origin)),
+        )
+
+    def detect(self, book, origin=None) -> Detection:
         """Grade exposure using downstream ownership, SLA and observed anomalies."""
-        affected = [self.node, *self.radius.downstream]
+        origin = origin or self.node
+        affected = [origin, *self.radius_for(origin).downstream]
         tables = self.org.get("tables", {})
         dashboards = [
             d for n in affected for d in tables.get(n, {}).get("dashboards", [])
         ]
         owners = [o for n in affected for o in tables.get(n, {}).get("owners", [])]
-        late = any(
-            e.data.get("sla_breached") is True
-            or (
-                isinstance(e.data.get("delay_minutes"), (int, float))
-                and e.data["delay_minutes"]
-                > tables.get(e.component, {}).get("sla_minutes", float("inf"))
-            )
+        observations = [
+            e
             for e in self.events
-        )
+            if e.component in affected
+            and (not self.seed.when or not e.when or e.when <= self.seed.when)
+            and (
+                e.source in {"get_metrics", "list_alerts", "get_run_history"}
+                or e == self.first
+            )
+        ]
+        sla = sla_status(observations, tables, self.seed.when)
         level = (
             (
                 "HIGH"
-                if late
+                if sla == "breached"
                 or len(affected) > 3
                 or any(
                     tables.get(n, {}).get("critical")
@@ -437,7 +488,9 @@ class Correlation:
         )
         reason = (
             (self.assessment.capitalize())
-            + f". SLA breach {late}. Downstream nodes {len(affected) - 1}. Dashboards {dashboards}. Owners {owners}."
+            + f". SLA: {sla}. Downstream nodes: {len(affected) - 1}. "
+            + f"Dashboards: {', '.join(dashboards) or 'not supplied'}. "
+            + f"Owners: {', '.join(owners) or 'not supplied'}."
         )
         return Detection(
             is_real_incident=self.real,
@@ -449,15 +502,10 @@ class Correlation:
             severity_justification=[
                 claim(
                     reason,
-                    [
-                        e.item
-                        for e in self.events
-                        if e.source in {"get_metrics", "list_alerts", "get_run_history"}
-                        or e == self.first
-                    ]
-                    + [self.org_entry],
+                    [e.item for e in observations or [self.seed]]
+                    + ([self.org_entry] if self.org_entry else []),
                 )
             ],
-            first_affected_component=self.node,
+            first_affected_component=origin,
             grouped_alerts=[e.item.id for e in self.alerts],
         )

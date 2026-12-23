@@ -1,6 +1,6 @@
 """Check falsifiable hypotheses without executing model-generated instructions."""
 
-from .correlate import BAD, cite
+from .correlate import BAD, GOOD, cite
 from .models import Hypothesis
 
 
@@ -12,7 +12,12 @@ def check(expect, rows, c):
     if op in REGISTRY:
         return evaluate(op, key, rows, c)
     available = {r.id for r in rows}
-    local = [e for e in c.local if e.item.id in available]
+    local = [
+        e
+        for e in c.local
+        if e.item.id in available
+        and (not c.seed.when or not e.when or e.when <= c.seed.when)
+    ]
     if op == "diff":
         pairs = [v for k, v in c.diff.items() if k == key or key == "any"]
         if not pairs or not all(r.item.id in available for r in (c.good, c.bad)):
@@ -48,13 +53,45 @@ def check(expect, rows, c):
     return (e.status in BAD or e.data.get("anomaly") is True), [e.item]
 
 
-def investigate(book, c, read, commits=()):
+def _same_revision(c, balance, records):
+    writer = balance.writer
+    revision = writer.data.get("code_version")
+    if (
+        not isinstance(revision, (str, int))
+        or not revision
+        or "[" in str(revision)
+        or "<" in str(revision)
+    ):
+        return None
+    previous = next(
+        (
+            e
+            for e in reversed(c.events)
+            if e.source == "get_run_history"
+            and e.component == writer.component
+            and e.when
+            and e.when < writer.when
+            and e.status in GOOD
+        ),
+        None,
+    )
+    if (
+        previous
+        and previous.data.get("code_version") == revision
+        and {previous.item.id, writer.item.id} <= {r.id for r in records}
+    ):
+        return [previous.item, writer.item]
+    return None
+
+
+def investigate(book, c, read, commits=(), balance=None):
     """Evaluate each paired check, retaining refutations and ranking survivors."""
     results = []
     for h in book.hypothesis_templates:
         refs = {}
         outcomes = []
-        for rule in h.checks:
+        checks = []
+        for rule, prediction in zip(h.checks, h.predictions, strict=True):
             records = read(rule.tool, **rule.args_template)
             if (
                 rule.tool == "list_changes"
@@ -63,6 +100,18 @@ def investigate(book, c, read, commits=()):
             ):
                 records = (*records, *commits)
             ok, items = check(rule.expect, records, c)
+            if balance and rule.expect == "diff:code_version" and ok is None:
+                matching = _same_revision(c, balance, records)
+                if matching:
+                    ok, items = False, matching
+                    prediction = (
+                        f"{prediction}. {balance.writer.component} reported the same revision as its previous "
+                        "successful run. This does not rule out an existing bug."
+                    )
+            label = {True: "Supported", False: "Contradicted", None: "Not established"}[
+                ok
+            ]
+            checks.append(f"{label}: {prediction}")
             outcomes.append(ok)
             refs.update({e.id: cite(e) for e in items})
         status = (
@@ -79,7 +128,7 @@ def investigate(book, c, read, commits=()):
                     id=h.id,
                     claim=h.statement,
                     status=status,
-                    predictions=h.predictions,
+                    predictions=h.predictions if status == "confirmed" else checks,
                     evidence=list(refs.values()),
                 ),
             )
