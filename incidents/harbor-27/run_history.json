@@ -1,0 +1,74 @@
+[
+  {
+    "timestamp": "2026-04-16T07:05:06Z",
+    "component": "berth_sync",
+    "status": "success",
+    "run_id": "pull-81",
+    "code_version": "r31",
+    "config": {
+      "page_size": 4
+    },
+    "snapshot": "p4-81",
+    "rows_written": 8,
+    "upstream": [
+      "port_feed"
+    ]
+  },
+  {
+    "timestamp": "2026-04-16T07:06:00Z",
+    "component": "arrival_check",
+    "status": "success",
+    "run_id": "audit-81",
+    "upstream": [
+      "berth_sync"
+    ],
+    "snapshot": "p4-81",
+    "expected": 8,
+    "observed": 8
+  },
+  {
+    "timestamp": "2026-04-16T08:04:59Z",
+    "component": "port_feed",
+    "status": "success",
+    "run_id": "freeze-82",
+    "snapshot": "p4-82",
+    "row_count": 9
+  },
+  {
+    "timestamp": "2026-04-16T08:05:06Z",
+    "component": "berth_sync",
+    "status": "success",
+    "run_id": "pull-82",
+    "code_version": "r31",
+    "config": {
+      "page_size": 4
+    },
+    "snapshot": "p4-82",
+    "rows_written": 7,
+    "upstream": [
+      "port_feed"
+    ]
+  },
+  {
+    "timestamp": "2026-04-16T08:06:00Z",
+    "component": "arrival_check",
+    "status": "failed",
+    "run_id": "audit-82",
+    "upstream": [
+      "berth_sync"
+    ],
+    "snapshot": "p4-82",
+    "expected": 9,
+    "observed": 7
+  },
+  {
+    "timestamp": "2026-04-16T08:06:05Z",
+    "component": "dispatch_sheet",
+    "status": "blocked",
+    "run_id": "sheet-82",
+    "upstream": [
+      "arrival_check"
+    ],
+    "snapshot": "p4-82"
+  }
+]

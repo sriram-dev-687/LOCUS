@@ -1,0 +1,13 @@
+[
+  {
+    "timestamp": "2026-04-16T08:06:01Z",
+    "component": "arrival_check",
+    "status": "breached",
+    "anomaly": true,
+    "run_id": "audit-82",
+    "snapshot": "p4-82",
+    "expected_rows": 9,
+    "row_count": 7,
+    "duplicates": 0
+  }
+]

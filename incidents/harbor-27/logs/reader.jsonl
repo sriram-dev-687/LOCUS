@@ -1,0 +1,4 @@
+{"timestamp": "2026-04-16T08:05:00Z", "component": "berth_sync", "level": "INFO", "run_id": "pull-82", "message": "Snapshot p4-82; page query: SELECT arrival_id, arrival_time FROM port_feed WHERE arrival_time > :after ORDER BY arrival_time, arrival_id LIMIT 4"}
+{"timestamp": "2026-04-16T08:05:01Z", "component": "berth_sync", "level": "INFO", "run_id": "pull-82", "message": "p4-82 request 1 after=08:00:00Z status=200 ids=[601,602,603,604] last_time=08:00:12Z"}
+{"timestamp": "2026-04-16T08:05:02Z", "component": "berth_sync", "level": "INFO", "run_id": "pull-82", "message": "p4-82 request 2 after=08:00:12Z status=200 ids=[607,608,609] last_time=08:00:28Z"}
+{"timestamp": "2026-04-16T08:05:03Z", "component": "berth_sync", "level": "INFO", "run_id": "pull-82", "message": "Short page; end of snapshot. Received 7, discarded 0, committed 7."}

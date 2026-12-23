@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-04-16T08:06:10Z",
+  "component": "arrival_check",
+  "title": "Harbor 27 - Morning arrivals",
+  "category": "quality",
+  "status": "firing",
+  "message": "Arrival totals do not reconcile for pier 4. Morning dispatch sheet on hold."
+}

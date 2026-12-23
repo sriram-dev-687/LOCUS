@@ -1,0 +1,2 @@
+{"timestamp": "2026-04-16T08:06:00Z", "component": "arrival_check", "level": "ERROR", "run_id": "audit-82", "message": "Row count mismatch p4-82: manifest 9, destination 7. Destination IDs [601,602,603,604,607,608,609]. Release gate closed."}
+{"timestamp": "2026-04-16T08:06:05Z", "component": "dispatch_sheet", "level": "WARN", "run_id": "sheet-82", "message": "Morning sheet held by audit-82. Print stage not started."}
