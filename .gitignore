@@ -4,6 +4,15 @@ __pycache__/
 .ruff_cache/
 out/
 .env
+.env.*
+!.env.example
+token.json
+credentials.json
+application_default_credentials.json
+*.pem
+*.key
+*.db
+*.sqlite*
 
 build.log
 compose.override.yaml
@@ -11,3 +20,4 @@ compose.override.yaml
 .uv-cache/
 .phase-results/
 LOCUS-Test-Kit/
+/submission/

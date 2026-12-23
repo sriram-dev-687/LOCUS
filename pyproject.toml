@@ -30,6 +30,9 @@ dependencies = [
     "uvicorn>=0.58.0",
 ]
 
+[project.optional-dependencies]
+gcp = ["google-auth[requests]>=2.38,<3"]
+
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.11"]
 

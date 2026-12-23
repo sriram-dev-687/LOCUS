@@ -24,7 +24,7 @@ jobs:
           enable-cache: true
 
       - name: Install locked dependencies
-        run: uv sync --locked
+        run: uv sync --locked --extra gcp
 
       - name: Lint and format check
         run: |
@@ -34,10 +34,10 @@ jobs:
       - name: Prepare Qwen for integration tests
         run: |
           curl --fail --retry 4 -H "Content-Type: application/json" -d '{"model":"qwen3:4b-instruct","stream":false}' http://localhost:11434/api/pull
-      - name: Validate playbooks and run offline self-test
+      - name: Validate playbooks and run Ollama self-test
         run: |
           uv run python -m core.cli validate-playbooks
           uv run python -m core.cli selftest
 
       - name: Run test suite
-        run: uv run pytest -q
+        run: uv run --locked --extra gcp pytest -q

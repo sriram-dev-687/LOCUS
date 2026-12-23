@@ -16,4 +16,4 @@ keep_alive: 20m
 role_limits: {preflight: 40, classify: 64, hypotheses: 96, explore: 100, diagnose: 120, critic: 100, recommend: 96, investigate: 60}
 integrations: {sqlglot: true, contracts: true, presidio: true, detect_secrets: true, openlineage: true, code_index: true, mcp: true}
 
-mask_allowlist: [shipments, normalize, landing, parcel_id, delay_minutes]
+mask_allowlist: []
