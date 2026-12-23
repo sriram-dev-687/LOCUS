@@ -121,6 +121,18 @@ def candidates(books, events, correlation=None):
             for k in sorted(scores, key=lambda k: (-scores[k], k))[:3]
         ]
     ranking = sorted(corroborated or scores, key=lambda k: (-scores[k], k))
+    if correlation and not corroborated:
+        category = (
+            str(correlation.seed.data.get("category", "")).casefold().replace("_", " ")
+        )
+        explicit = [
+            k
+            for k in ranking
+            if re.search(r"\b" + re.escape(k) + r"\b", category)
+            or category in books[k].signals
+        ]
+        if len(explicit) == 1 and scores[explicit[0]] >= scores[ranking[0]]:
+            return explicit
     if corroborated:
         ranking = [k for k in ranking if scores[k] == scores[ranking[0]]]
     return ranking[:3] or ["unknown"]

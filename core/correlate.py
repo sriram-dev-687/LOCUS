@@ -265,6 +265,10 @@ class Correlation:
             if e.component in nodes and not nx.ancestors(graph, e.component) & nodes
         ]
         self.first = ordered(roots or anomalous or self.alerts)[0]
+        self.competing_roots = {}
+        for root in ordered(roots):
+            if root.component != seed.component and root.source != "list_alerts":
+                self.competing_roots.setdefault(root.component, root)
         self.node = self.first.component
         self.radius = Radius(
             upstream=sorted(nx.ancestors(graph, self.node)),

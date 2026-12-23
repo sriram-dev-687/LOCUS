@@ -29,7 +29,12 @@ def analyze(c):
                     }
                 )
     graph = c.graph
-    scope = {c.node, *c.radius.downstream, *c.radius.upstream}
+    scope = {
+        c.node,
+        *c.radius.downstream,
+        *c.radius.upstream,
+        *nx.ancestors(graph, c.seed.component),
+    }
     coverage = []
     reasons = []
     by_node = {}
@@ -87,14 +92,25 @@ def analyze(c):
             (
                 e
                 for e in by_node.get(b, [])
-                if (
-                    isinstance(e.data.get("upstream"), list) and a in e.data["upstream"]
+                if (not e.when or not c.seed.when or e.when <= c.seed.when)
+                and (
+                    (
+                        isinstance(e.data.get("upstream"), list)
+                        and a in e.data["upstream"]
+                    )
+                    or (e.data.get("sql") and lineage([e]).has_edge(a, b))
                 )
-                or (e.data.get("sql") and lineage([e]).has_edge(a, b))
             ),
             None,
         )
-        proven = bool(link and before and after and before.when <= after.when)
+        proven = bool(
+            link
+            and before
+            and after
+            and before.when <= after.when
+            and c.seed.when
+            and after.when <= c.seed.when
+        )
         causal.append(
             {
                 "source": a,
@@ -112,8 +128,37 @@ def analyze(c):
     path.add_nodes_from([c.node, c.seed.component])
     if c.node != c.seed.component and not nx.has_path(path, c.node, c.seed.component):
         reasons.append("Verified time-ordered path to the alert")
+    # SQL name resolution precedes reading input rows. A missing grandparent
+    # cannot explain a compiler rejection when the direct inputs checked out.
+    parents = set(graph.predecessors(c.node))
+    compile_error = (
+        bool(parents)
+        and c.bad
+        and c.seed.when
+        and any(
+            e.source == "read_logs"
+            and e.status in BAD
+            and e.when
+            and c.bad.when <= e.when <= c.seed.when
+            and isinstance(e.data.get("sql"), str)
+            and "SQLSTATE 42702" in str(e.data.get("message", ""))
+            and "ambiguous" in str(e.data.get("message", "")).casefold()
+            for e in c.local
+        )
+        and all(
+            any(
+                e.status in GOOD and e.when and e.when <= c.bad.when
+                for e in by_node.get(parent, [])
+            )
+            for parent in parents
+        )
+    )
     for row in coverage:
-        if row["status"] != "checked" and row["component"] in c.radius.upstream:
+        if (
+            not compile_error
+            and row["status"] != "checked"
+            and row["component"] in c.radius.upstream
+        ):
             reasons.append("Upstream coverage at " + row["component"])
     return {"facts": facts, "causal_edges": causal, "coverage": coverage}, reasons
 
