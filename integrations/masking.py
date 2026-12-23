@@ -48,6 +48,27 @@ TECHNICAL = {
 SAFE_ID = re.compile(r"^[\w./:@+-]{1,128}$")
 
 
+def _repeated_sort_key(text, matches, item):
+    """A bare technical sort key may already be visible in the SELECT list."""
+    if item.entity_type != "PERSON" or len(text) > 4096 or len(matches) > 32:
+        return False
+    key = text[item.start : item.end]
+    if not re.fullmatch(r"[a-z][a-z0-9]*_[a-z0-9_]{1,60}", key):
+        return False
+    prefix = text[: item.start]
+    if not re.search(r"\border\s+by\s+$", prefix, re.IGNORECASE) or any(
+        marker in text for marker in ("'", '"', "`", "--", "/*", ";")
+    ):
+        return False
+    projection = re.match(r"(?i)^\s*select\s+([\w,\s]+?)\s+from\s+", prefix)
+    if not projection:
+        return False
+    visible = re.search(rf"\b{re.escape(key)}\b", prefix[: projection.end(1)])
+    return visible is not None and not any(
+        other.start < visible.end() and other.end > visible.start() for other in matches
+    )
+
+
 @lru_cache(maxsize=1)
 def engines():
     import en_core_web_sm
@@ -195,6 +216,12 @@ class Masker:
                         allow_list=sorted(self.allow),
                         score_threshold=0.45,
                     )
+                    if matches and k in {"message", "sql", "query", "statement"}:
+                        matches = [
+                            item
+                            for item in matches
+                            if not _repeated_sort_key(v, matches, item)
+                        ]
                     if k in {"sql", "query", "statement"}:
                         # SQL grammar is sometimes tagged as a person. Never exempt literals.
                         matches = [

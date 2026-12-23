@@ -1,10 +1,36 @@
 """Attach derived facts to the same ledger as their primary source records."""
 
 import json
+from collections import defaultdict
 
 from .base import AdapterResult, invoke
 from .column_lineage import trace
 from .contracts import compare, diff
+
+
+def scoped_context(org, affected, edges):
+    """Keep only matching assets and fields reachable from affected components."""
+    tables = {k: v for k, v in org.get("tables", {}).items() if k in affected}
+    links = defaultdict(set)
+    for edge in edges:
+        links[edge["source"]].add(edge["target"])
+    reachable = {field for field in links if field.rpartition(".")[0] in affected}
+    pending = list(reachable)
+    while pending:
+        for target in links.get(pending.pop(), ()):
+            if target not in reachable:
+                reachable.add(target)
+                pending.append(target)
+    dashboards = {}
+    for name, meta in org.get("dashboards", {}).items():
+        fields = [
+            f
+            for f in meta.get("fields", [])
+            if f.rpartition(".")[0] in affected or f in reachable
+        ]
+        if fields:
+            dashboards[name] = {**meta, "fields": fields}
+    return {"tables": tables, "dashboards": dashboards} if tables or dashboards else {}
 
 
 def analyze(session, org):
@@ -105,7 +131,22 @@ def analyze(session, org):
         meta["evidence"].append(record.id)
         if edge["origin"] == "openlineage" and ol_meta:
             ol_meta["evidence"].append(record.id)
-    impacts = result.data.get("impact", [])
+    scoped = scoped_context(org, {session.origin, *session.radius.downstream}, edges)
+    if scoped:
+        entry = ledger.add("get_config", "org_context.yaml", json.dumps(scoped))
+        if not entry.quarantined:
+            c.org_entry = entry
+            c.org = json.loads(entry.excerpt)
+    allowed = {
+        (name, field)
+        for name, meta in c.org.get("dashboards", {}).items()
+        for field in meta.get("fields", [])
+    }
+    impacts = [
+        row
+        for row in result.data.get("impact", [])
+        if (row["dashboard"], row["field"]) in allowed
+    ]
     for impact in impacts:
         chain = set(zip(impact["path"], impact["path"][1:], strict=False))
         impact["evidence"] = [
