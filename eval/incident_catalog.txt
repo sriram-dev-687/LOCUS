@@ -1,0 +1,73 @@
+# family | component | observed field | old | new | operational observation | expected cause | action
+infra|billing_worker|memory_mb|2048|512|OOMKilled exit 137; working set 920 MiB, cgroup limit 512 MiB|Memory limit cut below working set|infra change
+auth|catalog_reader|binding|catalog.read|catalog.list|403 catalog.read required on products|Read permission removed|permission change
+contract|settlement_feed|amount|integer|decimal|Rejected 34.52: reader expects integer minor units|Amount became decimal|code change
+pipeline|stock_refresh|enabled|true|false|Scheduler skipped scheduled batch: DAG paused|Schedule disabled|config change
+api|partner_sync|concurrency|4|80|HTTP 429; simultaneous requests 80, partner ceiling 12|Client concurrency exceeds partner limit|config change
+gcp|warehouse_copy|region|EU|US|BigQuery job in US cannot read dataset located in EU|Job moved away from dataset region|config change
+quality|invoice_fact|duplicates|0|59|Unique invoice_key check rejected 59 repeated values|Duplicate invoice keys in source extract|data correction
+sql|branch_sales|revision|r17|r18|Unrecognized name: gross_value; columns are branch and net_value|Wrong measure selected|code change
+application|ticket_renderer|revision|r17|r18|AttributeError: null title has no attribute strip|Missing fallback for null title|code change
+pipeline|sensor_poll|partition|current|next|Sensor expected next batch 11:00; latest partition 10:00|Sensor checks future partition|config change
+pipeline|invoice_batch|timezone|UTC|Asia/Tokyo|Trigger fired nine hours early; source cutoff is 09:00 UTC|Schedule time zone moved the trigger|config change
+pipeline|ledger_rollup|max_runtime_sec|900|60|Task killed at 60 seconds; last completed duration 238 seconds|Task timeout below normal run duration|config change
+pipeline|daily_archive|input_path|exports/current|exports/previous|No files at exports/previous; delivered at exports/current|Incorrect input directory|config change
+pipeline|return_sync|queue|standard|bulk|Task pending on bulk; active workers subscribe only to standard|Queued on an unserved worker pool|config change
+pipeline|book_loader|retries|3|0|Initial read failed transiently; retry budget zero; source ready 10 seconds later|Retries disabled during transient source delay|config change
+pipeline|market_open|-|-|-|Feed vendor records file delivery at 10:05; cutoff 10:00; sensor timed out at cutoff|Source arrived after the deadline without a release|wait
+contract|account_feed|customer_ref|string|integer|Record rejected: expected string; leading zeros no longer represented|Customer identifier became numeric|code change
+contract|patient_counts|visit_day|date|timestamp|Date-only reader rejected timestamp with hours|Visit day became a timestamp|code change
+contract|warehouse_scan|dock_id|string|ABSENT|Required field dock_id missing from all 38 rows|Required field removed|code change
+contract|device_stream|online|boolean|string|Decoder expects boolean; received text yes|Boolean flag became text|code change
+contract|payment_ledger|currency|string|required_reset|Non-null currency check failed for newly permitted nulls|Currency nullability relaxed|code change
+contract|flight_manifest|gate|string|RENAME|Consumer expects gate but receives gate_code|Producer renamed gate to gate_code|code change
+contract|click_feed|tags|string|array|Parser expected a single string; received a list|Scalar changed to list|code change
+sql|depot_totals|revision|r17|r18|Column depot is ambiguous after joining rates|Unqualified depot appears in both sources|code change
+sql|trip_speed|revision|r17|r18|Division by zero; distance=8, duration=0|Removed zero-duration guard|code change
+sql|campaign_cost|revision|r17|r18|Join fan_out=4; campaign_id repeats across regions|Missing region join key multiplies costs|code change
+sql|refund_daily|revision|r17|r18|Syntax error near FROM at line 1|Missing closing parenthesis|code change
+sql|active_members|revision|r17|r18|Unexpected empty output; source has status active only|Filter changed to wrong status|code change
+sql|city_kpi|revision|r17|r18|Selected city is neither grouped nor aggregated|Grouping key omitted|code change
+sql|sensor_union|revision|r17|r18|UNION ALL inputs have different number of columns|Second branch projects an extra column|code change
+gcp|event_writer|-|-|-|Pub/Sub regional throughput 1200 MB/s; regional limit 1000 MB/s; publish rejected|Regional publish quota exhausted|escalate
+gcp|model_jobs|region|us-central1|europe-west1|Model resource exists in us-central1 only; endpoint not found in europe-west1|Incorrect model endpoint region|config change
+gcp|archive_export|bucket|daily_archive|old_archive|Cloud Storage 404 bucket old_archive not found|Export points at retired bucket|config change
+gcp|topic_sink|project|retail-prod|retail-test|Subscription daily_events missing in retail-test; present in retail-prod|Incorrect cloud project|config change
+gcp|regional_ingest|-|-|-|Cloud status bulletin: regional disruption from 09:55 to 10:20; requests returned 503 at 09:59 and 10:00|Regional service outage|wait
+gcp|batch_query|max_bytes_billed|8000000|500000|BigQuery estimated 2100000 bytes; configured maximum 500000|Query exceeds reduced billing cap|config change
+gcp|metrics_export|dataset|usage_prod|usage_archive|BigQuery Not found: dataset usage_archive|Invalid destination dataset|config change
+auth|printer_proxy|-|-|-|TLS handshake failed: certificate expired at 09:55 UTC; client clock 10:00 UTC|Expired certificate|escalate
+auth|report_reader|binding|reports.viewer|none|403 permission denied reading published reports|Viewer binding removed|permission change
+auth|identity_bridge|-|-|-|401 session expired at 09:58; refresh status unavailable|Expired session|escalate
+auth|warehouse_writer|binding|table.writer|table.reader|403 insert denied; select succeeded|Write access downgraded to read only|permission change
+auth|name_lookup|-|-|-|DNS resolver returns NXDOMAIN for the internal analytics host; registry confirms missing entry|Missing DNS entry|escalate
+auth|lab_exporter|identity|lab_export|lab_view|403 export permission denied; lab_view is read only|Wrong service identity selected|permission change
+auth|events_reader|scope|events.read|profile.read|403 insufficient scope; required events.read|Incorrect authorization scope|permission change
+infra|cache_spool|-|-|-|ENOSPC: spool disk 100 percent full; free bytes 0|Disk exhaustion with no deployment|infra change
+infra|image_pool|replicas|12|1|Backlog 900; one replica active; throughput fell from 300 to 25 jobs/minute|Insufficient workers after scale down|infra change
+infra|forecast_batch|cpu_cores|8|1|CPU throttled for 96 percent of runtime; deadline exceeded|CPU allocation reduced|infra change
+infra|video_export|volume_gb|100|10|Temporary output 14 GB exceeds volume capacity of 10 GB|Scratch volume undersized|infra change
+infra|connection_pool|max_connections|64|2|Connection pool exhausted: two active, 41 waiting|Pool capacity reduced|config change
+infra|sensor_store|-|-|-|No space left; disk bytes 38 percent used, inodes 100 percent allocated|Inode exhaustion, not byte capacity|infra change
+infra|batch_proxy|workers|6|0|Pending tasks 93; no active worker process|Zero workers configured|infra change
+api|pickup_bridge|-|-|-|HTTP 410: partner v1 service retired yesterday; v2 available|Retired API version|code change
+api|quote_client|timeout_ms|5000|100|Client timed out at 100 ms; server completed at 210 ms|Timeout shorter than normal response time|config change
+api|route_gateway|-|-|-|Partner status: maintenance 09:55-10:30; gateway returned 503|Scheduled maintenance|wait
+api|label_service|version|v2|v1|HTTP 410: v1 no longer accepted|Client reverted to obsolete API version|config change
+api|inventory_bridge|page_size|50|800|HTTP 400 page size must be at most 100|Page size exceeds service limit|config change
+api|catalog_push|batch_kb|128|4096|HTTP 413 maximum payload 1024 KB|Request body too large|config change
+api|price_fetch|retry_delay_sec|60|0|429 Retry-After 60; client immediately repeated requests|Retry delay removed|config change
+quality|weighbridge|negative_weights|0|17|Range check failed: 17 weight values below zero|Negative weights in incoming records|data correction
+quality|contacts|missing_keys|0|82|82 records missing required customer key|Missing customer keys|data correction
+quality|reservations|row_count|1200|120|Source manifest expects 1200 rows; only one of ten files present|Incomplete partition|data correction
+quality|store_prices|currency_errors|0|60|60 rows use an unrecognized currency code|Invalid currency values|data correction
+quality|sales_events|future_dates|0|15|15 timestamps exceed the allowed observation window by one year|Out-of-range timestamps|data correction
+quality|class_roster|orphan_keys|0|12|12 subject identifiers not present in course reference data|Broken reference integrity|data correction
+quality|temperature_feed|nulls|0|703|703 sensor readings are null; previous batch had none|Null spike in source readings|data correction
+application|parcel_batch|revision|r17|r18|ArrayIndexOutOfBoundsException: index 3 for length 3|Inclusive loop runs past array end|code change
+application|invoice_math|revision|r17|r18|ZeroDivisionError: division by zero; units=0|Zero-unit guard removed|code change
+application|name_formatter|revision|r17|r18|KeyError: surname absent from optional profile|Optional key now indexed directly|code change
+application|price_parser|revision|r17|r18|ValueError: invalid literal for int: 2.50|Decimal prices passed to integer parser|code change
+application|queue_reader|revision|r17|r18|IndexError: list index out of range on empty queue|Empty queue guard removed|code change
+application|date_parser|revision|r17|r18|ValueError: time data 24/12/2026 does not match format|Day and month pattern reversed|code change
+application|batch_totals|revision|r17|r18|TypeError: unsupported operand for +: int and NoneType|Missing default for null total|code change
