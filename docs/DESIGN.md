@@ -24,5 +24,4 @@ Budgets are cooperative. The session checks elapsed time and call counts between
 
 ## Scope
 
-The file connector is implemented. GCP Logging, BigQuery metadata, Airflow and Git integrations are abstract extension points. No organizer endpoint contract was supplied. Log prose alone does not select a plan. The strongest diagnoses require structured component identifiers, timestamped changes and comparable snapshots. The case library is intentionally small. Additional production testing is required before relying on confidence bands or exposing the system to multiple users.
-
+The default connector indexes files and finite HTTP event windows. The optional Google Cloud adapter adds a bounded Cloud Run log query to a local alert. Scope comes from the operator, not the alert or model. An incomplete read records an evidence gap. BigQuery metadata, Airflow and Git live APIs are not implemented. The strongest diagnoses require structured component identifiers, timestamped changes and comparable snapshots. Confidence is not calibrated for production and the desk is not a multi-user service.

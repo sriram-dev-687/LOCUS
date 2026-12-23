@@ -1,4 +1,6 @@
-# LOCUS | IITM FedEx SMART Center Hackathon readiness
+# Historical planning notes | IITM FedEx SMART Center Hackathon
+
+> **Archive, not the current operating guide.** The pre-Ollama baseline, proposed work and input limitations below describe development history. For the submission use the [current README](../README.md), [interfaces](INTERFACES.md), [fresh regression results](../eval/results/isolated/report.md) and [usage declaration](USAGE_DECLARATION.md). The current runtime has no simulated model fallback.
 
 Research checked 22 December 2026, IST. The recommendations below are for our team. The [IIT Madras listing on Unstop](https://unstop.com/hackathons/shaastra-fedex-hackathon-2027-iit-madras-1866058) is the public source for the event rules and dates.
 

@@ -2,7 +2,7 @@
 
 LOCUS turns a data-platform alert into a reviewable explanation and a proposed change. An engineer can follow each finding back to masked records, inspect competing explanations and decide whether to accept the recommendation.
 
-LOCUS analyzes local exports with Qwen3 4B Instruct, a masked evidence ledger, configurable playbooks and a human decision gate. The walkthrough uses synthetic data.
+LOCUS analyzes local exports and bounded event windows with Qwen3 4B Instruct, a masked evidence ledger, configurable playbooks and a human decision gate. The optional Cloud Logging read is scoped by the operator. The walkthrough uses synthetic data.
 
 ## Shipment walkthrough
 
@@ -134,7 +134,9 @@ From anomalous nodes, LOCUS prefers those without another anomalous ancestor and
 | MEDIUM | A downstream node or configured dashboard is exposed without a high-severity condition |
 | LOW | Other active incidents |
 
-`org_context.yaml` maps tables to dashboards, teams and SLA minutes. Owners appear in the justification. They do not receive a message. A late critical dashboard can produce high severity with low confidence about the cause.
+`org_context.yaml` maps tables to dashboards, teams and SLA minutes. Only affected tables and dashboard fields on those tables or reachable by column lineage enter the incident context. Owners appear in the justification. They do not receive a message. A late critical dashboard can produce high severity with low confidence about the cause.
+
+Severity uses the latest available SLA readings per affected component at the alert cutoff. An explicit boolean or a valid delay and configured target can establish the result. Missing targets and measurements are not evidence of compliance. Contradictory readings at the same time are reported as conflicting. A recorded dependency does not imply a causal failure: the report separates a successful upstream run from the stage whose output first falls short.
 
 ## Comparing runs
 
@@ -186,7 +188,7 @@ These playbooks share a change-focused strategy. Their signals, primary checks, 
 | upstream | A failed upstream event occurred by the local anomaly time | No matching dated event is unknown |
 | contains:phrase | A literal phrase appears in a returned masked excerpt | Absence is unknown. This predicate runs no expression or command |
 
-Any explicit failure rejects the hypothesis. All predictions must pass to confirm it. Otherwise it is inconclusive. Ranking first prioritizes confirmed candidates, then the number of passing checks. YAML order breaks a tie. The trace keeps the resulting statuses, predictions and references. It does not currently preserve a separate true, false or unknown field for every individual prediction.
+Any explicit failure rejects the hypothesis. All predictions must pass to confirm it. Otherwise it is inconclusive. Ranking first prioritizes confirmed candidates, then the number of passing checks. YAML order breaks a tie. For rejected and inconclusive playbook hypotheses the prediction text distinguishes supported, contradicted and unestablished checks. Where source, received and destination ID sets reconcile, the report also explains which stages cannot account for a shortfall.
 
 ### What happened to the five sample hypotheses
 
@@ -212,17 +214,25 @@ Qwen receives masked observations and a closed set of choices. It selects a fail
 
 The model receives a native structured-output schema per role. A preflight checks the tag and digest, structured canary response and loaded context. The request budget defaults to 180 seconds within a 900-second investigation. Near-capacity prompts and truncated replies produce gaps. Validation errors receive one retry. Each query suggestion names an option assembled from allowed read operations and clean parameters. Exploration is limited to six distinct query IDs and the configured two retries by default.
 
+### Output reconciliation
+
+`core/reconciliation.py` separates job completion from output correctness. A failed audit with `expected` and `observed` counts can be linked to a successful writer (`rows_written`) and its source (`row_count`). The records must agree on the snapshot, counts, dependency order and timing. Conflicting measurements or ambiguous runs prevent this attribution. The verifier checks the shortfall against the three ledger entries. A shortfall locates the first incomplete output, not necessarily its cause.
+
+For bounded exports with timestamped IDs, individual page responses, receive/discard/commit totals and destination IDs, the engine compares the sets before and after the read. A cursor diagnosis requires a recognized strict time-only query, a tied boundary and exact reproduction of the returned pages and missing IDs. The check operates on the supplied keys; uploaded SQL is never executed. A write-filter diagnosis instead requires all source IDs to have been fetched and the explicitly excluded set to equal the missing set. A successful process status alone does not establish correct data. A downstream hold requires a matching blocked run and a separate message naming the failed gate.
+
+The investigation window samples masked observations across components and sources, including successful upstream runs. For unresolved cases the model can propose a comparison between numeric fields from different records. The engine checks the relation itself. A true inequality alone cannot establish comparable units or causation. Each model trace records the IDs included in the evidence window.
+
 ## Critic and retries
 
 The diagnosis node constructs the symptom and first affected component from observed records. It builds a proposed cause from the leading claim, changed fields and available before-and-after values. It restricts the support set to cited records, the relevant runs and applicable local log observations. A changed explanation must cite the leading evidence and pass quote verification. An unchanged deterministic draft can use citations assembled in code.
 
-The critic uses a separate task prompt to look for contradictions and competing explanations. The code requires a confirmed leader and an explicit survive result. It separately counts competing confirmed hypotheses. A critic and author from the same provider may share blind spots. The critic evaluates the leading hypothesis and supporting observations. It does not independently prove each generated sentence.
+The critic uses a separate task prompt to look for contradictions and competing explanations. Normally the code requires a confirmed leader and an explicit survive result. For an output reconciliation the critic receives the observations without the proposed answer and must independently select the same mechanism and cite an observation. Disagreement blocks confirmation. The diagnosis review then checks the proposed explanation with the computed comparisons. These roles share a model and can share blind spots.
 
 ### What sends a case back
 
 Missing paired runs, no confirmed hypothesis, missing required sources, multiple confirmed causes, unknown classes, unsuccessful review, invalid citations and too few independent source families can lower confidence. A confirmed alternative outside the primary template still requires direct corroboration before LOCUS will recommend its class-specific change.
 
-A real incident with outstanding gaps can loop from diagnosis back to investigation twice under the shipped configuration. The second pass can supplement list_changes with dated repository commits when the playbook authorizes that method. Metrics are read again and predictions rerun. There is no unrestricted exploration of files. Most correlation data is built during observation, so a static bundle without additional evidence can remain unresolved across all passes.
+A real incident with outstanding gaps can loop from diagnosis back to investigation twice under the shipped configuration. The second pass can supplement list_changes with dated repository commits when the playbook authorizes that method. Static uploads reuse unchanged full-source reads. Targeted searches include upstream components and distinguish already seen records from new evidence. A rejected review stops rather than asking the same critic to reconsider unchanged evidence. There is no unrestricted exploration of files.
 
 The final uncertain package drops the unsupported causal conclusion, keeps the symptom and location, lists gaps and suggests follow-up checks. An explicit false alarm avoids the retry cycle and normally receives a wait recommendation.
 
@@ -259,7 +269,7 @@ The second run is a separate record from the first but uses the same read method
 
 The recommendation node normally chooses the first remediation type on a supported primary playbook. Direct findings use their own proposed review steps, and changes to connection-pool settings are configuration changes. Available types include code, config, infrastructure, permissions, data correction, waiting and escalation. Uncertain cases escalate, and a recovered or false signal waits. An observed target path comes from a relevant change, falling back to the component when the target is absent or masked.
 
-For the sample, the package proposes a compatibility change. A reviewer should compare producer and consumer expectations, inspect both recorded schemas, assess risks for existing consumers, and define the criteria for downstream freshness to recover. The rollback instruction asks an owner to restore a pre-intervention snapshot if validation fails. The system has not captured that rollback snapshot or performed a dry run.
+For the sample, the package proposes a compatibility change. A reviewer should compare producer and consumer expectations, inspect both recorded schemas, assess risks for existing consumers, and define the criteria for downstream freshness to recover. `core/recovery.py` scopes the review plan to the target and dependent work. A confirmed cursor gap calls for a boundary and repeatability test plus a compatible reader and checkpoint rollback. A filter exclusion requires policy review. Unresolved losses request more evidence rather than a repair. The system has not captured a rollback snapshot or performed a dry run.
 
 The proposal includes risk, affected components, validation and rollback from trusted playbook templates. A supported run can use a model-generated description. The package enforces `applied=false` and the literal label `PROPOSED - NOT APPLIED`. Neither CLI nor API interprets proposal text as a command.
 
@@ -295,6 +305,8 @@ The question box ranks masked excerpts by matching query terms, excludes quarant
 | --- | --- |
 | package.json | Machine-readable incident ID, status, summary, detection, investigation, root cause, evidence, remediation, security, usage and pending decision |
 | report.html | Self-contained, printable view rendered from the persisted package |
+| report.json | **Export Report JSON** combines `package`, `trace` and `responses` without changing the original approval package. Keep this file with the HTML for offline downloads. |
+| responses.json | Recorded model replies by request key. New traces include a checksum for this file. A standalone replay without matching replies exports `responses: null`. |
 | trace.json | Ordered events, snapshot of the package and digest of its formatted JSON representation |
 | blocked_actions.json | Persisted gateway denials, retained when the same ID is investigated again |
 | signature.json | A local retrieval hint for later cases |
@@ -343,10 +355,13 @@ Open the local desk at `http://127.0.0.1:8080`. The container runs Python 3.11 a
 | POST /incidents | Accept an incident_id already mounted under the configured input root and investigate synchronously |
 | GET /reports/{name} | Live report and separate decision state |
 | GET /reports/{name}/package.json | Download the masked package |
+| GET /reports/{name}/report.json | Download one investigation with its full package, trace and model replies |
 | GET /reports/{name}/evidence/{item_id} | Resolve one masked ledger record by ID |
 | POST /reports/{name}/decision | Record a revision-bound choice once |
 
 The CLI also supports `run-all --dir`, `validate-playbooks`, `export-schemas` and `serve`. Batch execution is sequential. There is no background queue. A slow model can keep the browser waiting for the webhook to finish.
+
+Use `run` or `run-all` with `--isolated --out <fresh-directory>` to reject configured model caches and existing incident folders, skip incident history retrieval and exclude the bundled organization policy. The first trace stage records this choice. The `gcp` command uses this mode and supplements local evidence with one Cloud Run log window. `POST /events/{name}` accepts one finite NDJSON batch from a local forwarder, then streams stage updates. Neither mode is a continuous monitoring service.
 
 ## Ollama handoff
 

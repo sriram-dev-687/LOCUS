@@ -3,13 +3,27 @@
 The reference setup uses Python 3.11 and the dependency versions in uv.lock. Docker builds with uv 0.7.18 and a Python 3.11 slim base. The base image tag may move. From the LOCUS directory run the following.
 
 ```sh
-uv sync --locked
+uv sync --locked --extra gcp
 uv run ruff check
-uv run pytest -q
+uv run --locked --extra gcp pytest -q
 uv run python -m core.cli validate-playbooks
 uv run python -m core.cli selftest
-uv run python -m eval.scorecard
 ```
+
+The tests include real Ollama investigations. Start Ollama and install the configured model first. `selftest` also needs Ollama. The optional mutation benchmark `uv run python -m eval.scorecard` writes results; run it in a separate working copy if preserving existing scorecards.
+
+## Isolated evaluation
+
+For the [25-case regression](../eval/results/isolated/report.md), use a previously unused output directory. Unset `LOCUS_RESPONSE_CACHE` and `LOCUS_CACHE_ONLY`; the CLI rejects active caches rather than silently reusing model responses.
+
+```sh
+uv run --locked python -m core.cli run-all --isolated --dir eval/blind --out out/regression-01
+uv run --locked python -m eval.grade_reports out/regression-01
+```
+
+The first command runs the incidents, not the grader. The second validates matching package, trace, responses, isolation, pending review and saved export before comparing against the [separate labels](../eval/blind_truth.json). Do not run it on genuinely unseen incidents: they require independently assigned labels. For one new case, use `run --isolated --incident <path> --out <fresh-folder>`. Record the model digest and any unresolved checks, including disagreements with independent reviewers.
+
+For a stronger test, have a teammate supply an incident from a different workload, with a verified outcome kept outside LOCUS. Preserve negative controls: remove the decisive observation, change identifiers consistently, add an unrelated deployment and move a suspected cause after the failure. A correct response can be to withhold the diagnosis. Never recalculate the reference outcome from the agent's answer.
 
 Docker uses UID 10001. On Linux with an existing user-owned output directory, create a local compose.override.yaml containing `services: {agent: {user: "1000:1000"}}` with your non-root UID and GID substituted. Ensure that user has write access to out/. The root filesystem, incidents and playbooks remain read-only. The Windows Docker Desktop bind mount was exercised with the default UID.
 
@@ -28,6 +42,8 @@ Class accuracy measures structured signal matching. The root score checks the ex
 To refresh exported schemas after model edits run `uv run python -m core.cli export-schemas`. Never edit the generated JSON by hand.
 
 ## Incident kit
+
+The presentation's historical 174/180 result counts inputs meeting all applicable automated checks in a development review. All 180 produced reports, six missed at least one check and three additional invalid uploads were rejected. That review combined multiple runs with 866 cache hits. It is not a fresh-inference score, an accuracy estimate or the 25-case evaluation above. The generated kit and local run folders are not distributed with the source.
 
 Start the configured local Ollama model. From the repository root, run the first command only if the kit does not exist. The generator refuses to overwrite it.
 
