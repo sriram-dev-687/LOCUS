@@ -171,6 +171,14 @@ def unpack(value, role, loc, depth=0):
         return
     if not isinstance(value, dict) or not value:
         raise ValueError("Expected nonempty incident records")
+    # Extract Cloud Logging fields before key normalization loses the API's
+    # camelCase names. Payloads are single log records, never bundle wrappers.
+    if any(
+        k in value
+        for k in ("jsonPayload", "textPayload", "protoPayload", "httpRequest")
+    ):
+        yield loc, *normalize(normalize_structured_log(value, loc), "read_logs")
+        return
     children = [
         (key(k), v)
         for k, v in value.items()
