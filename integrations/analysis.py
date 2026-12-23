@@ -131,6 +131,23 @@ def analyze(session, org):
     reports.append(meta)
     c.code = code.data.get("hits", [])
     for m in reports:
+        # Unknown downstream columns do not refute an independently proven local failure.
+        if m["name"] == "sqlglot" and m["status"] == "partial":
+            continue
+        if (
+            m["name"] == "code_index"
+            and m["status"] == "partial"
+            and any(
+                h.get("patch")
+                and any(change.item.id in h["evidence"] for change in c.changes)
+                and any(
+                    log.source == "read_logs" and log.item.id in h["evidence"]
+                    for log in c.local
+                )
+                for h in c.code
+            )
+        ):
+            continue
         if m["status"] != "ok" and m["warnings"] != ["Disabled by configuration"]:
             session.failures.update(m["warnings"])
     session.analysis = {

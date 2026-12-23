@@ -195,6 +195,28 @@ class Masker:
                         allow_list=sorted(self.allow),
                         score_threshold=0.45,
                     )
+                    if k in {"sql", "query", "statement"}:
+                        # SQL grammar is sometimes tagged as a person. Never exempt literals.
+                        matches = [
+                            item
+                            for item in matches
+                            if item.entity_type != "PERSON"
+                            or v[item.start : item.end].upper()
+                            not in {
+                                "GROUP BY",
+                                "ORDER BY",
+                                "PARTITION BY",
+                                "UNION ALL",
+                                "LEFT JOIN",
+                                "INNER JOIN",
+                                "RIGHT JOIN",
+                                "SELECT DISTINCT",
+                            }
+                            or any(
+                                ch in v[: item.start]
+                                for ch in ("'", '"', "`", "--", "/*")
+                            )
+                        ]
                     self.count += len(matches)
                     safe = (
                         anonymizer.anonymize(text=v, analyzer_results=matches).text
