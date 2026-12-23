@@ -40,6 +40,13 @@ def test_review_state_and_offline_snapshot(desk):
     assert 'data-choice="approve"' in live
     assert "reported a delay of 48 minutes" in live
     assert "schema.parcel_id" in live and "First bad" in live
+    for page in (live, snapshot):
+        assert "parcel_id changed from a whole number to text" in page
+        assert "18 min over target" in page
+        assert "successful run listed parcel_id as a whole number" in page
+        assert "failed run listed parcel_id as text" in page
+        assert "Possible instructions in this record" in page
+        assert 'id="peek"' in page and "Original masked record" in page
     for ref in re.findall('href="#(E-[a-f0-9]+)"', live):
         assert f'id="{ref}"' in live
     revision = re.search('data-revision="([a-f0-9]+)"', live)[1]
@@ -64,6 +71,7 @@ def test_sparse_report(desk):
     report = desk.get("/reports/sparse").text
     assert "Investigation gaps" in report and "Run comparison" not in report
     assert "No dated observations" in report
+    assert 'class="meter"' not in report and "Why we think this" not in report
 
 
 def test_framework_navigation(desk):
