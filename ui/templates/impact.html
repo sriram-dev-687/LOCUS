@@ -23,7 +23,7 @@
 {% if p.causal_edges %}<div class="panel paths">
 <h3>How the problem may have spread</h3>
 {% for row in p.causal_edges %}<div class="hop {{'affected' if row.proven else 'unknown'}}"><div class="route"><code>{{row.source}}</code><i aria-hidden="true"></i><code>{{row.target}}</code>{{ids(row)}}</div>
-<p>{% if row.proven %}<b>Supported.</b> {{row.target}} depends on {{row.source}}, and the timing of the two problems fits this order.{% else %}<b>Not proven.</b> The records don’t establish both the connection and the order of the problems.{% endif %}</p></div>{% endfor %}</div>{% endif %}
+<p><b>{{'Supported.' if row.proven else 'Causation not proven.'}}</b> {{row.reason}}</p></div>{% endfor %}</div>{% endif %}
 </section>
 <section id="coverage"><h2>How confident is the diagnosis?</h2>
 <p class="intro">Confidence measures the strength of the evidence for the cause. It isn’t a probability, and it doesn’t mean every affected field is known.</p>

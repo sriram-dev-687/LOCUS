@@ -3,7 +3,7 @@
 import json
 from math import isfinite
 
-from core.correlate import BAD, GOOD, event
+from core.correlate import BAD, GOOD, event, sla_status
 from core.models import Package
 
 FAMILIES = {
@@ -55,6 +55,8 @@ def readable(value, *, schema=False):
 
 
 def describe_change(row):
+    if row.get("kind") == "shortfall":
+        return f"Expected {row['old']} records, received {row['new']}. Missing: {row['missing']}."
     field, _, key = row["field"].partition(".")
     label = FIELDS.get(field, field.replace("_", " "))
     old, new = row["old"], row["new"]
@@ -183,6 +185,10 @@ def report_story(p: Package, labels):
     reasons.update(run_context(p.facts, flagged))
     primary.update(reasons)
     alert = config = None
+    severity_ids = {
+        ref.id for claim in detection.severity_justification for ref in claim.evidence
+    }
+    readings = []
     records = {}
     for item in p.evidence:
         label = labels.get(item.source, item.source.replace("_", " "))
@@ -199,6 +205,8 @@ def report_story(p: Package, labels):
             }
             continue
         row = event(item)
+        if item.id in severity_ids:
+            readings.append(row)
         if item.id == alert_id:
             alert = row
         if item.source == "get_config" and item.locator == "org_context.yaml":
@@ -234,12 +242,18 @@ def report_story(p: Package, labels):
             table = {}
         delay = alert.data.get("delay_minutes")
         limit = table.get("sla_minutes")
+        status = sla_status(
+            [e for e in readings if e.component == alert.component],
+            {alert.component: table},
+            alert.when,
+        )
         if (
             all(
                 type(v) in (int, float) and 0 <= v < 1e100 and isfinite(v)
                 for v in (delay, limit)
             )
             and limit
+            and status in {"breached", "within target"}
         ):
             target = {
                 "delay": delay,

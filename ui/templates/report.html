@@ -41,7 +41,7 @@
 <div class="crumb"><a href="/#investigations">Investigations</a>{{icon('arrow',14)}}<span>{{p.incident_id}}</span></div>
 {{theme()}}
 <button class="square" id="print" aria-label="Print report" title="Print report">{{icon('print')}}</button>
-<a class="btn" aria-label="Download package JSON" href="{{'/reports/'~p.incident_id~'/package.json' if live else 'package.json'}}" download>{{icon('download',16)}}Package JSON</a>
+<a class="btn" aria-label="Export Report JSON" title="Download the package, trace and model responses in one JSON file" href="{{'/reports/'~p.incident_id~'/report.json' if live else 'report.json'}}" download="LOCUS-{{p.incident_id}}.json">{{icon('download',16)}}Export Report JSON</a>
 </div>
 <section id="overview">
 {% set target=story.target %}
