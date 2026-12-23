@@ -17,13 +17,16 @@ from connectors.discovery import DiscoveryBundle
 from . import llm
 from .budget import Budget
 from .confidence import score
-from .correlate import Correlation, claim, event
+from .correlate import Correlation, cite, claim, event
+from .exploration import compare_observations, evidence_window, explore
+from .export import read_responses, report_json, responses_digest
 from .gateway import Gateway
 from .hypotheses import investigate
 from .memory import atomic, remember, signature
 from .models import (
     Citation,
     Claim,
+    Hypothesis,
     Investigation,
     Package,
     Remediation,
@@ -34,6 +37,8 @@ from .models import (
 )
 from .observations import ComparisonLimit, direct_failure, errors
 from .playbooks import candidates, load
+from .reconciliation import reconcile
+from .recovery import recovery_plan
 from .security import mask
 from .state import State
 from .verifier import verify_claim
@@ -45,7 +50,17 @@ STAGES = ("OBSERVE_DETECT", "INVESTIGATE", "DIAGNOSE", "RECOMMEND", "PACKAGE")
 class Session:
     """All mutable runtime resources belong to a single invocation."""
 
-    def __init__(self, source, out, cfg, on_stage=None, connector=None, deeper=False):
+    def __init__(
+        self,
+        source,
+        out,
+        cfg,
+        on_stage=None,
+        connector=None,
+        deeper=False,
+        isolated=False,
+    ):
+        self.isolated = isolated
         self.on_stage = on_stage
         self.deeper = deeper
         self.deeper_note: str | None = None
@@ -77,13 +92,15 @@ class Session:
         self.books = load(ROOT / "playbooks")
         self.steps = []
         self.queried = set()
+        self.snapshot_reads = {}
+        self.comparison = None
         self.name = source.name
         self.bundle = (
             connector
             if connector is not None
             else DiscoveryBundle(
                 source,
-                memory=out,
+                memory=None if isolated else out,
                 max_log_lines=cfg.max_log_lines,
                 max_log_bytes=cfg.max_log_bytes,
             )
@@ -117,6 +134,8 @@ class Session:
         """Gate every read and discard quarantined items before reasoning."""
         if not self.budget.allow() and self.g.calls:
             return ()
+        if not args and tool in self.snapshot_reads:
+            return self.snapshot_reads[tool]
         start = monotonic()
         self.budget.calls += 1
         rows = self.g.call(tool, **args)
@@ -128,7 +147,10 @@ class Session:
             duration_sec=round(monotonic() - start, 5),
         )
         flags = {f.evidence for f in self.ledger.flags}
-        return tuple(r for r in rows if r.id not in flags)
+        clean = tuple(r for r in rows if r.id not in flags)
+        if not args and isinstance(self.bundle, DiscoveryBundle):
+            self.snapshot_reads[tool] = clean
+        return clean
 
     def ask(self, role, context, items):
         """Request constrained interpretation without granting access to dispatch."""
@@ -141,6 +163,7 @@ class Session:
         self.log(
             "model",
             role=role,
+            evidence=[r["id"] for r in llm.facts(safe)],
             reference=result.reference,
             choice=result.choice
             if result.choice
@@ -155,7 +178,7 @@ class Session:
 
     def observe(self, s: State):
         """Ingest related observations and select a class."""
-        self.log(STAGES[0])
+        self.log(STAGES[0], isolated=self.isolated)
         records = [
             e
             for tool in (
@@ -182,14 +205,22 @@ class Session:
                 )
             )
             self.failures.add("Clean alert required")
-        org = yaml.safe_load((ROOT / "org_context.yaml").read_text(encoding="utf8"))
-        org_entry = self.ledger.add("get_config", "org_context.yaml", json.dumps(org))
-        org = json.loads(org_entry.excerpt)
-        self.c = Correlation(events, org, org_entry)
+        org = (
+            {}
+            if self.isolated
+            else yaml.safe_load((ROOT / "org_context.yaml").read_text(encoding="utf8"))
+        )
+        self.c = Correlation(events, {})
+        self.balance = reconcile(self.c)
+        self.origin = self.balance.writer.component if self.balance else self.c.node
+        self.radius = self.c.radius_for(self.origin)
+        self.window = evidence_window(self.c, self.balance)
         from integrations.analysis import analyze
 
         analyze(self, org)
         choices = candidates(self.books, self.c.local + self.c.alerts, self.c)
+        if self.balance and "quality" not in choices:
+            choices = ["quality", *choices]
         if choices == ["unknown"] and self.c.real is True:
             choices = list(self.books)
         pick = self.ask(
@@ -199,7 +230,9 @@ class Session:
                 "component": self.c.node,
                 "changed": [k for k, (old, new) in self.c.diff.items() if old != new],
             },
-            [self.c.seed.item, self.c.first.item]
+            self.window
+            if self.balance
+            else [self.c.seed.item, self.c.first.item]
             + [
                 e.item
                 for e in self.c.changes + self.c.local
@@ -210,18 +243,18 @@ class Session:
             pick = "unknown" if "unknown" in choices else choices[0]
         self.book = self.books[pick if pick in choices else choices[0]]
         self.log("playbook", name=self.book.failure_class, version=self.book.version)
-        self.assess_groups(org, org_entry)
+        self.assess_groups(org)
         from .reasoning import analyze as check_path
 
-        verified, self.path_gaps = check_path(self.c)
+        verified, self.path_gaps = check_path(self.c, self.balance)
         self.analysis.update(verified)
         self.key = signature(self.c, self.book)
         return {
-            "detection": self.c.detect(self.book),
+            "detection": self.c.detect(self.book, self.origin),
             "evidence": tuple(self.ledger.items.values()),
         }
 
-    def assess_groups(self, org, org_entry):
+    def assess_groups(self, org):
         """Triage independent groups without mixing evidence into the lead diagnosis."""
         for group, (_, members) in zip(self.c.others, self.c.secondary, strict=True):
             if group["assessment"] != "requires investigation":
@@ -229,7 +262,7 @@ class Session:
             if not self.budget.allow():
                 group["assessment"] = "budget exhausted"
                 continue
-            c = Correlation(members, org, org_entry)
+            c = Correlation(members, org)
             choices = candidates(self.books, c.local + c.alerts, c)
             book = self.books[choices[0]]
             group.update(
@@ -288,11 +321,15 @@ class Session:
             iteration=len(s.loops),
         )
         if not s.loops:
-            self.past = [
-                e.id
-                for e in self.read("search_past_incidents", signature=self.key)
-                if event(e).data.get("incident_id") != self.name
-            ]
+            self.past = (
+                []
+                if self.isolated
+                else [
+                    e.id
+                    for e in self.read("search_past_incidents", signature=self.key)
+                    if event(e).data.get("incident_id") != self.name
+                ]
+            )
             from .predicates import signals
 
             self.diagnostics = signals(self.book, c, self.read)
@@ -301,10 +338,17 @@ class Session:
                 t.id: {"statement": t.statement, "predictions": t.predictions}
                 for t in self.book.hypothesis_templates
             }
+            if self.balance:
+                templates["record_balance"] = {
+                    "statement": self.balance.summary,
+                    "predictions": [
+                        "Compare input, received, discarded and committed records to isolate the loss."
+                    ],
+                }
             proposed = self.ask(
                 "hypotheses",
                 {"choices": list(templates), "templates": templates},
-                [c.first.item, c.seed.item],
+                self.window,
             )
             self.log("opened", ids=list(templates), priority=proposed.choice)
             self.priority_id = proposed.choice
@@ -313,8 +357,6 @@ class Session:
             commits = self.read("list_repo_commits")
             self.read("get_metrics")
             self.extra = commits
-            from .exploration import explore
-
             note = explore(
                 self,
                 s.loops[-1] if s.loops else "Human requested deeper investigation",
@@ -322,7 +364,9 @@ class Session:
             )
             if self.deeper and note and self.deeper_note is None:
                 self.deeper_note = note
-        hypotheses = investigate(self.book, c, self.read, getattr(self, "extra", ()))
+        hypotheses = investigate(
+            self.book, c, self.read, getattr(self, "extra", ()), self.balance
+        )
         try:
             self.finding = direct_failure(c, self.book.failure_class)
         except ComparisonLimit:
@@ -330,14 +374,30 @@ class Session:
             self.failures.add("Too many possible matches; narrow the incident window")
         if self.finding:
             hypotheses.insert(0, self.finding.hypothesis)
-        if self.priority_id and not any(h.status == "confirmed" for h in hypotheses):
-            hypotheses.sort(
-                key=lambda h: (
-                    h.status != "confirmed",
-                    -len(h.evidence),
-                    h.id != self.priority_id,
+        if self.balance and self.balance.finding:
+            self.finding = self.balance.finding
+            hypotheses.insert(0, self.finding.hypothesis)
+        if self.balance:
+            hypotheses.extend(self.balance.alternatives())
+        if c.real and not any(h.status == "confirmed" for h in hypotheses):
+            hypotheses.sort(key=lambda h: (-len(h.evidence), h.id != self.priority_id))
+            if self.balance:
+                hypotheses.insert(
+                    0,
+                    Hypothesis(
+                        id="record_balance",
+                        claim=self.balance.summary
+                        + " The loss mechanism is unconfirmed.",
+                        status="inconclusive",
+                        predictions=[self.balance.check],
+                        evidence=[cite(item) for item in self.balance.support()],
+                    ),
                 )
-            )
+            if not s.loops:
+                self.comparison = compare_observations(self)
+            if self.comparison:
+                hypotheses.append(self.comparison)
+        hypotheses.sort(key=lambda h: h.status == "rejected")
         self.log("checked", hypotheses=[h.model_dump() for h in hypotheses])
         self.log("closed", ids=[h.id for h in hypotheses if h.status == "rejected"])
         return {
@@ -350,7 +410,11 @@ class Session:
         self.log(STAGES[2])
         c = self.c
         h = s.hypotheses[0]
-        items = [self.ledger.items[r.id] for r in h.evidence]
+        items = (
+            [self.ledger.items[r.id] for r in h.evidence]
+            if h.status != "rejected"
+            else []
+        )
         confirmed = h.status == "confirmed"
         missing = sorted(self.failures) + self.path_gaps
         self.ingestion_gaps = [
@@ -365,7 +429,7 @@ class Session:
             )
         missing.extend(self.ingestion_gaps)
         missing.extend(f + " masking unavailable" for f in self.ledger.masker.failures)
-        if not self.finding and not (c.good and c.bad):
+        if not self.balance and not self.finding and not (c.good and c.bad):
             missing.append("Paired successful and failed runs")
         if (
             not self.finding
@@ -375,9 +439,11 @@ class Session:
             missing.append(
                 "Direct evidence linking the alternative cause to the symptom"
             )
-        if not confirmed:
+        if self.balance and not self.balance.finding:
+            missing.append(self.balance.check)
+        elif not confirmed:
             missing.append("A fully confirmed hypothesis")
-        for tool in [] if self.finding else self.book.required_evidence:
+        for tool in [] if self.finding or self.balance else self.book.required_evidence:
             if tool == "list_changes" and any(
                 e.source == "list_repo_commits" for e in items
             ):
@@ -415,7 +481,16 @@ class Session:
                 + observation.data["message"][:175].replace('"', "'"),
                 [observation.item],
             )
-        self.target = c.node
+        if self.balance:
+            symptom = claim(
+                self.balance.summary, [e.item for e in self.balance.records]
+            )
+            location = claim(
+                f"Observed at {self.origin}: {self.balance.actual} records written versus "
+                f"{self.balance.expected} in the source snapshot.",
+                [self.balance.writer.item, self.balance.source.item],
+            )
+        self.target = self.origin
         changed = [
             k
             for k, (a, b) in c.diff.items()
@@ -434,7 +509,11 @@ class Session:
                 "application",
             } and self.target.lower().endswith((".md", ".txt")):
                 missing.append("A change to executable code, not just documentation")
-        draft = h.claim + " at " + c.node
+        draft = (
+            h.claim
+            if self.balance and self.origin in h.claim
+            else h.claim + " at " + self.origin
+        )
         if self.book.failure_class == "auth" and "iam" in changed:
             before, after = c.diff["iam"]
             if (
@@ -465,7 +544,12 @@ class Session:
             }.values()
         )
 
-        if confirmed and observed and self.book.failure_class != "unknown":
+        if (
+            confirmed
+            and observed
+            and not self.balance
+            and self.book.failure_class != "unknown"
+        ):
             sample = next(
                 (e for e in observed if e.item in items),
                 next(
@@ -508,7 +592,46 @@ class Session:
 
         verify_facts(self.analysis["facts"], self.ledger.items)
         survived = False
-        if confirmed and not missing:
+        comparisons = (
+            {"reconciliation": self.balance.comparisons} if self.balance else {}
+        )
+        review_attempted = confirmed and not missing
+        if confirmed and not missing and self.balance:
+            # A blind second opinion: do not put our proposed mechanism,
+            # computed ID sets or counterfactual in the critic's request.
+            critic = self.ask(
+                "critic",
+                {
+                    "choices": ["cursor_gap", "write_filter", "insufficient"],
+                    "observation": self.balance.summary,
+                },
+                self.balance.support(),
+            )
+            survived = (
+                critic.choice == h.id
+                and not conflicts
+                and any(
+                    e.item.id == critic.reference for e in self.balance.observations
+                )
+            )
+            if (
+                not survived
+                and critic.choice in {"cursor_gap", "write_filter"}
+                and critic.choice != h.id
+            ):
+                stages = {
+                    "cursor_gap": "pagination",
+                    "write_filter": "pre-write filtering",
+                }
+                missing.append(
+                    f"Reconciliation indicates {stages[h.id]}, but the critic selected "
+                    f"{stages[critic.choice]}. The loss mechanism remains unconfirmed."
+                )
+                self.balance.check = (
+                    "Compare each missing ID with the returned pages and discard log. "
+                    "An ID never fetched cannot have been discarded during writing."
+                )
+        elif confirmed and not missing:
             critic = self.ask(
                 "critic",
                 {
@@ -522,7 +645,10 @@ class Session:
                     "conflicts": conflicts,
                     "predictions": h.predictions,
                 },
-                support + [c.first.item],
+                # The operational prediction compares the failure to the
+                # alert time; the failed run alone cannot establish that.
+                support
+                + ([c.seed.item, c.first.item] if self.finding else [c.first.item]),
             )
             survived = critic.choice == "survive" and not conflicts
         elif not s.loops:
@@ -537,7 +663,7 @@ class Session:
             review = self.ask(
                 "investigate",
                 {"choices": options, "missing": missing},
-                [c.seed.item, c.first.item],
+                self.window,
             )
             if review.choice in options:
                 self.priority = review.choice
@@ -546,6 +672,7 @@ class Session:
                 "diagnose",
                 {
                     "choices": ["supported", "unsupported"],
+                    **comparisons,
                     "leader": draft,
                     "predictions": h.predictions,
                 },
@@ -555,7 +682,7 @@ class Session:
                 survived = False
         else:
             explanation = llm.Advice()
-        if not survived:
+        if review_attempted and not survived:
             missing.append("Independent critic confirmation")
         verified = True
         chain = [symptom, location]
@@ -585,9 +712,11 @@ class Session:
         missing = sorted(set(missing) | self.failures)
         from .reasoning import families
 
-        sources = families(items)
+        sources = families(items) if confirmed else set()
         if self.finding and self.finding.corroboration:
             sources.add(self.finding.corroboration)
+        if confirmed and len(sources) < 2:
+            missing.append("Independent supporting source")
         self.analysis["confidence_breakdown"] = [
             {
                 "independent_families": sorted(sources),
@@ -600,8 +729,6 @@ class Session:
                 else "Review the cited comparisons",
             }
         ]
-        if len(sources) < 2:
-            missing.append("Independent supporting source")
         self.conf = score(
             len(sources),
             len(h.predictions) if confirmed else 0,
@@ -614,6 +741,7 @@ class Session:
         self.why = chain[-1].text if not missing else "Cause unresolved"
         self.retry = (
             bool(missing)
+            and not (review_attempted and not survived)
             and c.real is not False
             and c.assessment != "recovered"
             and len(s.loops) < self.cfg.max_loops
@@ -626,7 +754,16 @@ class Session:
             loops = (*loops, ", ".join(missing))
             self.log("loop", to=STAGES[1], reason=loops[-1])
         self.log("verifier", passed=verified, confidence=self.conf.value)
-        return {"claims": tuple(chain if not missing else chain[:2]), "loops": loops}
+        result = {"claims": tuple(chain if not missing else chain[:2]), "loops": loops}
+        if self.balance and self.balance.finding and missing and not self.retry:
+            provisional = h.model_copy(
+                update={
+                    "status": "inconclusive",
+                    "claim": "Unconfirmed explanation: " + h.claim,
+                }
+            )
+            result["hypotheses"] = (provisional, *s.hypotheses[1:])
+        return result
 
     def recommend(self, s: State):
         """Prepare an inert proposal, escalating when evidence is insufficient."""
@@ -663,11 +800,13 @@ class Session:
         }.get(action, b.description + " at " + self.target)
         if self.finding and not self.missing:
             draft = self.finding.proposal
+        elif self.balance and self.missing:
+            draft = "Keep publication on hold. " + self.balance.check
         if not self.missing and action not in {"wait", "escalate"}:
             proposal = self.ask(
                 "recommend",
                 {"choices": [action], "target": self.target, "cause": self.why},
-                [self.c.first.item],
+                self.window if self.balance else [self.c.first.item],
             )
             if proposal.choice != action:
                 self.missing.extend(sorted(self.failures))
@@ -684,7 +823,7 @@ class Session:
                 ),
                 None,
             )
-            if hit and action == "code change":
+            if hit and action == "code change" and not self.balance:
                 self.target = hit["file"]
                 draft = "PROPOSED - NOT APPLIED\n" + hit["patch"]
             elif not self.finding and action in {
@@ -701,10 +840,16 @@ class Session:
             type=action,
             target=self.target,
             proposed_patch=draft,
-            risks=[b.severity_hints.get("risk", "Regression")],
-            impacted_components=[self.c.node, *self.c.radius.downstream],
-            validation_plan=b.validation_templates,
-            rollback=b.rollback_templates,
+            impacted_components=[self.origin, *self.radius.downstream],
+            **recovery_plan(
+                b,
+                self.origin,
+                self.target,
+                action,
+                self.radius.downstream,
+                self.balance,
+                bool(self.missing),
+            ),
         )
         return {}
 
@@ -752,7 +897,7 @@ class Session:
         )
         p = Package(
             incident_id=self.name,
-            detection=self.c.detect(self.book),
+            detection=self.c.detect(self.book, self.origin),
             evidence=list(s.evidence),
             usage=usage,
             remediation=self.remedy,
@@ -763,7 +908,7 @@ class Session:
             ),
             summary=Summary(
                 what_broke=s.claims[0].text,
-                where=self.c.node,
+                where=self.origin,
                 why=self.why,
                 recommended_change=self.remedy.proposed_patch,
                 confidence=self.conf,
@@ -776,16 +921,20 @@ class Session:
                 confidence=self.conf,
                 missing_evidence=self.missing,
                 next_best_checks=(
-                    [f"Check {self.priority.lower()} first"]
-                    if self.missing and hasattr(self, "priority")
-                    else []
-                )
-                + ["Collect or verify " + m for m in self.missing],
+                    [self.balance.check]
+                    if self.balance and self.missing
+                    else (
+                        [f"Check {self.priority.lower()} first"]
+                        if self.missing and hasattr(self, "priority")
+                        else []
+                    )
+                    + ["Collect or verify " + m for m in self.missing]
+                ),
             ),
             investigation=Investigation(
                 hypotheses=list(s.hypotheses),
                 timeline=self.c.timeline,
-                blast_radius=self.c.radius,
+                blast_radius=self.radius,
                 loops=list(s.loops),
                 similar_past_incidents=self.past,
                 new_log_templates=self.c.new_log_templates,
@@ -803,8 +952,7 @@ class Session:
                 else usage.duration_sec
             )
             stage["duration_sec"] = round(end - stage["at_sec"], 4)
-        save(self.folder, p, self.steps)
-        atomic(self.folder / "responses.json", json.dumps(b.replies, indent=2))
+        save(self.folder, p, self.steps, b.replies)
         remember(self.folder, self.name, self.key)
         from .memory import extras
 
@@ -833,25 +981,25 @@ class Session:
         )["package"]
 
 
-def save(folder, p, steps):
+def save(folder, p, steps, responses=None):
     """Persist verified package and sealed replay snapshot, then render from disk."""
     from ui.report import render
 
     schema = json.loads((ROOT / "schemas/package.schema.json").read_text())
     jsonschema.Draft202012Validator(schema).validate(p.model_dump(mode="json"))
     body = p.model_dump_json(indent=2)
+    snapshot = json.loads(body)
+    trace = {
+        "steps": steps,
+        "snapshot": snapshot,
+        "digest": sha256(body.encode()).hexdigest(),
+    }
+    if responses is not None:
+        trace["responses_digest"] = responses_digest(responses)
+        atomic(folder / "responses.json", json.dumps(responses, indent=2))
     atomic(folder / "package.json", body)
-    atomic(
-        folder / "trace.json",
-        json.dumps(
-            {
-                "steps": steps,
-                "snapshot": json.loads(body),
-                "digest": sha256(body.encode()).hexdigest(),
-            },
-            indent=2,
-        ),
-    )
+    atomic(folder / "trace.json", json.dumps(trace, indent=2))
+    atomic(folder / "report.json", report_json(snapshot, trace, responses))
     atomic(folder / "report.html", render(folder / "package.json"))
 
 
@@ -871,7 +1019,10 @@ def replay(trace: Path):
         folder / "blocked_actions.json",
         json.dumps([b.model_dump(mode="json") for b in p.security.blocked_actions]),
     )
-    save(folder, p, data["steps"])
+    replies = None
+    if "responses_digest" in data and trace.with_name("responses.json").is_file():
+        replies = read_responses(trace.parent, data)
+    save(folder, p, data["steps"], replies)
     return p
 
 
@@ -884,8 +1035,15 @@ def run(
     create_only=False,
     connector=None,
     deeper=False,
+    isolated=False,
 ):
     """Investigate one directory under an exclusive per-incident lock."""
+    if isolated:
+        if os.getenv("LOCUS_RESPONSE_CACHE") or os.getenv("LOCUS_CACHE_ONLY") == "1":
+            raise ValueError(
+                "Isolated runs require live inference. Unset LOCUS_RESPONSE_CACHE and LOCUS_CACHE_ONLY."
+            )
+        create_only = True
     source = source.resolve(strict=True)
     if source.is_file() and source.suffix.lower() == ".zip":
         from tempfile import TemporaryDirectory
@@ -897,7 +1055,14 @@ def run(
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / source.name
             stage(folder, unpack_zip(source.read_bytes()))
-            return run(folder, out, cfg, on_stage=on_stage, create_only=create_only)
+            return run(
+                folder,
+                out,
+                cfg,
+                on_stage=on_stage,
+                create_only=create_only,
+                isolated=isolated,
+            )
     out = out.resolve()
     if out.is_relative_to(source) or source.is_relative_to(out):
         raise ValueError("input and output must be independent")
@@ -913,5 +1078,11 @@ def run(
         if (out / source.name / "decision.json").exists():
             raise ValueError("archived decision exists, use a new incident ID")
         return Session(
-            source, out, cfg, on_stage=on_stage, connector=connector, deeper=deeper
+            source,
+            out,
+            cfg,
+            on_stage=on_stage,
+            connector=connector,
+            deeper=deeper,
+            isolated=isolated,
         ).execute()

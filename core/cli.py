@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -68,18 +69,55 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="locus")
     commands = parser.add_subparsers(dest="command", required=True)
     for command, arg in [("run", "incident"), ("run-all", "dir"), ("replay", "trace")]:
-        commands.add_parser(command).add_argument("--" + arg, required=True, type=Path)
+        sub = commands.add_parser(command)
+        sub.add_argument("--" + arg, required=True, type=Path)
+        if command != "replay":
+            sub.add_argument("--out", type=Path, default=ROOT / "out")
+            sub.add_argument(
+                "--isolated",
+                action="store_true",
+                help="No history, cached replies or report replacement",
+            )
     for name in ("selftest", "validate-playbooks", "export-schemas"):
         commands.add_parser(name)
     commands.add_parser("serve")
     commands.add_parser("mcp")
     commands.add_parser("fetch").add_argument("--case", required=True)
+    cloud = commands.add_parser(
+        "gcp", help="Add a bounded Cloud Run log read to an incident directory"
+    )
+    cloud.add_argument("--incident", required=True, type=Path)
+    cloud.add_argument("--project", required=True)
+    cloud.add_argument("--region", required=True)
+    cloud.add_argument("--service", required=True)
+    cloud.add_argument("--until", type=datetime.fromisoformat, required=True)
+    cloud.add_argument("--minutes", type=int, default=10)
+    cloud.add_argument("--out", type=Path, default=ROOT / "out")
     args = parser.parse_args()
     command = args.command
     if command == "mcp":
         from integrations.mcp_server import server
 
         server().run(transport="stdio")
+    elif command == "gcp":
+        from connectors.gcp_logging import GCPLogging, window
+
+        from .graph import run
+
+        if not args.incident.is_dir():
+            parser.error("Provide a directory with an alert and supporting records")
+        query = window(
+            args.project, args.region, args.service, args.until, args.minutes
+        )
+        result = run(
+            args.incident,
+            args.out,
+            connector=GCPLogging(args.incident, query),
+            isolated=True,
+        )
+        print(args.out / result.incident_id / "report.html")
+        for gap in result.ingestion_gaps:
+            print("Evidence gap:", gap)
     elif command == "fetch":
         from connectors.transport import fetch_snapshot, stage
 
@@ -133,7 +171,11 @@ def main() -> None:
         )
         summary = []
         for path in paths:
-            p = replay(path) if command == "replay" else run(path)
+            p = (
+                replay(path)
+                if command == "replay"
+                else run(path, args.out, isolated=args.isolated)
+            )
             summary.append(
                 {
                     "incident": p.incident_id,
@@ -150,8 +192,8 @@ def main() -> None:
         if command == "run-all":
             from .memory import atomic
 
-            (ROOT / "out").mkdir(exist_ok=True)
-            atomic(ROOT / "out/batch-summary.json", json.dumps(summary, indent=2))
+            args.out.mkdir(exist_ok=True, parents=True)
+            atomic(args.out / "batch-summary.json", json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
