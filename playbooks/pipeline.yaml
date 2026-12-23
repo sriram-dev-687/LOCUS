@@ -2,7 +2,7 @@ name: Data pipeline failures
 version: "1.0"
 failure_class: pipeline
 description: Restore the last successful schedule and task dependencies
-signals: [pipeline, scheduler, orchestration, dag, task retry]
+signals: [pipeline, scheduler, orchestration, dag, task retry, freshness, stale data]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [config change, escalate]

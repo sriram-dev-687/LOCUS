@@ -5,7 +5,7 @@ description: Restore the last healthy regional service configuration
 signals: [gcp, cloud service, regional, service degradation]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
-remediation_types: [infra change, escalate]
+remediation_types: [config change, infra change, escalate]
 validation_templates: ["compare regional health and service settings", "Verify downstream freshness against the SLA"]
 rollback_templates: ["If validation fails, have the owner restore the pre-intervention snapshot and verify dependent jobs"]
 severity_hints: {risk: "cross-region latency and cost"}

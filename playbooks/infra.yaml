@@ -2,7 +2,7 @@ name: Infrastructure configuration
 version: "1.0"
 failure_class: infra
 description: Restore the last healthy resource allocation
-signals: [infra, configuration, capacity, resource]
+signals: [infra, configuration, capacity, resource, enospc, disk full, no space left]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [infra change, escalate]

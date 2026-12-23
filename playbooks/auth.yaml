@@ -2,7 +2,7 @@ name: Identity and connectivity
 version: "1.0"
 failure_class: auth
 description: Restore only the previously required service identity binding after review
-signals: [auth, permission, connectivity, iam, access, credential]
+signals: [auth, authentication, invalid token, certificate expired, permission, connectivity, iam, access, credential]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [permission change, escalate]
