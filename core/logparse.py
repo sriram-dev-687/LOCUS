@@ -88,7 +88,7 @@ _JAVA_EXC_HEADER_RE = re.compile(
     r"(?::\s*(?P<msg>.*))?$"
 )
 _JAVA_AT_RE = re.compile(
-    r"^\s+at\s+(?P<qual>[\w.$<>-]+)\.(?P<func>[\w$<>-]+)\((?P<loc>[^()]+)\)\s*$"
+    r"^\s+at\s+(?:[\w.@-]+/)?(?P<qual>[\w.$<>-]+)\.(?P<func>[\w$<>-]+)\((?P<loc>[^()]+)\)\s*$"
 )
 _JAVA_CAUSED_BY_RE = re.compile(r"^Caused by:\s+(?P<exc>[\w.$]+)(?::\s*(?P<msg>.*))?$")
 _JAVA_MORE_RE = re.compile(r"^\s+\.\.\.\s+\d+\s+more\s*$")
@@ -408,6 +408,7 @@ def iter_log_records(
         return loc, rec
 
     pending: tuple[int, dict, str] | None = None
+    previous_error = None
 
     def process_line(lineno: int, parsed: dict, raw_msg: str) -> list[tuple[str, dict]]:
         nonlocal state, trace_start, trace_end, trace_header, trace_lines
@@ -545,6 +546,27 @@ def iter_log_records(
 
         parsed = parse_line(stripped_eol)
         msg = parsed["message"]
+        # A logger may print the error header and the Python traceback on separate lines.
+        if (
+            previous_error
+            and previous_error[0] == lineno - 1
+            and not state
+            and not parsed["timestamp"]
+            and not parsed.get("raw_timestamp")
+            and not parsed["component"]
+            and (
+                _PY_TRACE_START_RE.match(msg.strip())
+                or _JAVA_EXC_HEADER_RE.match(msg.strip())
+            )
+        ):
+            parsed = {**previous_error[1], "message": msg}
+        previous_error = (
+            (lineno, parsed)
+            if parsed["timestamp"]
+            and parsed["component"]
+            and parsed["level"] in {"error", "critical"}
+            else None
+        )
 
         if pending is not None:
             p_no, p_parsed, p_raw = pending

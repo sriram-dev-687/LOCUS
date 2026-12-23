@@ -74,6 +74,39 @@ def normalize(obj, role):
     if role == "list_alerts" and "kind" in row:
         row.setdefault("category", row["kind"])
     if (
+        role == "read_logs"
+        and row.get("event_type") == "COMPLETE"
+        and isinstance(row.get("job"), dict)
+        and isinstance(row.get("run"), dict)
+        and isinstance(row.get("outputs"), list)
+        and len(row["outputs"]) == 1
+        and isinstance(row["outputs"][0], dict)
+        and isinstance(row["outputs"][0].get("name"), str)
+        and isinstance(row.get("inputs"), list)
+        and row.get("event_time")
+        and not isinstance(obj.get("component"), str)
+    ):
+        row.update(
+            component=row["outputs"][0]["name"],
+            upstream=[
+                i["name"]
+                for i in row["inputs"]
+                if isinstance(i, dict) and isinstance(i.get("name"), str)
+            ],
+            timestamp=row["event_time"],
+            origin="openlineage",
+        )
+    if role == "get_metrics" and row.get("sla_breached") is True:
+        row.setdefault("anomaly", True)
+        row.setdefault("status", "breached")
+    if (
+        role == "read_logs"
+        and type(row.get("http_status")) is int
+        and 400 <= row["http_status"] < 600
+    ):
+        row.setdefault("status_code", row["http_status"])
+        row.setdefault("status", "error")
+    if (
         "source" in row
         and "target" in row
         and role == "read_logs"
@@ -316,6 +349,47 @@ class DiscoveryBundle(FileBundle):
                 ValueError,
             ):
                 raise ValueError("Invalid incident export") from None
+        # A bare logger prefix may name a component, but only trust an exact
+        # match against a known structured identifier. Never guess from prose.
+        known = {
+            row["component"]
+            for tool in ("list_alerts", "get_run_history", "list_repo_commits")
+            for _, row in index[tool]
+            if isinstance(row.get("component"), str)
+            and re.fullmatch(r"[a-zA-Z][\w.-]{1,95}", row["component"])
+            and not quarantine(json.dumps(row)).flagged
+        }
+        previous = None
+        for loc, row in index["read_logs"]:
+            if (
+                not row.get("component")
+                and row.get("timestamp")
+                and row.get("level") in {"error", "critical"}
+            ):
+                prefix = str(row.get("message", "")).partition(" ")[0]
+                if prefix in known:
+                    row["component"] = prefix
+            if (
+                not row.get("component")
+                and not row.get("timestamp")
+                and not row.get("raw_timestamp")
+                and row.get("frames")
+                and previous
+            ):
+                prior_loc, prior = previous
+                match = re.fullmatch(r"(.+)#L(\d+)", prior_loc)
+                if (
+                    match
+                    and loc.split("-L")[0] == f"{match[1]}#L{int(match[2]) + 1}"
+                    and prior.get("component") in known
+                    and prior.get("timestamp")
+                    and prior.get("level") in {"error", "critical"}
+                    and not quarantine(json.dumps(prior)).flagged
+                ):
+                    row.update(
+                        component=prior["component"], timestamp=prior["timestamp"]
+                    )
+            previous = (loc, row)
         from integrations.base import invoke
         from integrations.openlineage import parse
 

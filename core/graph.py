@@ -32,6 +32,7 @@ from .models import (
     Summary,
     Usage,
 )
+from .observations import ComparisonLimit, direct_failure, errors
 from .playbooks import candidates, load
 from .security import mask
 from .state import State
@@ -189,9 +190,7 @@ class Session:
 
         analyze(self, org)
         choices = candidates(self.books, self.c.local + self.c.alerts, self.c)
-        if self.c.assessment in {"false alarm", "recovered"}:
-            choices = ["unknown"]
-        elif choices == ["unknown"] and self.c.real is True:
+        if choices == ["unknown"] and self.c.real is True:
             choices = list(self.books)
         pick = self.ask(
             "classify",
@@ -324,6 +323,13 @@ class Session:
             if self.deeper and note and self.deeper_note is None:
                 self.deeper_note = note
         hypotheses = investigate(self.book, c, self.read, getattr(self, "extra", ()))
+        try:
+            self.finding = direct_failure(c, self.book.failure_class)
+        except ComparisonLimit:
+            self.finding = None
+            self.failures.add("Too many possible matches; narrow the incident window")
+        if self.finding:
+            hypotheses.insert(0, self.finding.hypothesis)
         if self.priority_id and not any(h.status == "confirmed" for h in hypotheses):
             hypotheses.sort(
                 key=lambda h: (
@@ -359,15 +365,19 @@ class Session:
             )
         missing.extend(self.ingestion_gaps)
         missing.extend(f + " masking unavailable" for f in self.ledger.masker.failures)
-        if not (c.good and c.bad):
+        if not self.finding and not (c.good and c.bad):
             missing.append("Paired successful and failed runs")
-        if confirmed and h.id != self.book.hypothesis_templates[0].id:
+        if (
+            not self.finding
+            and confirmed
+            and h.id != self.book.hypothesis_templates[0].id
+        ):
             missing.append(
                 "Direct evidence linking the alternative cause to the symptom"
             )
         if not confirmed:
             missing.append("A fully confirmed hypothesis")
-        for tool in self.book.required_evidence:
+        for tool in [] if self.finding else self.book.required_evidence:
             if tool == "list_changes" and any(
                 e.source == "list_repo_commits" for e in items
             ):
@@ -379,6 +389,8 @@ class Session:
         conflicts = sum(x.status == "confirmed" for x in s.hypotheses[1:])
         if conflicts:
             missing.append("Evidence distinguishing competing explanations")
+        if len(c.competing_roots) > 1:
+            missing.append("Evidence distinguishing competing upstream failures")
         if not c.real:
             missing.append("Independent confirmation of impact")
         if self.book.failure_class == "unknown":
@@ -387,19 +399,55 @@ class Session:
             f"{c.alerts[0].component} reported {c.alerts[0].data.get('category') or c.alerts[0].status or 'an abnormal signal'}",
             [c.alerts[0].item],
         )
-        location = claim(f"First affected component is {c.node}", [c.first.item])
+        observed = errors(c)
+        location = claim(f"First observed problem at {c.node}", [c.first.item])
+        if len(c.competing_roots) > 1:
+            location = claim(
+                "Multiple upstream failures; no unique cause established",
+                [e.item for e in c.competing_roots.values()],
+            )
+        elif observed:
+            observation = next(
+                (e for e in observed if e.data.get("exception_type")), observed[0]
+            )
+            location = claim(
+                f"Observed at {c.node}: "
+                + observation.data["message"][:175].replace('"', "'"),
+                [observation.item],
+            )
         self.target = c.node
-        changed = [k for k, (a, b) in c.diff.items() if a != b]
+        changed = [
+            k
+            for k, (a, b) in c.diff.items()
+            if a != b
+            and k != "log_templates"
+            and (self.book.failure_class != "contract" or k == "schema")
+            and (not self.finding or k == "data_profile")
+        ]
         relevant = [e for e in c.changes if e.item in items]
         if relevant:
             self.target = str(relevant[-1].data.get("target") or c.node)
+            if "[MASKED]" in self.target:
+                self.target = c.node
+            if self.book.failure_class in {
+                "sql",
+                "application",
+            } and self.target.lower().endswith((".md", ".txt")):
+                missing.append("A change to executable code, not just documentation")
         draft = h.claim + " at " + c.node
+        if self.book.failure_class == "auth" and "iam" in changed:
+            before, after = c.diff["iam"]
+            if (
+                isinstance(before, dict)
+                and isinstance(after, dict)
+                and before.get("scope")
+                and before.get("scope") != after.get("scope")
+            ):
+                draft = f"The service identity's access scope changed at {c.node}"
         if changed:
             draft += ". Changed fields include " + ", ".join(changed)
             details = []
             for field in changed:
-                if field == "log_templates":
-                    continue
                 old, new = c.diff[field]
                 if isinstance(old, dict) and isinstance(new, dict):
                     details.extend(
@@ -413,38 +461,49 @@ class Session:
                 draft += ". " + (", ".join(details))[:260]
         support = list(
             {
-                e.id: e
-                for e in items
-                + ([c.good.item, c.bad.item] if changed else [])
-                + (
-                    [e.item for e in c.local if e.source == "read_logs"]
-                    if "log_templates" in changed
-                    else []
-                )
+                e.id: e for e in items + ([c.good.item, c.bad.item] if changed else [])
             }.values()
         )
 
-        if confirmed:
-            errors = [
-                e
-                for e in c.local
-                if e.source == "read_logs"
-                and e.status in {"error", "failed", "critical"}
-                and e.when
-                and c.seed.when
-                and e.when <= c.seed.when
-                and (not c.good or e.when > c.good.when)
-            ]
-            if errors and self.book.failure_class != "unknown":
-                sample = errors[0]
-                excerpt = sample.data.get("message", "")
-                if (
-                    isinstance(excerpt, str)
-                    and excerpt
-                    and not sample.item.id in {r.id for r in support}
-                ):
-                    support.append(sample.item)
-                    draft += ". Observed error: " + excerpt[:175].replace('"', "'")
+        if confirmed and observed and self.book.failure_class != "unknown":
+            sample = next(
+                (e for e in observed if e.item in items),
+                next(
+                    (e for e in observed if e.data.get("exception_type")), observed[0]
+                ),
+            )
+            if sample.item not in support:
+                support.append(sample.item)
+            draft += ". Observed error: " + sample.data["message"][:175].replace(
+                '"', "'"
+            )
+            if self.book.failure_class == "application":
+                for hit in c.code:
+                    if (
+                        hit.get("patch")
+                        and sample.item.id in hit["evidence"]
+                        and any(
+                            change.item.id in hit["evidence"] for change in c.changes
+                        )
+                    ):
+                        support.extend(
+                            self.ledger.items[k]
+                            for k in hit["evidence"]
+                            if self.ledger.items[k] not in support
+                        )
+                        line = next(
+                            (
+                                s[1:].strip()
+                                for s in hit["patch"].splitlines()
+                                if s.startswith("-") and not s.startswith("---")
+                            ),
+                            "",
+                        )
+                        if line:
+                            draft += f". Changed code in {hit['function']}: " + line[
+                                :125
+                            ].replace('"', "'")
+                        break
         from .verifier import verify_facts
 
         verify_facts(self.analysis["facts"], self.ledger.items)
@@ -527,6 +586,8 @@ class Session:
         from .reasoning import families
 
         sources = families(items)
+        if self.finding and self.finding.corroboration:
+            sources.add(self.finding.corroboration)
         self.analysis["confidence_breakdown"] = [
             {
                 "independent_families": sorted(sources),
@@ -572,14 +633,36 @@ class Session:
         self.log(STAGES[3])
         b = self.book
         action = "escalate" if self.missing else b.remediation_types[0]
+        if self.finding and not self.missing:
+            action = self.finding.action
+        if (
+            action == "infra change"
+            and not self.finding
+            and any(
+                r["field"]
+                in {
+                    "config.max_connections",
+                    "config.pool_size",
+                    "config.connection_timeout",
+                }
+                for r in self.analysis.get("facts", [])
+            )
+        ):
+            action = "config change"
         if self.c.assessment in {"false alarm", "recovered"}:
             action = "wait"
-        if s.hypotheses[0].id != b.hypothesis_templates[0].id and action != "wait":
+        if (
+            not self.finding
+            and s.hypotheses[0].id != b.hypothesis_templates[0].id
+            and action != "wait"
+        ):
             action = "escalate"
         draft = {
             "wait": "Observe the next scheduled run",
             "escalate": "Ask the owner to review missing evidence before changing anything",
         }.get(action, b.description + " at " + self.target)
+        if self.finding and not self.missing:
+            draft = self.finding.proposal
         if not self.missing and action not in {"wait", "escalate"}:
             proposal = self.ask(
                 "recommend",
@@ -597,17 +680,22 @@ class Session:
                     for r in self.c.code
                     if r.get("patch")
                     and any(e.item.id in r["evidence"] for e in self.c.changes)
+                    and any(e.item.id in r["evidence"] for e in errors(self.c))
                 ),
                 None,
             )
             if hit and action == "code change":
                 self.target = hit["file"]
                 draft = "PROPOSED - NOT APPLIED\n" + hit["patch"]
-            elif action in {"config change", "permission change", "infra change"}:
+            elif not self.finding and action in {
+                "config change",
+                "permission change",
+                "infra change",
+            }:
                 for row in self.analysis.get("facts", []):
                     if row["field"].split(".")[0] in {"config", "iam"}:
                         draft += f". Restore {row['field']} from {row['new']} to {row['old']}"
-            elif action == "data correction":
+            elif action == "data correction" and not self.finding:
                 draft += ". Isolate affected rows, verify the source and preserve a recovery copy before correction. Reconcile counts before release."
         self.remedy = Remediation(
             type=action,
