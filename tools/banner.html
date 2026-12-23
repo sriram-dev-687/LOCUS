@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>LOCUS | Repository banner</title>
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url(../ui/static/geist-latin-wght-normal.woff2);
+    font-weight: 100 900;
+  }
+  body { margin: 0; background: #0a0a0c; color: #fff9f5; font-family: Geist, sans-serif; }
+  main {
+    width: 1440px; height: 476px; box-sizing: border-box;
+    position: relative; isolation: isolate; overflow: hidden; padding: 62px 78px;
+    background: linear-gradient(102deg, #101013, #080809 63%);
+  }
+  main::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: url(../ui/static/orbit.webp) no-repeat 345px 50% / 1420px auto;
+    mask-image: linear-gradient(to right, transparent 26%, #000 57%);
+  }
+  header, footer { display: flex; align-items: center; gap: 15px; }
+  header { color: #ffab74; font: 580 19px Geist; letter-spacing: .15em; }
+  h1 { font: 600 162px/1 Geist; letter-spacing: -.075em; margin: 30px 0 12px -9px; }
+  p { font: 430 37px/1.22 Geist; margin: 0; letter-spacing: -.043em; }
+  footer { position: absolute; bottom: 48px; font: 450 20px Geist; color: #b9b6b8; }
+  footer i { width: 5px; height: 5px; border-radius: 50%; background: #ff995d; }
+</style>
+<main>
+  <header><img src="../ui/static/mark.svg" width="44" height="44" alt=""> INCIDENT INTELLIGENCE</header>
+  <h1>LOCUS</h1>
+  <p>LOCUS investigates. You decide.</p>
+  <footer>Read-only access <i></i> Cited evidence <i></i> Human review</footer>
+</main>
+</html>
