@@ -10,6 +10,8 @@ from markdown import Markdown
 from core.correlate import BAD, FIELDS, GOOD, event
 from core.models import Package
 
+from .explanations import report_story
+
 TEMPLATES = Environment(
     loader=FileSystemLoader(Path(__file__).parent / "templates"),
     autoescape=True,
@@ -107,22 +109,22 @@ def alert_description(package: Package) -> str:
 
 
 TOOL_LABELS = {
-    "list_alerts": "Alert triggers",
-    "get_metrics": "Point metrics",
-    "get_metric_window": "12h metric window",
+    "list_alerts": "Alert",
+    "get_metrics": "Measurements",
+    "get_metric_window": "Metric history",
     "get_run_history": "Run history",
-    "list_changes": "Change records",
-    "read_logs": "Log streams",
-    "search_logs": "Targeted log search",
-    "list_repo_files": "Repository & asset inventory",
+    "list_changes": "Change history",
+    "read_logs": "Service log",
+    "search_logs": "Log search",
+    "list_repo_files": "Source files",
     "read_repo_file": "Repository file reads",
     "read_repo_range": "Repository line excerpts",
     "repo_blame": "Repository line blame",
     "list_repo_commits": "Repository commits",
     "search_past_incidents": "Past incident memory",
-    "get_config": "Config context",
-    "contracts": "Contract schema diff",
-    "column_lineage": "SQL column lineage",
+    "get_config": "Service settings",
+    "contracts": "Data format check",
+    "column_lineage": "Field dependency",
     "code_index": "Code syntax trace",
 }
 DEEP_CHECKS = (
@@ -174,7 +176,9 @@ def agent_checks(package: Package) -> dict:
             )
     for row in package.coverage:
         missing_tools = [
-            t for t, status in row.get("sources", {}).items() if status == "no data"
+            TOOL_LABELS.get(t, t)
+            for t, status in row.get("sources", {}).items()
+            if status == "no data"
         ]
         if missing_tools:
             available.append(
@@ -195,8 +199,39 @@ def render(path: Path, *, live: bool = False, package: Package | None = None) ->
         if package is not None
         else Package.model_validate_json(path.read_bytes())
     )
+    story = report_story(p, TOOL_LABELS)
+    alert = story["records"].get(next(iter(p.detection.grouped_alerts), None))
+    paged = len(p.evidence) > 500
+    timeline = p.investigation.timeline
+    if len(timeline) > 500:
+        timeline = [
+            row
+            for i, row in enumerate(timeline)
+            if i in (0, len(timeline) - 1)
+            or story["records"][row["evidence"]]["key"]
+            or row["event"] in BAD
+        ][:500]
     return TEMPLATES.get_template("report.html").render(
-        symptom=alert_description(p),
+        timeline=timeline,
+        archive=[
+            {
+                **story["records"][e.id],
+                "id": e.id,
+                "source": e.source,
+                "locator": e.locator,
+                "raw": e.excerpt,
+                "hash": e.hash,
+                "retrieved": e.retrieved_at.isoformat(),
+            }
+            for e in p.evidence
+        ]
+        if paged
+        else [],
+        symptom=alert_description(p)
+        if alert and not alert["flagged"]
+        else "No trusted alert to display.",
+        story=story,
+        tools=TOOL_LABELS,
         diff=comparison(p),
         checks=agent_checks(p),
         p=p,

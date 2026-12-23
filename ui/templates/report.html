@@ -1,10 +1,12 @@
 {% from 'parts.html' import icon,brand,theme,setup,severity,confidence %}
 {% set inv=p.investigation %}
+{% set timeline=timeline|default(inv.timeline) %}
+{% set archive=archive|default([]) %}
 {% set root=p.root_cause %}
 {% set rem=p.remediation %}
 {% set sec=p.security %}
 {% set labels={'approve':'Approve','reject':'Reject','request_more_investigation':'Request more investigation'} %}
-{% macro ref(id) %}<a class="source" href="#{{id}}" title="{{id}}" aria-label="Evidence {{evidence_numbers[id]}}">{{icon('file',12)}}{{evidence_numbers[id]}}</a>{% endmacro %}
+{% macro ref(id) %}<a class="source" href="#{{id}}" title="{{story.records[id].title}}" aria-label="Evidence {{evidence_numbers[id]}}: {{story.records[id].title}}">{{icon('file',13)}}{{evidence_numbers[id]}}</a>{% endmacro %}
 {% macro cites(items) %}{% if items %}<div class="sources">Evidence {% for c in items %}{{ref(c.id)}}{% endfor %}</div>{% endif %}{% endmacro %}
 <!doctype html>
 <html lang="en">
@@ -24,9 +26,9 @@
 <div class="label">Incident report</div>
 <nav aria-label="Report sections">
 {% for id,name,symbol,count in [
-('overview','Overview','overview',none),('proposal','Proposed change','check',none),
-('cause','Cause & impact','branch',none),('impact','Column impact','layers',none),('coverage','Coverage','check',none),('timeline','Timeline','clock',inv.timeline|length),
-('hypotheses','Hypotheses','layers',inv.hypotheses|length),('ledger','Evidence','database',p.evidence|length),
+('overview','Overview','overview',none),('proposal','Next steps','check',none),
+('cause','What went wrong','branch',none),('impact','Affected fields','layers',none),('coverage','Confidence','target',none),('timeline','Timeline','clock',inv.timeline|length),
+('hypotheses','Possible causes','filter',inv.hypotheses|length),('ledger','Evidence','database',p.evidence|length),
 ('security','Security','shield',sec.injection_flags|length),('usage','Run details','activity',none)] %}
 <a href="#{{id}}">{{icon(symbol,16)}}{{name}}{% if count is not none %}<small>{{count}}</small>{% endif %}</a>
 {% endfor %}
@@ -42,13 +44,51 @@
 <a class="btn" aria-label="Download package JSON" href="{{'/reports/'~p.incident_id~'/package.json' if live else 'package.json'}}" download>{{icon('download',16)}}Package JSON</a>
 </div>
 <section id="overview">
+{% set target=story.target %}
+{% set affected=p.column_impact|selectattr('state','equalto','affected')|list|length %}
+{% set unknown=p.column_impact|selectattr('state','equalto','unknown')|list|length %}
+<div class="overview-meta">{{severity(p.detection.severity)}} severity <i></i> {{story.family}} <i></i> {{p.detection.assessment|capitalize}}</div>
 <div class="title"><h1>{{p.incident_id|replace('-',' ')|replace('_',' ')|capitalize}}</h1>
 <span class="state row {{'done' if decision}}"><i class="dot"></i><span id="state">{{decision or ('Awaiting review' if live else 'Package snapshot')}}</span></span></div>
-<p class="symptom">{{symptom}} {% for id in p.detection.grouped_alerts %}{{ref(id)}} {% endfor %}</p>
-<div class="signal-summary">
-<strong>{{p.detection.assessment|capitalize}}</strong>
-<span>{{p.usage.model|capitalize}} · {{p.usage.model_version}} · Review {{p.usage.inference}}</span>
+<p class="symptom">{{symptom}} {% if p.detection.grouped_alerts %}{{ref(p.detection.grouped_alerts[0])}}{% endif %}</p>
+<div class="panel diagnosis">
+<div class="brief {{'with-target' if target}}">
+<div>
+<h2>{{icon('target',19)}}{{'Root cause' if story.resolved else 'Investigation gaps'}}</h2>
+<p class="finding">{{story.cause}}</p>
+{% if story.resolved and story.error %}<a class="text-link error-link" href="#{{story.error}}">{{icon('file',15)}}Read the error</a>{% endif %}
+{% if story.resolved and root.causal_chain %}<a href="#cause" class="text-link">Why we think this {{icon('arrow',15)}}</a>
+{% elif story.gaps %}<details><summary>What’s missing ({{story.gaps|length}}) {{icon('down',15)}}</summary><ul>{% for gap in story.gaps %}<li>{{gap}}</li>{% endfor %}</ul></details>{% endif %}
 </div>
+{% if target %}
+<div class="delay {{'over' if target.over>0}}">
+<div class="label">Reported delay</div>
+<strong>{{target.delay}} <span>min</span></strong>
+<div class="meter" style="--limit:{{target.percent}}%;--actual:{{100 if target.over>0 else (target.delay/target.limit*100)|round(2)}}%" aria-hidden="true"><i></i></div>
+<div class="meter-label">{{target.limit}} min target {{ref(target.ref)}}</div>
+<b>{{target.over~' min over target' if target.over>0 else 'Within target'}}</b>
+</div>
+{% endif %}
+</div>
+<div class="summary-links">
+<a href="#impact">{{icon('branch',17)}}{% if p.column_impact %}{{affected}} field{{'' if affected==1 else 's'}} affected · {{unknown}} unknown{% else %}Field impact unknown{% endif %} {{icon('next',14)}}</a>
+<a href="#coverage">{{confidence(p.summary.confidence)}} {{p.summary.confidence.band|lower}} confidence {{icon('next',14)}}</a>
+</div>
+<div class="next"><h3>{{icon('check',18)}}Recommended next step</h3>
+<p>{{story.action}} <a class="text-link" href="#proposal">Review plan {{icon('arrow',14)}}</a></p>
+<div class="review">
+{% if live and not decision %}
+{% for choice in p.decision.options %}
+<button class="btn {{'blue' if loop.first}}" data-choice="{{choice}}">{% if loop.first %}{{icon('check',16)}}{% endif %}{{labels[choice]}}</button>
+{% endfor %}
+{% endif %}
+</div>
+<div class="fine">{{icon('shield',15)}}{{'Approval records your decision only. No fix is applied.' if live else 'Read-only snapshot. Open the live report to review this proposal.'}}</div>
+<p role="status" id="notice">{% if decision %}Decision on file · {{decision}}{% endif %}</p>
+</div>
+</div>
+{% if p.usage.inference!='completed' %}<p class="warning">Model review did not finish. Verify these findings independently.</p>{% endif %}
+{% if sec.injection_flags or sec.blocked_actions %}<a class="row warning" href="#security">{{icon('shield',15)}}{{sec.injection_flags|length}} flagged record{{'s' if sec.injection_flags|length!=1}} · {{sec.blocked_actions|length}} blocked actions {{icon('arrow',15)}}</a>{% endif %}
 {% if p.detection.other_groups %}
 <details class="panel"><summary>Other signal groups · {{p.detection.other_groups|length}}</summary>
 {% for group in p.detection.other_groups %}<p><strong>{{group.component}}</strong> · {{(group.get('assessment') or group.get('status') or '')|capitalize}} {{ref(group.evidence)}}
@@ -56,103 +96,104 @@
 {% if group.cause is defined %}<br>{{group.cause}}{% for id in group.get('references','').split() %} {{ref(id)}}{% endfor %}{% endif %}</p>{% endfor %}
 </details>
 {% endif %}
-<div class="stats">
-<div><span class="label">Severity</span>{{severity(p.detection.severity)}}</div>
-<div><span class="label">Confidence</span>{{confidence(p.summary.confidence)}}</div>
-<div><span class="label">Failure class</span>{{p.detection.failure_class|capitalize}}</div>
-<div><span class="label">First affected</span><code>{{p.summary.where}}</code></div>
-</div>
-{% set affected=p.column_impact|selectattr('state','equalto','affected')|list|length %}
-{% set unknown=p.column_impact|selectattr('state','equalto','unknown')|list|length %}
-<a class="impact-link" href="#impact">{{icon('branch',16)}}{% if p.column_impact %}{{affected}} field{{'' if affected==1 else 's'}} affected · {{unknown}} unknown{% else %}Column impact unknown{% endif %} {{icon('arrow',15)}}</a>
-<div class="panel diagnosis">
-<div class="topline">{{icon('target',19)}}<h3>{{'Investigation gaps' if root.missing_evidence else 'Root cause'}}</h3></div>
-<p>{{p.summary.why}}</p>
-<p class="quick-fix"><a href="#proposal">Proposed fix</a> · {{p.summary.recommended_change|truncate(140)}}</p><div class="review">
-{% if live and not decision %}
-{% for choice in p.decision.options %}
-<button class="btn {{'blue' if loop.first}}" data-choice="{{choice}}">{% if loop.first %}{{icon('check',16)}}{% endif %}{{labels[choice]}}</button>
-{% endfor %}
-{% endif %}
-<span class="fine">{{icon('shield',15)}}{{'No changes applied' if live else 'Open the live report to review this proposal.'}}</span>
-</div>
-<p role="status" id="notice">{% if decision %}Decision on file · {{decision}}{% endif %}</p>
-{% if root.missing_evidence %}
-<details><summary>Missing evidence · {{root.missing_evidence|length}}</summary><ul>{% for m in root.missing_evidence %}<li>{{m}}</li>{% endfor %}</ul></details>
-{% elif root.causal_chain %}{{cites(root.causal_chain[-1].evidence)}}{% endif %}
-{% if sec.injection_flags or sec.blocked_actions %}<a class="row warning" href="#security">{{icon('alert',15)}}{{sec.injection_flags|length}} flagged records · {{sec.blocked_actions|length}} blocked actions {{icon('arrow',15)}}</a>{% endif %}
-</div>
 </section>
 <section id="proposal">
 <div class="panel proposal">
-<div class="topline">{{icon('layers',19)}}<h2>Proposed change</h2><span class="label">{{rem.label}}</span></div>
-<p>{{p.summary.recommended_change}}</p>
+<div class="topline">{{icon('layers',19)}}<h2>Next steps</h2><span class="label">{{rem.label}}</span></div>
+{% if '\n' in rem.proposed_patch %}<pre>{{rem.proposed_patch}}</pre>{% else %}<p>{{rem.proposed_patch}}</p>{% endif %}
 <div class="path row">{{icon('file',15)}}<code>{{rem.target}}</code> · {{rem.type}}</div>
-<details><summary>Risks, validation &amp; rollback {{icon('down',16)}}</summary>
-<div class="plan">{% for title,entries in [('Risk',rem.risks),('Affected components',rem.impacted_components),('Validation',rem.validation_plan),('Rollback',rem.rollback),('Next checks',root.next_best_checks)] %}
+<div class="plan">{% for title,entries in [('What could go wrong',rem.risks),('Steps involved',rem.impacted_components),('How to check the result',rem.validation_plan),('If it goes wrong',rem.rollback)] %}
 {% if entries %}<div><b>{{title}}</b><ul>{% for entry in entries %}<li>{{entry}}</li>{% endfor %}</ul></div>{% endif %}
 {% endfor %}</div>
-</details>
+{% if root.next_best_checks %}<details><summary>What to investigate next {{icon('down',16)}}</summary><ul>{% for check in root.next_best_checks %}<li>{{check}}</li>{% endfor %}</ul></details>{% endif %}
 
 </div>
 </section>
 <section id="cause">
-<h2>Cause &amp; impact</h2>
+<h2>What went wrong?</h2>
+<p class="intro">Follow the evidence from the first sign of trouble to the alert. Select a numbered source to see what it says.</p>
+<div class="flow">
+{% if root.causal_chain|length>1 %}
+<div class="step"><span>1</span><div><b>First observation at {{p.summary.where}}</b><p>{{story.records[root.causal_chain[1].evidence[0].id].title}}</p>{{cites(root.causal_chain[1].evidence)}}</div></div>
+{% endif %}
+<div class="step"><span>{{2 if root.causal_chain|length>1 else 1}}</span><div><b>{{'What changed' if story.resolved and diff else 'What we know'}}</b>
+<p>{{story.cause}}</p>
+{% if story.error %}<blockquote>{{story.records[story.error].quote}} {{ref(story.error)}}</blockquote>{% endif %}
+{% if story.resolved and root.causal_chain %}{{cites(root.causal_chain[-1].evidence)}}{% endif %}
+</div></div>
+<div class="step"><span>{{3 if root.causal_chain|length>1 else 2}}</span><div><b>What triggered the alert</b><p>{{symptom}}{% if target and target.over>0 %} That’s {{target.over}} minutes beyond the {{target.limit}}-minute target. {{ref(target.ref)}}{% endif %}</p>
+{% if root.causal_chain %}{{cites(root.causal_chain[0].evidence)}}{% endif %}</div></div>
+</div>
 {% if diff %}
 <div class="panel compare">
-<div class="comparison"><b>Run comparison</b><span>Last good {{ref(diff.before)}}</span><span>First bad {{ref(diff.after)}}</span></div>
+<div class="comparison"><b>Run comparison</b><span>Last success {{ref(diff.before)}}</span><span>First bad run {{ref(diff.after)}}</span></div>
 {% for name,old,new in diff.changes %}<div class="comparison"><code>{{name}}</code><code>{{old}}</code><code>{{new}}</code></div>
 {% else %}<p>No differences in comparable fields.</p>{% endfor %}
 </div>
 {% endif %}
-<div class="flow">
-{% for x in root.causal_chain %}
-<div class="step"><span>0{{loop.index}}</span><div><b>{{['Symptom','First affected component','Cause'][loop.index0] if loop.index<4 else 'Finding'}}</b><p>{{x.text}}</p>{{cites(x.evidence)}}</div></div>
-{% endfor %}
-</div>
-<div class="panel"><h3>Dependency impact</h3>
-<div class="impact">
-{% if inv.blast_radius.upstream %}<span class="tag" title="Upstream">{{inv.blast_radius.upstream|join(', ')}}</span>{{icon('arrow',15)}}{% endif %}
-<span class="tag focus">{{p.summary.where}}</span>
-{% if inv.blast_radius.downstream %}{{icon('arrow',15)}}<span class="tag" title="Downstream">{{inv.blast_radius.downstream|join(', ')}}</span>{% endif %}
-</div>
-{% for x in p.detection.severity_justification %}<p>{{x.text}}</p>{{cites(x.evidence)}}{% endfor %}
+<div class="panel paths"><h3>Who could be affected?</h3>
+{% if target and target.dashboards %}<p>Dashboard: <b>{{target.dashboards|join(', ')}}</b>{% if target.owners %} · Owner: <b>{{target.owners|join(', ')}}</b>{% endif %} {{ref(target.ref)}}</p>{% endif %}
+<p>{% if inv.blast_radius.downstream %}The following steps depend on <b>{{p.summary.where}}</b>: {{inv.blast_radius.downstream|join(', ')}}. A dependency alone does not prove a failure.{% else %}No further dependent steps were identified in the supplied data.{% endif %}</p>
+{% if inv.blast_radius.upstream %}<p>Inputs to {{p.summary.where}}: {{inv.blast_radius.upstream|join(', ')}}.</p>{% endif %}
+<details><summary>Original findings and severity calculation {{icon('down',15)}}</summary>
+{% for x in root.causal_chain + p.detection.severity_justification %}<p>{{x.text}}</p>{{cites(x.evidence)}}{% endfor %}</details>
 </div>
 </section>
 {% include 'impact.html' %}
 <section id="timeline"><h2>Timeline <span class="label">UTC</span></h2>
-{% if inv.timeline %}<div class="panel table">
-{% for x in inv.timeline %}<a class="event" href="#{{x.evidence}}">
-<time>{{x.get('timestamp','')[:19]|replace('T',' ')}}</time><code>{{x.component}}</code>
-<span class="{{'confirmed' if x.event=='success' else 'rejected' if x.event in ['error','failed','breached']}}">{{x.event|replace('_',' ')}}</span>
+<p class="intro">Events in the order they were recorded. Select an event to read its source.</p>
+{% if timeline|length < inv.timeline|length %}<p>Showing {{timeline|length}} selected events out of {{inv.timeline|length}}. Search all records in <a href="#ledger">Evidence</a>.</p>{% endif %}
+{% if timeline %}<div class="panel table">
+{% for x in timeline %}{% set row=story.records[x.evidence] %}{% set stamp=x.get('timestamp') or '' %}<a class="event" href="#{{x.evidence}}">
+<time datetime="{{stamp}}">{{stamp[11:19] or 'Unknown'}}<small>{{stamp[:10]}}</small></time>
+<i class="dot {{row.tone}}"></i>
+<span><b>{{row.title}}</b>{% if row.quote %}<small>“{{row.quote|truncate(140)}}”</small>{% endif %}</span>
 <span class="source">{{icon('file',12)}}{{evidence_numbers[x.evidence]}}</span></a>{% endfor %}
 </div>{% else %}<p>No dated observations in the connected group.</p>{% endif %}</section>
-<section id="hypotheses"><h2>Hypotheses</h2>
+<section id="hypotheses"><h2>Possible causes</h2>
+<p class="intro">These are the explanations Locus tested. Passing a check is not the same as confirming the root cause.</p>
 <div class="panel table">{% for h in inv.hypotheses %}
-<details {{'open' if loop.first}}><summary>{{h.claim}}<span class="tag {{h.status}}">{{h.status|capitalize}}</span>{{icon('down',15)}}</summary>
-<div class="inside"><span class="label">Predictions</span><ul>{% for prediction in h.predictions %}<li>{{prediction}}</li>{% endfor %}</ul>
+<details {{'open' if loop.first}}><summary>{{h.claim}}<span class="tag {{h.status}}">{{{'confirmed':'Supported','rejected':'Ruled out','inconclusive':'Unclear','open':'Open'}[h.status]}}</span>{{icon('down',15)}}</summary>
+<div class="inside"><p>{{{'confirmed':'The evidence matched all the checks below.','rejected':'At least one check contradicted this explanation.','inconclusive':'There was not enough evidence to decide.','open':'This explanation still needs to be checked.'}[h.status]}}</p>
+<span class="label">What we checked</span><ul>{% for prediction in h.predictions %}<li>{{prediction}}</li>{% endfor %}</ul>
 {{cites(h.evidence)}}{% if not h.evidence %}<p>No matching observations.</p>{% endif %}</div></details>
 {% endfor %}</div>
-{% if inv.loops %}<div class="notes">Additional passes<ol>{% for reason in inv.loops %}<li>{{reason}}</li>{% endfor %}</ol></div>{% endif %}
+{% if inv.loops %}<details class="notes"><summary>Additional investigation passes ({{inv.loops|length}}) {{icon('down',15)}}</summary><ol>{% for reason in inv.loops %}<li>{{reason}}</li>{% endfor %}</ol></details>{% endif %}
 {% if inv.similar_past_incidents %}<div class="notes">Related signatures {% for id in inv.similar_past_incidents %}{{ref(id)}}{% endfor %}</div>{% endif %}
 </section>
 <section id="ledger">
-<h2>Evidence ledger</h2>
+<h2>Evidence</h2>
+<p class="intro">Each entry explains what the source says and why it matters. Open the original masked record to verify the details.</p>
 <form class="panel paths no-print" id="ask">
-<label for="ask-text">Ask the ledger</label>
+<label for="ask-text">Find supporting evidence</label>
 <div class="route"><input type="search" id="ask-text" required maxlength="240" placeholder="Which field changed?"><button class="btn blue">Find evidence</button></div>
-<small>Quoted from masked records only. Flagged records are excluded.</small>
+<small>Matches words in the evidence and its explanations. Excludes flagged records.</small>
 <div id="answers" aria-live="polite"></div></form>
-{% set flags=sec.injection_flags|map(attribute='evidence')|list %}
-<input type="search" class="no-print" id="query" aria-label="Search evidence" placeholder="Search sources, IDs and masked excerpts">
-<div class="panel table">{% for e in p.evidence %}
-<details id="{{e.id}}" {% if e.id in flags %}data-flagged{% endif %}><summary><code>{{evidence_numbers[e.id]}}</code><span>{{e.locator}}</span>{{icon('down',15)}}</summary>
-<div class="inside">{{e.source}} · {{e.id}}<pre>{{e.excerpt}}</pre>Retrieved {{e.retrieved_at.isoformat()}}<br>SHA-256 · {{e.hash}}
+<div class="filters no-print"><div role="group" aria-label="Filter records">
+<button data-filter="all" aria-pressed="true">All {{p.evidence|length}}</button>
+<button data-filter="key" aria-pressed="false">Key {{story.key_count}}</button>
+<button data-filter="flagged" aria-pressed="false">Flagged {{sec.injection_flags|length}}</button>
+</div>
+<input type="search" id="query" aria-label="Search evidence" placeholder="Filter by name, ID or file"></div>
+{% if archive %}
+<script type="application/json" id="archive">{{archive|tojson}}</script>
+<div class="filters"><button class="btn no-print" id="prev-page">Previous</button><span id="page-status" aria-live="polite"></span><button class="btn no-print" id="next-page">Next</button></div>
+<noscript>Enable JavaScript to browse all masked records.</noscript>
+{% endif %}
+<div id="records" class="panel table">{% for e in (p.evidence[:1] if archive else p.evidence) %}{% set row=story.records[e.id] %}
+<details class="record" id="{{e.id}}" {% if row.flagged %}data-flagged{% elif row.key %}data-key{% endif %}>
+<summary><code>{{evidence_numbers[e.id]}}</code><span><small>{{row.label}}{% if row.time %} · {{row.time}}{% endif %}</small><b>{{row.title}}</b></span>{{icon('down',17)}}</summary>
+<div class="inside"><p>{{row.reason}}</p>
+{% if row.quote %}<blockquote>{{row.quote}}</blockquote>{% endif %}
+<div class="locator">{{icon('file',15)}}{{e.locator}}</div>
+<details class="original"><summary>Original masked record {{icon('down',15)}}</summary>
+{{e.source}} · {{e.id}}<pre>{{e.excerpt}}</pre>Retrieved {{e.retrieved_at.isoformat()}}<br>SHA-256 · {{e.hash}}
 {% if live %}<a href="/reports/{{p.incident_id}}/evidence/{{e.id}}">Open masked record ↗</a>{% endif %}
-</div></details>{% endfor %}</div>
+</details></div></details>{% endfor %}</div>
 <p hidden id="empty">No records match this search.</p>
 </section>
 <section id="security"><h2>Security</h2>
+<p class="intro">Sensitive values are masked before review. Flagged records are kept for inspection but excluded from the model’s evidence.</p>
 <div class="panel usage">
 {% for name,value in [('Masked items',sec.masked_items),('Injection flags',sec.injection_flags|length),('Blocked actions',sec.blocked_actions|length)] %}
 <div><span class="label">{{name}}</span>{{value}}</div>{% endfor %}
@@ -161,10 +202,12 @@
 {% for b in sec.blocked_actions %}<p class="notes">{{b.at}} · {{b.tool}} · {{b.reason}}</p>{% endfor %}
 </section>
 <section id="usage"><h2>Run details</h2>
+<p class="intro">Locus used {{p.usage.model_version}} and made {{p.usage.tool_calls}} read-only checks in {{p.usage.duration_sec|round(1)}} seconds.</p>
 <div class="panel paths">
-{% for row in p.integrations %}<p><b>{{row.name}}</b> {{row.version}} · {{row.status}} · {{row.seconds}} s {% for id in row.evidence %}{{ref(id)}}{% endfor %}</p>
-{% for warning in row.warnings %}<small>{{warning}}</small>{% endfor %}{% endfor %}
-<details><summary>Model settings</summary><p>Digest <code>{{p.usage.digest}}</code></p><p>Context {{p.usage.context_size}} · Cached calls {{p.usage.cache_hits}} · Masking {{p.usage.masking_seconds|round(3)}} s</p><code>{{p.usage.options}}</code></details></div>
+{% for row in p.integrations %}<details><summary><b>{{{'contracts':'Data format checks','sqlglot':'SQL field tracing','openlineage':'Job and data connections','code_index':'Source code tracing','presidio':'Personal data masking','detect_secrets':'Secret masking'}.get(row.name,row.name)}}</b><span class="tag {{'confirmed' if row.status=='ok' else 'pending'}}">{{'Complete' if row.status=='ok' else row.status|capitalize}}</span>{{icon('down',15)}}</summary>
+<p>{{row.name}} {{row.version}} · {{row.seconds}} s {% for id in row.evidence %}{{ref(id)}}{% endfor %}</p>
+{% for warning in row.warnings %}<small>{{warning}}</small>{% endfor %}</details>{% endfor %}
+<details><summary>Model settings {{icon('down',15)}}</summary><p>Digest <code>{{p.usage.digest}}</code></p><p>Context {{p.usage.context_size}} · Cached calls {{p.usage.cache_hits}} · Masking {{p.usage.masking_seconds|round(3)}} s</p><pre>{{p.usage.options|tojson(indent=2)}}</pre></details></div>
 <div class="panel usage">
 {% for name,value in [('Provider',p.usage.model),('Model',p.usage.model_version),('Seed',p.usage.seed),('Tokens in',p.usage.tokens_in),('Tokens out',p.usage.tokens_out),('Tool calls',p.usage.tool_calls),('Run time',p.usage.duration_sec|round(3)~' s'),('Model review',p.usage.inference|capitalize),('Alert assessment',p.detection.assessment|capitalize)] %}
 <div><span class="label">{{name}}</span>{{value}}</div>{% endfor %}
@@ -172,6 +215,12 @@
 {% if p.usage.inference!='completed' %}<p>Model review {{p.usage.inference}}. This report requires independent verification.</p>{% endif %}
 </section>
 </main></div>
+<dialog id="peek" aria-labelledby="peek-title">
+<button class="square close" aria-label="Close evidence">{{icon('x')}}</button>
+<div class="label" id="peek-label"></div><h2 id="peek-title"></h2>
+<div id="peek-content"></div>
+<a class="text-link" id="go-record">View in evidence list {{icon('arrow',15)}}</a>
+</dialog>
 {% if live and not decision %}
 <dialog id="confirm" aria-labelledby="question" data-revision="{{revision}}" data-url="/reports/{{p.incident_id}}/decision">
 <h2 id="question">Record decision?</h2><p id="confirm-body">This saves a single decision for <strong>{{p.incident_id}}</strong> and locks this report. No fix or further investigation will run automatically.</p>
