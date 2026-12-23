@@ -85,6 +85,35 @@ def test_disabled_export(monkeypatch):
         fetch_snapshot("../test")
 
 
+def test_isolated_run_refuses_cache_and_existing_output(tmp_path, monkeypatch):
+    source = tmp_path / "sample"
+    source.mkdir()
+    out = tmp_path / "results"
+    monkeypatch.setenv("LOCUS_RESPONSE_CACHE", str(tmp_path))
+    with pytest.raises(ValueError, match="live inference"):
+        run(source, out, isolated=True)
+    assert not out.exists()
+    monkeypatch.delenv("LOCUS_RESPONSE_CACHE")
+    monkeypatch.delenv("LOCUS_CACHE_ONLY", raising=False)
+    (out / source.name).mkdir(parents=True)
+    with pytest.raises(FileExistsError):
+        run(source, out, isolated=True)
+
+
+def test_isolated_signal_does_not_inherit_demo_policy(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_URL", "http://127.0.0.1:1/api/chat")
+    monkeypatch.delenv("LOCUS_RESPONSE_CACHE", raising=False)
+    monkeypatch.delenv("LOCUS_CACHE_ONLY", raising=False)
+    source = tmp_path / "inputs"
+    source.mkdir()
+    (source / "alert.json").write_text(
+        '{"service":"shipments","category":"freshness","status":"firing"}'
+    )
+    p = run(source, tmp_path / "out", isolated=True)
+    assert not any(e.locator == "org_context.yaml" for e in p.evidence)
+    assert p.summary.why == "Cause unresolved"
+
+
 def test_ollama_outage(monkeypatch, tmp_path):
     monkeypatch.setenv("LLM_URL", "http://127.0.0.1:1/api/chat")
     from core.graph import ROOT

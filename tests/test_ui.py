@@ -38,6 +38,24 @@ def test_review_state_and_offline_snapshot(desk):
     live = desk.get(url).text
     assert 'data-choice="approve"' not in snapshot
     assert 'data-choice="approve"' in live
+    assert "Export Report JSON" in live and "Package JSON" not in live
+    assert "Export Report JSON" in snapshot and "Package JSON" not in snapshot
+    assert 'href="/reports/sample/report.json"' in live
+    assert 'href="report.json"' in snapshot
+    expected = {
+        section: json.loads((path / f"{section}.json").read_bytes())
+        for section in ("package", "trace", "responses")
+    }
+    assert expected["responses"]
+    assert json.loads((path / "report.json").read_bytes()) == expected
+    download = desk.get(url + "/report.json")
+    assert download.json() == expected
+    assert download.headers["content-type"] == "application/json"
+    assert (
+        download.headers["content-disposition"]
+        == 'attachment; filename="LOCUS-sample.json"'
+    )
+    assert desk.get(url + "/package.json").json() == expected["package"]
     assert "reported a delay of 48 minutes" in live
     assert "schema.parcel_id" in live and "First bad" in live
     for page in (live, snapshot):
@@ -59,6 +77,28 @@ def test_review_state_and_offline_snapshot(desk):
     assert 'data-choice="approve"' not in reviewed
     assert "<option>sample</option>" not in desk.get("/").text
     assert (path / "package.json").read_bytes() == before
+    assert desk.get(url + "/report.json").json() == expected
+    (path / "responses.json").write_text("{}")
+    assert desk.get(url + "/report.json").status_code == 404
+
+
+def test_export_existing_report_requires_matching_artifacts(desk):
+    demo = ROOT / "eval/results/demo/shipment-delay"
+    path = web.OUT / demo.name
+    path.mkdir(parents=True)
+    url = f"/reports/{demo.name}/report.json"
+    for name in ("package.json", "trace.json"):
+        shutil.copyfile(demo / name, path / name)
+    assert desk.get(url).status_code == 404
+    (path / "responses.json").write_text("[]")
+    assert desk.get(url).status_code == 404
+    shutil.copyfile(demo / "responses.json", path / "responses.json")
+    response = desk.get(url)
+    assert response.json() == json.loads((demo / "report.json").read_bytes())
+    trace = response.json()["trace"]
+    trace["snapshot"]["summary"]["where"] = "different run"
+    (path / "trace.json").write_text(json.dumps(trace))
+    assert desk.get(url).status_code == 404
 
 
 def test_sparse_report(desk):

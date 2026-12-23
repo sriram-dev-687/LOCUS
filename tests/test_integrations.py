@@ -3,12 +3,37 @@ import json
 import pytest
 import yaml
 
+from core.correlate import event, sla_status
 from core.graph import ROOT
+from core.ledger import Ledger
 from core.llm import check_reply, settings
+from integrations.analysis import scoped_context
 from integrations.base import invoke
 from integrations.column_lineage import trace
 from integrations.contracts import compare, diff
 from integrations.openlineage import parse
+
+
+def test_sla_uses_latest_measurement_at_cutoff():
+    path = ROOT / "eval/blind/willow-44/metrics.json"
+    ledger = Ledger()
+    readings = [
+        event(ledger.add("get_metrics", f"metrics.json#{i}", json.dumps(row)))
+        for i, row in enumerate(json.loads(path.read_bytes()))
+    ]
+    assert sla_status(readings, {}, readings[0].when) == "breached"
+    assert sla_status(readings, {}, readings[-1].when) == "within target"
+
+
+def test_dashboard_scope_follows_column_links_without_importing_other_fields():
+    org = yaml.safe_load((ROOT / "org_context.yaml").read_bytes())
+    sql = ROOT / "incidents/shipment-delay/repo/v5/shipments.sql"
+    assert not scoped_context(org, {"normalize"}, [])
+    result = trace(
+        {sql.name: sql.read_text()}, {"normalize": {"parcel_id": "STRING"}}, [], {}
+    )
+    scoped = scoped_context(org, {"normalize"}, result.data["edges"])
+    assert scoped["dashboards"]["delivery"]["fields"] == ["shipments.parcel_id"]
 
 
 @pytest.mark.parametrize(

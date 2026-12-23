@@ -128,7 +128,7 @@ def test_quality_profile_requires_matching_run_and_measurement(tmp_path):
     assert package.remediation.type == "data correction"
     assert not package.remediation.applied
     events = [event(e) for e in package.evidence]
-    org = next(e.item for e in events if e.source == "get_config")
+    assert not any(e.item.locator == "org_context.yaml" for e in events)
     log = next(e for e in events if e.source == "read_logs")
     for message in (
         "13 minutes waiting for data",
@@ -136,11 +136,11 @@ def test_quality_profile_requires_matching_run_and_measurement(tmp_path):
         "no duplicates",
     ):
         log.data["message"] = message
-        assert not direct_failure(Correlation(events, {}, org), "quality")
+        assert not direct_failure(Correlation(events, {}), "quality")
     log.data["message"] = "Duplicate keys rejected"
-    assert direct_failure(Correlation(events, {}, org), "quality")
+    assert direct_failure(Correlation(events, {}), "quality")
     log.data["run_id"] = "different"
-    assert not direct_failure(Correlation(events, {}, org), "quality")
+    assert not direct_failure(Correlation(events, {}), "quality")
 
 
 def test_exact_line_reuse_keeps_identity_and_redaction():

@@ -1,11 +1,13 @@
-"""Tests for P0-1 real-world log ingestion, trace grouping and template pairing."""
+"""Log ingestion, trace grouping and template pairing."""
 
 import json
 import time
 from datetime import UTC, datetime
 
+import pytest
 import yaml
 
+from connectors.discovery import DiscoveryBundle
 from connectors.file_bundle import FileBundle
 from core.budget import Settings
 from core.correlate import Correlation, event
@@ -150,7 +152,8 @@ def test_airflow_prefixed_traceback_and_chained_exception(tmp_path):
     assert rec["frames"][1]["line"] == 33
 
 
-def test_gcp_cloud_logging_normalization(tmp_path):
+@pytest.mark.parametrize("adapter", [FileBundle, DiscoveryBundle])
+def test_gcp_cloud_logging_normalization(tmp_path, adapter):
     entries = [
         {
             "timestamp": "2026-12-01T15:30:01+05:30",
@@ -184,7 +187,7 @@ def test_gcp_cloud_logging_normalization(tmp_path):
         bundle / "logs/gcp.jsonl",
         "\n".join(json.dumps(e) for e in entries) + "\n",
     )
-    fb = FileBundle(bundle)
+    fb = adapter(bundle)
     gw = Gateway(fb, tmp_path / "out", "gcp-logs")
     rows = gw.call("read_logs")
     assert len(rows) == 3

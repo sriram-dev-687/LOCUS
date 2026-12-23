@@ -30,8 +30,20 @@ def test_sample(case, tmp_path):
     assert p.investigation.blast_radius.upstream == ["landing"]
     assert p.investigation.blast_radius.downstream == ["shipments"]
     assert p.detection.severity == "HIGH"
+    assert "SLA: breached" in p.detection.severity_justification[0].text
+    assert "shipments.parcel_id" in {r["field"] for r in p.column_impact}
+    assert any("shipments" in step for step in p.remediation.validation_plan)
     assert p.status == "AWAITING_HUMAN_DECISION" and not p.remediation.applied
     assert replay(folder / "trace.json") == p
+    assert json.loads((folder / "replay/report.json").read_bytes()) == json.loads(
+        (folder / "report.json").read_bytes()
+    )
+    standalone = tmp_path / "standalone.json"
+    shutil.copyfile(folder / "trace.json", standalone)
+    assert replay(standalone) == p
+    assert (
+        json.loads((tmp_path / "replay/report.json").read_bytes())["responses"] is None
+    )
     assert (folder / "package.json").read_bytes() == (
         folder / "replay/package.json"
     ).read_bytes()
@@ -104,6 +116,8 @@ def test_false_alarm(tmp_path):
     p = run(path, tmp_path / "out")
     assert not p.detection.is_real_incident and p.remediation.type == "wait"
     assert not p.investigation.loops and p.detection.failure_class == "unknown"
+    assert "SLA: not established" in p.detection.severity_justification[0].text
+    assert not p.column_impact and "shipments" not in p.model_dump_json()
 
 
 def test_human_gate(case, tmp_path, monkeypatch):
