@@ -10,10 +10,11 @@ from typing import Literal
 
 import yaml
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from filelock import FileLock, Timeout
 
+from core.export import export_report
 from core.graph import ROOT, run
 from core.llm import settings
 from core.memory import atomic
@@ -21,7 +22,7 @@ from core.models import Model, Package
 from core.playbooks import load as load_playbooks
 from core.security import mask
 
-from .intake import events, read_intake
+from .intake import events, read_events, read_intake
 from .report import TEMPLATES, decision_label, framework_page, render
 
 app = FastAPI(title="LOCUS")
@@ -173,6 +174,18 @@ async def investigate(request: Request):
     """Run a mounted bundle or a temporary upload with live stage updates."""
     local(request)
     body = await read_intake(request)
+    return start_investigation(body)
+
+
+@app.post("/events/{name}")
+async def ingest_events(name: str, request: Request):
+    """Receive a finite window from a local log forwarder and stream stage updates."""
+    local(request)
+    check_id(name)
+    return start_investigation(await read_events(request, name))
+
+
+def start_investigation(body):
     check_id(body.incident_id)
     mounted = None
     if body.files is None:
@@ -190,6 +203,32 @@ async def investigate(request: Request):
 def package(name: str):
     """Download the masked evidence package."""
     return FileResponse(package_file(name), filename="package.json")
+
+
+@app.get("/reports/{name}/report.json")
+def download_report(name: str):
+    """Download one complete run, including investigations saved before this route."""
+    path = folder(OUT, name)
+    lock = OUT / ("." + sha256(name.encode()).hexdigest() + ".lock")
+    try:
+        with FileLock(str(lock), timeout=0):
+            body = export_report(path)
+    except Timeout:
+        raise HTTPException(
+            409, "Investigation in progress. Retry after it finishes."
+        ) from None
+    except (OSError, TypeError, ValueError):
+        raise HTTPException(
+            404, "Complete report unavailable or inconsistent."
+        ) from None
+    return Response(
+        body,
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="LOCUS-{name}.json"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @app.get("/reports/{name}/evidence/{item_id}")

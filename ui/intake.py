@@ -103,6 +103,39 @@ async def read_intake(request: Request):
     return body
 
 
+async def read_events(request: Request, name: str) -> Intake:
+    """One bounded NDJSON window per investigation; never a live control channel."""
+    if (
+        request.headers.get("content-type", "").partition(";")[0].strip().lower()
+        != "application/x-ndjson"
+    ):
+        raise HTTPException(415, "Expected application/x-ndjson.")
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_BYTES:
+            raise HTTPException(413, "Send a smaller event window.")
+        data.extend(chunk)
+    try:
+        text = data.decode("utf-8-sig")
+        count = 0
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            count += 1
+            if count > 2000:
+                raise HTTPException(413, "Send at most 2000 events per window.")
+            row = json.loads(line)
+            if not isinstance(row, dict) or not row:
+                raise ValueError()
+        if not count or "\x00" in text:
+            raise ValueError()
+    except (ValueError, RecursionError):
+        raise HTTPException(
+            400, "Expected one nonempty JSON object per line."
+        ) from None
+    return Intake(incident_id=name, files=[Source(name="window.ndjson", content=text)])
+
+
 async def events(body: Intake, mounted: Path | None, output: Path):
     """Use a private queue per response. Keep raw input out of report storage."""
     loop = asyncio.get_running_loop()
