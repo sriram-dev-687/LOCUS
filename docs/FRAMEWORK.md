@@ -200,6 +200,12 @@ Any explicit failure rejects the hypothesis. All predictions must pass to confir
 
 A rejected hypothesis refutes its written predictions under the available data. For example, an unchanged revision refutes a new-release theory. It cannot rule out a latent defect in unchanged code.
 
+### Direct operational evidence
+
+`core/observations.py` can add a competing explanation with its own evidence requirements. For example, a disk-full error and a nearby zero-free-bytes measurement do not require a deployment record. A failed uniqueness check can be corroborated by a changed data profile and matching metric. These rules require a dated failure, reject contradictory or unrelated observations, and stop rather than doing more than 500,000 candidate comparisons. A supported finding still needs the critic, independent source checks, verified citations and a clear path to the alert.
+
+Some exports combine telemetry types under the log reader. A provider status with a separate matching request, certificate metadata with a matching gateway peer and serial, or lineage with validation records can supply complementary evidence. These checks require different files and different content, not just repeated messages. The file layout alone cannot guarantee independent origin. A partial column map stays visible even when the local cause is supported.
+
 ## Model boundary
 
 Qwen receives masked observations and a closed set of choices. It selects a failure family, reviews the evidence for a confirmed explanation and prioritizes next checks when the case remains unclear. The engine verifies citations and builds proposed actions only from trusted templates. Unavailable model review prevents a confirmed diagnosis.
@@ -251,7 +257,7 @@ The second run is a separate record from the first but uses the same read method
 
 ## Recommendations
 
-The recommendation node chooses the first remediation type on a supported primary playbook. Available types include code, config, infrastructure, permissions, data correction, waiting and escalation. Uncertain cases escalate, and an uncorroborated healthy signal waits. An observed target path comes from a relevant change, falling back to the component when the target is absent.
+The recommendation node normally chooses the first remediation type on a supported primary playbook. Direct findings use their own proposed review steps, and changes to connection-pool settings are configuration changes. Available types include code, config, infrastructure, permissions, data correction, waiting and escalation. Uncertain cases escalate, and a recovered or false signal waits. An observed target path comes from a relevant change, falling back to the component when the target is absent or masked.
 
 For the sample, the package proposes a compatibility change. A reviewer should compare producer and consumer expectations, inspect both recorded schemas, assess risks for existing consumers, and define the criteria for downstream freshness to recover. The rollback instruction asks an owner to restore a pre-intervention snapshot if validation fails. The system has not captured that rollback snapshot or performed a dry run.
 
@@ -366,4 +372,3 @@ Run python -m tools.probe_incident_inputs for 14 live cases and python -m eval.s
 | Tests, cases and empirical results | `tests/`, `eval/`, `incidents/shipment-delay/` |
 | Build and runtime mounts | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `pyproject.toml`, `uv.lock` |
 | Setup and reproducibility | `README.md`, `docs/BUNDLE.md`, `docs/ADD_A_FAILURE_CLASS.md`, `docs/REPRODUCIBILITY.md`, `docs/USAGE_DECLARATION.md` |
-

@@ -305,6 +305,8 @@ For a local organizer export, set LOCUS_TOOL_EXPORTS to a trusted directory cont
 
 Run uv run python -m tools.probe_incident_inputs for 14 live scenarios. Run uv run python -m eval.scorecard for seeded baseline and mutation trials. Both require real Ollama inference. Results are limited to synthetic data.
 
+For the 180 upload-ready incidents and three negative intake checks, see the [local batch workflow](docs/REPRODUCIBILITY.md#incident-kit). It produces a clickable report index and a per-case CSV without submitting review decisions.
+
 ## Repository Map
 
 ```text
