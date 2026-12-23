@@ -20,6 +20,40 @@ class Ledger:
         self.aliases = {}
         self.commit_paths = set()
         self.source_names = set()
+        self.snapshots = set()
+
+    def _snapshot_link(self, source, raw, clean):
+        """Link a masked label only to a clean snapshot for the same component."""
+        if (
+            source not in {"get_run_history", "read_logs", "search_logs"}
+            or "snapshot" not in raw.lower()
+        ):
+            return clean
+        try:
+            row = json.loads(clean)
+            original = json.loads(raw)
+        except ValueError:
+            return clean
+        if not isinstance(row, dict) or not isinstance(original, dict):
+            return clean
+        component, snapshot = row.get("component"), row.get("snapshot")
+        if not isinstance(component, str) or not re.fullmatch(r"[\w.-]+", component):
+            return clean
+        if source == "get_run_history":
+            if isinstance(snapshot, str) and re.fullmatch(r"[\w.:-]{1,96}", snapshot):
+                self.snapshots.add((component, snapshot))
+        elif "snapshot" not in row and str(row.get("message", "")).startswith(
+            "<PERSON>"
+        ):
+            label = re.match(
+                r"^(?:Frozen )?Snapshot ([\w.:-]{1,96})[,;]",
+                str(original.get("message", "")),
+                re.IGNORECASE,
+            )
+            if label and (component, label[1]) in self.snapshots:
+                row["snapshot"] = label[1]
+                return json.dumps(row, ensure_ascii=False, sort_keys=True)
+        return clean
 
     def _clean_log(self, text, locator):
         # Only the generated line position may vary. All content and the path
@@ -161,6 +195,8 @@ class Ledger:
             ):
                 path = "[MASKED]/" + safe_leaf
         excerpt = self._masked_identifiers(raw, fact.excerpt)
+        if not fact.flagged:
+            excerpt = self._snapshot_link(source, raw, excerpt)
         digest = sha256(excerpt.encode()).hexdigest()
         key = (
             "E-" + sha256(json.dumps([source, path, digest]).encode()).hexdigest()[:20]

@@ -246,9 +246,21 @@ def normalize_structured_log(row: dict, locator: str) -> dict:
     data = dict(row)
     is_gcp = any(
         k in data
-        for k in ("severity", "jsonPayload", "textPayload", "protoPayload", "resource")
+        for k in (
+            "severity",
+            "jsonPayload",
+            "textPayload",
+            "protoPayload",
+            "resource",
+            "httpRequest",
+        )
     )
     if is_gcp:
+        request = data.get("httpRequest")
+        if isinstance(request, dict) and type(request.get("status")) is int:
+            data.setdefault("http_status", request["status"])
+        if isinstance(data.get("trace"), str) and data["trace"]:
+            data.setdefault("trace_id", data["trace"].rsplit("/", 1)[-1])
         if "timestamp" not in data and "receiveTimestamp" in data:
             data["timestamp"] = data["receiveTimestamp"]
         if "level" not in data and "severity" in data:
