@@ -86,6 +86,19 @@ def _run_key(run: Event) -> str:
     return str(rid) if rid not in (None, "") else run.item.id
 
 
+def work_scope(row: Event):
+    """A successful sibling partition is not a retry of the failed work item."""
+    fields = ("partition", "partition_id", "shard", "tenant", "package", "object_key")
+    return (
+        row.component,
+        *(
+            (k, str(row.data[k]))
+            for k in fields
+            if type(row.data.get(k)) in (str, int) and row.data[k] != ""
+        ),
+    )
+
+
 def _run_windows(
     runs: list[Event], seed_when: datetime | None
 ) -> list[tuple[Event, str, datetime, datetime, bool]]:
@@ -287,7 +300,7 @@ class Correlation:
                 and e.when
                 and (not seed.when or e.when <= seed.when)
             ):
-                recovered[e.component] = e.when
+                recovered[work_scope(e)] = e.when
         anomalous = [
             e
             for e in self.events
@@ -296,8 +309,8 @@ class Correlation:
             and (not e.when or not seed.when or e.when <= seed.when)
             and (
                 not e.when
-                or e.component not in recovered
-                or e.when > recovered[e.component]
+                or work_scope(e) not in recovered
+                or e.when >= recovered[work_scope(e)]
             )
         ]
         nodes = {e.component for e in anomalous + self.alerts if e.status not in GOOD}
@@ -340,9 +353,11 @@ class Correlation:
         )
         if seed.status == "resolved" or (
             not anomalous
-            and seed.component in recovered
             and any(
-                e.status in BAD and e.when and e.when < recovered[seed.component]
+                e.status in BAD
+                and e.when
+                and work_scope(e) in recovered
+                and e.when < recovered[work_scope(e)]
                 for e in self.events
                 if e.component == seed.component
             )
@@ -360,20 +375,14 @@ class Correlation:
             self.real = None
         self.org = org
         runs = [e for e in self.local if e.source == "get_run_history" and e.when]
-        latest_success = next(
-            (
-                e
-                for e in reversed(runs)
-                if e.status in GOOD and (not seed.when or e.when <= seed.when)
-            ),
-            None,
-        )
         self.bad = next(
             (
                 e
                 for e in runs
                 if e.status in BAD
-                and (not latest_success or e.when > latest_success.when)
+                and (
+                    work_scope(e) not in recovered or e.when >= recovered[work_scope(e)]
+                )
                 and (not seed.when or e.when <= seed.when)
             ),
             None,
@@ -383,7 +392,10 @@ class Correlation:
             (
                 e
                 for e in reversed(runs)
-                if e.status in GOOD and cutoff and e.when < cutoff
+                if e.status in GOOD
+                and cutoff
+                and e.when < cutoff
+                and work_scope(e) == work_scope(self.bad or self.first)
             ),
             None,
         )

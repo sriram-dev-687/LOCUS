@@ -5,6 +5,7 @@ locates a boundary; it does not explain the mechanism on its own.
 """
 
 import re
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from datetime import timedelta
 
@@ -470,6 +471,15 @@ def _explain(b, logs):
     ][:size]
     if not repaired or repaired[0] != skipped[0]:
         return
+    # A bounded projection over the frozen manifest, not a production query.
+    projected = []
+    start = 0
+    while start < len(entries):
+        page = entries[start : start + size]
+        projected.extend(key for _, key in page)
+        start = bisect_right(entries, page[-1])
+    if len(projected) != len(source_ids) or set(projected) != source_ids:
+        return
     split_ids = ", ".join(str(k) for _, k in skipped[:8])
     b.comparisons.update(
         {
@@ -478,6 +488,8 @@ def _explain(b, logs):
             "actual_next_page_ids": boundaries[page_no][1][:10],
             "next_page_if_both_sort_keys_used": [k for _, k in repaired[:10]],
             "reconstructed_pages_match_all_responses": True,
+            "projected_distinct_count": len(projected),
+            "projected_page_count": (len(projected) + size - 1) // size,
         }
     )
     b.confirm(

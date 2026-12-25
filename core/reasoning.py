@@ -4,7 +4,7 @@ import re
 
 import networkx as nx
 
-from .correlate import BAD, GOOD, lineage
+from .correlate import BAD, GOOD, lineage, work_scope
 
 
 def _current(events, cutoff, snapshot):
@@ -15,15 +15,17 @@ def _current(events, cutoff, snapshot):
         if (not cutoff or not e.when or e.when <= cutoff)
         and (not snapshot or e.data.get("snapshot", snapshot) == snapshot)
     ]
-    last_good = next(
-        (
-            e.when
-            for e in reversed(rows)
-            if e.when and e.source == "get_run_history" and e.status in GOOD
-        ),
-        None,
-    )
-    return [e for e in rows if not last_good or (e.when and e.when >= last_good)]
+    last_good = {
+        work_scope(e): e.when
+        for e in rows
+        if e.when and e.source == "get_run_history" and e.status in GOOD
+    }
+    return [
+        e
+        for e in rows
+        if work_scope(e) not in last_good
+        or (e.when and e.when >= last_good[work_scope(e)])
+    ]
 
 
 def _dependency(a, b, upstream, downstream, cutoff):

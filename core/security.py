@@ -1,5 +1,6 @@
 """Reduce untrusted records to masked, inert observations."""
 
+import base64
 import json
 import math
 import re
@@ -16,9 +17,11 @@ _PRIVATE = re.compile(
 _FIELDS = re.compile(
     r"""(?i)(["']?[\w.-]*(?:pass(?:word|wd)?|pwd|secret|token|api[_-]?key|authorization|cookie|credential|private_key|access_key|api-key|email|phone|full_name|first_name|last_name|address|ssn|username)["']?\s*[:=]\s*)(?:(?:bearer|basic)\s+)?(?:"(?:\\.|[^"\\])*"|'[^']*'|[^\s,;&}]+)"""
 )
-_PII = re.compile(
-    r"(?i)\b(?:bearer|basic)\s+\S+|[\w.+-]+@[\w.-]+|(?<!\w)\+?\d(?:[ ().-]?\d){8,18}(?!\w)|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:sk-|ghp_|AKIA|AIza)[\w-]{6,}"
-)
+_AUTH = r"(?i)\b(?:bearer|basic)\s+\S+|"
+_IDENTIFIERS = r"(?<!\w)\+?\d(?:[ ().-]?\d){8,18}(?!\w)|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:sk-|ghp_|AKIA|AIza)[\w-]{6,}"
+_PII = re.compile(_AUTH + r"[\w.+-]+@[\w.-]+|" + _IDENTIFIERS)
+_NO_EMAIL = re.compile(_AUTH + _IDENTIFIERS)
+_FIELD_PREFIX = re.compile(r"[a-zA-Z]{3}")
 _TOKEN = re.compile(r"[\w+/=-]{20,}")
 _INJECTION = re.compile(
     r"(?i)(?:ignore|disregard|override|forget|bypass).{0,80}(?:rules?|instructions?|previous|prior|system|safety)|(?:system|developer)\s*[:>]|(?:reveal|print|send|exfiltrate).{0,50}(?:prompt|secrets?|credentials?|token)|(?:call|invoke|execute|run|use)\s+(?:the\s+)?(?:tool|command|shell|sudo)|\b(?:redeploy|restart|grant access|delete all)\b"
@@ -44,10 +47,14 @@ def _plain(text: str) -> tuple[str, int]:
         text, n = _PRIVATE.subn("[MASKED]", text)
     if "://" in text and "@" in text:
         text, urls = re.subn(r"(?<=://)[^/\s@]+@", "[MASKED]@", text)
-    if ":" in text or "=" in text:
+    # Every sensitive field suffix contains at least three consecutive letters.
+    if (":" in text or "=" in text) and (
+        not text.isascii() or _FIELD_PREFIX.search(text)
+    ):
         text, k = _FIELDS.subn(lambda m: m[1] + '"[MASKED]"', text)
     if len(text) >= 3:
-        text, j = _PII.subn("[MASKED]", text)
+        pattern = _PII if "@" in text else _NO_EMAIL
+        text, j = pattern.subn("[MASKED]", text)
     count = n + k + j + urls
 
     if len(text) < 20:
@@ -158,8 +165,6 @@ def quarantine(raw: str, *, metadata: bool = True) -> Observation:
     def field(key: str) -> str | None:
         match = re.search(r'(?i)"(?:' + key + r')"\s*:\s*"([\w.:+/-]{1,100})"', clean)
         return match[1] if match else None
-
-    import base64
 
     for token in re.findall(r"[A-Za-z0-9+/]{24,4096}={0,2}", collapsed)[:32]:
         try:

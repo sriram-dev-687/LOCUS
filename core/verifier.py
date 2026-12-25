@@ -1,10 +1,35 @@
 """Mechanical grounding checks. Semantic entailment requires separate review."""
 
+import json
 import re
 from collections.abc import Mapping
 from hashlib import sha256
 
 from .models import Claim, Evidence
+
+
+def target_supported(target: str, evidence: list[Evidence]) -> bool:
+    """Match a structured target or exact file locator, never a prose substring."""
+    if not target or target == "unknown" or "[MASKED]" in target:
+        return False
+    for item in evidence:
+        if item.quarantined:
+            continue
+        if (
+            item.source in {"read_repo_file", "list_repo_files", "read_repo_range"}
+            and item.locator.split("#")[0] == target
+        ):
+            return True
+        try:
+            data = json.loads(item.excerpt)
+        except ValueError:
+            continue
+        if isinstance(data, dict) and any(
+            data.get(k) == target
+            for k in ("component", "service", "table", "target", "path")
+        ):
+            return True
+    return False
 
 
 def verify_claim(claim: Claim, items: Mapping[str, Evidence]) -> None:
@@ -22,8 +47,6 @@ def verify_claim(claim: Claim, items: Mapping[str, Evidence]) -> None:
 
 def verify_facts(rows, items):
     """Recompute typed facts from the two immutable ledger records."""
-    import json
-
     for row in rows:
         if row.get("kind") == "shortfall":
             refs = row.get("evidence", [])
