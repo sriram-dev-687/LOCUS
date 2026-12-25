@@ -1,0 +1,1432 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.203,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 2.141
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-d577a5e3bdd3e0c92dd2"
+        ],
+        "duration_sec": 0.063
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [
+          "E-d3767af63eae046d2ed7"
+        ],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.328,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [
+          "E-788efdc4b6a7e2ce1640",
+          "E-bd45e27424ab7426bae7"
+        ],
+        "duration_sec": 0.062
+      },
+      {
+        "step": "read",
+        "at_sec": 0.344,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [
+          "E-0c379030a4780bd881d0"
+        ],
+        "duration_sec": 0.016
+      },
+      {
+        "step": "read",
+        "at_sec": 0.391,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-134046ecc64618fd3317",
+          "E-fe9383f533e945b21565",
+          "E-6216a15ab1459769e26b"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.391,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 2.344,
+        "tokens_in": 626,
+        "tokens_out": 10,
+        "role": "classify",
+        "evidence": [
+          "E-d577a5e3bdd3e0c92dd2",
+          "E-bd45e27424ab7426bae7",
+          "E-0c379030a4780bd881d0",
+          "E-fe9383f533e945b21565"
+        ],
+        "reference": "",
+        "choice": "pipeline",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 2.344,
+        "tokens_in": 626,
+        "tokens_out": 10,
+        "name": "pipeline",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 2.344,
+        "tokens_in": 626,
+        "tokens_out": 10,
+        "diff": {
+          "config": [
+            {
+              "prefix": "scans/{{ interval_start }}/"
+            },
+            {
+              "prefix": "scans/{{ interval_end }}/"
+            }
+          ],
+          "schema": [
+            {
+              "bay": "int",
+              "seen": "timestamp"
+            },
+            {
+              "bay": "int",
+              "seen": "timestamp"
+            }
+          ],
+          "code_version": [
+            "r177",
+            "r177"
+          ],
+          "iam": [
+            [
+              "bucket.read"
+            ],
+            [
+              "bucket.read"
+            ]
+          ],
+          "data_profile": [
+            {
+              "bad_records": 0
+            },
+            {
+              "bad_records": 0
+            }
+          ],
+          "log_templates": [
+            [
+              "Found _READY"
+            ],
+            [
+              "[MASKED]"
+            ]
+          ]
+        },
+        "templates": {
+          "w02": [
+            "[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only."
+          ]
+        },
+        "new_log_templates": [
+          "[MASKED]"
+        ],
+        "iteration": 0,
+        "duration_sec": 2.203
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 2.344,
+        "tokens_in": 626,
+        "tokens_out": 10,
+        "results": [
+          {
+            "predicate": "time_order:success<failed",
+            "outcome": true,
+            "evidence": [
+              "E-788efdc4b6a7e2ce1640",
+              "E-bd45e27424ab7426bae7"
+            ]
+          },
+          {
+            "predicate": "metric_threshold:retries>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 4.547,
+        "tokens_in": 1546,
+        "tokens_out": 24,
+        "role": "hypotheses",
+        "evidence": [
+          "E-bd45e27424ab7426bae7",
+          "E-d577a5e3bdd3e0c92dd2",
+          "E-fe9383f533e945b21565",
+          "E-788efdc4b6a7e2ce1640",
+          "E-0c379030a4780bd881d0"
+        ],
+        "reference": "",
+        "choice": "change",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 4.547,
+        "tokens_in": 1546,
+        "tokens_out": 24,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "change"
+      },
+      {
+        "step": "checked",
+        "at_sec": 4.547,
+        "tokens_in": 1546,
+        "tokens_out": 24,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-0c379030a4780bd881d0",
+                "quote": "{\"component\": \"unload_scans\", \"kind\": \"config\", \"message\": \"sensor now follows end boundary\", \"target\": \"jobs/scan.yml\", \"timestamp\": \"2026-05-11T01:39:29Z\"}"
+              },
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 4.547,
+        "tokens_in": 1546,
+        "tokens_out": 24,
+        "ids": [
+          "source",
+          "defect"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 4.547,
+        "tokens_in": 1546,
+        "tokens_out": 24,
+        "duration_sec": 5.859
+      },
+      {
+        "step": "model",
+        "at_sec": 7.531,
+        "tokens_in": 2493,
+        "tokens_out": 57,
+        "role": "critic",
+        "evidence": [
+          "E-0c379030a4780bd881d0",
+          "E-788efdc4b6a7e2ce1640",
+          "E-bd45e27424ab7426bae7",
+          "E-fe9383f533e945b21565"
+        ],
+        "reference": "E-bd45e27424ab7426bae7",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 10.406,
+        "tokens_in": 3236,
+        "tokens_out": 88,
+        "role": "diagnose",
+        "evidence": [
+          "E-0c379030a4780bd881d0",
+          "E-788efdc4b6a7e2ce1640",
+          "E-bd45e27424ab7426bae7",
+          "E-fe9383f533e945b21565"
+        ],
+        "reference": "E-788efdc4b6a7e2ce1640",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 10.406,
+        "tokens_in": 3236,
+        "tokens_out": 88,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 10.406,
+        "tokens_in": 3236,
+        "tokens_out": 88,
+        "duration_sec": 4.344
+      },
+      {
+        "step": "model",
+        "at_sec": 14.75,
+        "tokens_in": 4515,
+        "tokens_out": 126,
+        "role": "review_plan",
+        "evidence": [
+          "E-788efdc4b6a7e2ce1640",
+          "E-bd45e27424ab7426bae7",
+          "E-0c379030a4780bd881d0",
+          "E-fe9383f533e945b21565",
+          "E-d577a5e3bdd3e0c92dd2"
+        ],
+        "reference": "E-788efdc4b6a7e2ce1640",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 14.75,
+        "tokens_in": 4515,
+        "tokens_out": 126,
+        "verdict": "aligned",
+        "reference": "E-788efdc4b6a7e2ce1640",
+        "evidence": [
+          "E-788efdc4b6a7e2ce1640",
+          "E-bd45e27424ab7426bae7",
+          "E-0c379030a4780bd881d0",
+          "E-fe9383f533e945b21565",
+          "E-d577a5e3bdd3e0c92dd2"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 14.75,
+        "tokens_in": 4515,
+        "tokens_out": 126,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "dock-47",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "dock_tiles reported freshness",
+        "where": "unload_scans",
+        "why": "A recent pipeline configuration change introduced a regression at unload_scans. Changed fields include config. config.prefix from scans/{{ interval_start }}/ to scans/{{ interval_end }}/. Observed error: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+        "recommended_change": "Restore the last successful schedule and task dependencies at jobs/scan.yml. Restore config.prefix from scans/{{ interval_end }}/ to scans/{{ interval_start }}/",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "pipeline",
+            "score": 7,
+            "evidence": [
+              "E-d577a5e3bdd3e0c92dd2",
+              "E-0c379030a4780bd881d0",
+              "E-788efdc4b6a7e2ce1640",
+              "E-bd45e27424ab7426bae7"
+            ]
+          },
+          {
+            "class": "api",
+            "score": 5,
+            "evidence": [
+              "E-0c379030a4780bd881d0",
+              "E-788efdc4b6a7e2ce1640",
+              "E-bd45e27424ab7426bae7"
+            ]
+          },
+          {
+            "class": "gcp",
+            "score": 5,
+            "evidence": [
+              "E-0c379030a4780bd881d0",
+              "E-788efdc4b6a7e2ce1640",
+              "E-bd45e27424ab7426bae7"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "pipeline",
+        "severity": "HIGH",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: breached. Downstream nodes: 2. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              },
+              {
+                "id": "E-d3767af63eae046d2ed7",
+                "quote": "{\"anomaly\": true, \"component\": \"dock_tiles\", \"delay_minutes\": 77, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-05-11T02:17:00Z\"}"
+              },
+              {
+                "id": "E-d577a5e3bdd3e0c92dd2",
+                "quote": "{\"category\": \"freshness\", \"component\": \"dock_tiles\", \"message\": \"Last good window 01:00 UTC • all bays grey\", \"signal\": \"pipeline delay\", \"status\": \"firing\", \"timestamp\": \"2026-05-11T02:18:19Z\", \"upstream\": [\"dock_rollup\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "unload_scans",
+        "grouped_alerts": [
+          "E-d577a5e3bdd3e0c92dd2"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-0c379030a4780bd881d0",
+                "quote": "{\"component\": \"unload_scans\", \"kind\": \"config\", \"message\": \"sensor now follows end boundary\", \"target\": \"jobs/scan.yml\", \"timestamp\": \"2026-05-11T01:39:29Z\"}"
+              },
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-05-11T01:00:00+00:00",
+            "component": "unload_scans",
+            "event": "success",
+            "evidence": "E-788efdc4b6a7e2ce1640"
+          },
+          {
+            "timestamp": "2026-05-11T01:39:29+00:00",
+            "component": "unload_scans",
+            "event": "list_changes",
+            "evidence": "E-0c379030a4780bd881d0"
+          },
+          {
+            "timestamp": "2026-05-11T02:00:00+00:00",
+            "component": "unload_scans",
+            "event": "failed",
+            "evidence": "E-bd45e27424ab7426bae7"
+          },
+          {
+            "timestamp": "2026-05-11T02:03:30+00:00",
+            "component": "unload_scans",
+            "event": "failed",
+            "evidence": "E-fe9383f533e945b21565"
+          },
+          {
+            "timestamp": "2026-05-11T02:08:11+00:00",
+            "component": "dock_rollup",
+            "event": "failed",
+            "evidence": "E-134046ecc64618fd3317"
+          },
+          {
+            "timestamp": "2026-05-11T02:17:00+00:00",
+            "component": "dock_tiles",
+            "event": "breached",
+            "evidence": "E-d3767af63eae046d2ed7"
+          },
+          {
+            "timestamp": "2026-05-11T02:18:19+00:00",
+            "component": "dock_tiles",
+            "event": "firing",
+            "evidence": "E-d577a5e3bdd3e0c92dd2"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "dock_rollup",
+            "dock_tiles"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": [
+          "[MASKED]"
+        ]
+      },
+      "root_cause": {
+        "symptom": "dock_tiles reported freshness",
+        "cause": "A recent pipeline configuration change introduced a regression at unload_scans. Changed fields include config. config.prefix from scans/{{ interval_start }}/ to scans/{{ interval_end }}/. Observed error: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+        "causal_chain": [
+          {
+            "text": "dock_tiles reported freshness",
+            "evidence": [
+              {
+                "id": "E-d577a5e3bdd3e0c92dd2",
+                "quote": "{\"category\": \"freshness\", \"component\": \"dock_tiles\", \"message\": \"Last good window 01:00 UTC • all bays grey\", \"signal\": \"pipeline delay\", \"status\": \"firing\", \"timestamp\": \"2026-05-11T02:18:19Z\", \"upstream\": [\"dock_rollup\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at unload_scans: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+            "evidence": [
+              {
+                "id": "E-fe9383f533e945b21565",
+                "quote": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent pipeline configuration change introduced a regression at unload_scans. Changed fields include config. config.prefix from scans/{{ interval_start }}/ to scans/{{ interval_end }}/. Observed error: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+            "evidence": [
+              {
+                "id": "E-0c379030a4780bd881d0",
+                "quote": "{\"component\": \"unload_scans\", \"kind\": \"config\", \"message\": \"sensor now follows end boundary\", \"target\": \"jobs/scan.yml\", \"timestamp\": \"2026-05-11T01:39:29Z\"}"
+              },
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              },
+              {
+                "id": "E-fe9383f533e945b21565",
+                "quote": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "dock_tiles reported freshness",
+            "evidence": [
+              {
+                "id": "E-d577a5e3bdd3e0c92dd2",
+                "quote": "{\"category\": \"freshness\", \"component\": \"dock_tiles\", \"message\": \"Last good window 01:00 UTC • all bays grey\", \"signal\": \"pipeline delay\", \"status\": \"firing\", \"timestamp\": \"2026-05-11T02:18:19Z\", \"upstream\": [\"dock_rollup\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at unload_scans: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+            "evidence": [
+              {
+                "id": "E-fe9383f533e945b21565",
+                "quote": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent pipeline configuration change introduced a regression at unload_scans. Changed fields include config. config.prefix from scans/{{ interval_start }}/ to scans/{{ interval_end }}/. Observed error: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+            "evidence": [
+              {
+                "id": "E-0c379030a4780bd881d0",
+                "quote": "{\"component\": \"unload_scans\", \"kind\": \"config\", \"message\": \"sensor now follows end boundary\", \"target\": \"jobs/scan.yml\", \"timestamp\": \"2026-05-11T01:39:29Z\"}"
+              },
+              {
+                "id": "E-788efdc4b6a7e2ce1640",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+              },
+              {
+                "id": "E-bd45e27424ab7426bae7",
+                "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+              },
+              {
+                "id": "E-fe9383f533e945b21565",
+                "quote": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-d577a5e3bdd3e0c92dd2",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"freshness\", \"component\": \"dock_tiles\", \"message\": \"Last good window 01:00 UTC • all bays grey\", \"signal\": \"pipeline delay\", \"status\": \"firing\", \"timestamp\": \"2026-05-11T02:18:19Z\", \"upstream\": [\"dock_rollup\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.011302Z",
+          "hash": "6a39a92b57b29a690aa58717be724f668436609c880bafe70fd2f2c0feebf3c3"
+        },
+        {
+          "id": "E-d3767af63eae046d2ed7",
+          "source": "get_metrics",
+          "locator": "metrics.json#0",
+          "excerpt": "{\"anomaly\": true, \"component\": \"dock_tiles\", \"delay_minutes\": 77, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-05-11T02:17:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.014304Z",
+          "hash": "21755070d7982c72f0e10a0c76d5866147bde00689c579caa2b093b8e7be7b04"
+        },
+        {
+          "id": "E-788efdc4b6a7e2ce1640",
+          "source": "get_run_history",
+          "locator": "run_history.json#0",
+          "excerpt": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.042259Z",
+          "hash": "2609be864cc3380cfe3e2b35f097f047ee8617f802499d150253a404b01cccca"
+        },
+        {
+          "id": "E-bd45e27424ab7426bae7",
+          "source": "get_run_history",
+          "locator": "run_history.json#1",
+          "excerpt": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.069746Z",
+          "hash": "2cc8b369d684f834650428d71fe2835afbc159bddc89075fbd0a58062debde68"
+        },
+        {
+          "id": "E-0c379030a4780bd881d0",
+          "source": "list_changes",
+          "locator": "change_history.json#0",
+          "excerpt": "{\"component\": \"unload_scans\", \"kind\": \"config\", \"message\": \"sensor now follows end boundary\", \"target\": \"jobs/scan.yml\", \"timestamp\": \"2026-05-11T01:39:29Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.085517Z",
+          "hash": "c186bad5d1b35d27414d4fb3ca24e81becfdab6cfb6392b46a09a418a368986f"
+        },
+        {
+          "id": "E-134046ecc64618fd3317",
+          "source": "read_logs",
+          "locator": "logs/sensor.jsonl#0",
+          "excerpt": "{\"component\": \"dock_rollup\", \"message\": \"Dependency unmet. No scan marker from unload_scans\", \"source_locator\": \"logs/sensor.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-05-11T02:08:11Z\", \"timestamp\": \"2026-05-11T02:08:11+00:00\", \"upstream\": [\"unload_scans\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.102435Z",
+          "hash": "5aff18f6dbb5493558321e4f391632d31d473dcab0bda857c52a18c8bbc53e8e"
+        },
+        {
+          "id": "E-fe9383f533e945b21565",
+          "source": "read_logs",
+          "locator": "logs/sensor.jsonl#1",
+          "excerpt": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.129583Z",
+          "hash": "f07649751430e2f3e9e19e1705e79b1c70b9e887cc6dbd7bd90ab662f39d2b29"
+        },
+        {
+          "id": "E-6216a15ab1459769e26b",
+          "source": "read_logs",
+          "locator": "logs/sensor.jsonl#2",
+          "excerpt": "{\"component\": \"badge_reader\", \"level\": \"error\", \"message\": \"<PERSON>\", \"source_locator\": \"logs/sensor.jsonl#2\", \"status\": \"error\", \"time\": \"2026-05-11T01:48:02Z\", \"timestamp\": \"2026-05-11T01:48:02+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:20:35.141581Z",
+          "hash": "2a9a5606ec13064216969483007d1ef9a37590c3ca7139bfba5cc2c47083cbd2"
+        }
+      ],
+      "remediation": {
+        "type": "config change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Restore the last successful schedule and task dependencies at jobs/scan.yml. Restore config.prefix from scans/{{ interval_end }}/ to scans/{{ interval_start }}/",
+        "target": "jobs/scan.yml",
+        "risks": [
+          "Config change at jobs/scan.yml: An overlapping backfill can duplicate partitions or advance the schedule past missing input.",
+          "Unverified output from unload_scans could affect dock_rollup, dock_tiles."
+        ],
+        "impacted_components": [
+          "unload_scans",
+          "dock_rollup",
+          "dock_tiles"
+        ],
+        "validation_plan": [
+          "Prerequisite: Review the observed differences at unload_scans: config.prefix. Confirm relevance before treating any prior value as a recovery target.",
+          "Prerequisite: Record the current state of jobs/scan.yml and a recovery copy before any manual trial for unload_scans.",
+          "Prerequisite: Identify the affected schedule window, upstream readiness, active backfills and the last completed partition.",
+          "After human review and approval: Simulate the proposed schedule and task dependencies for that window without publishing output.",
+          "Accept only if every expected partition completes exactly once, in dependency order, with no gaps or overlapping backfills.",
+          "After confirming recovery at unload_scans, verify dock_rollup, dock_tiles against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at jobs/scan.yml and isolate new output from unload_scans.",
+          "Restore the saved schedule, task dependencies and matching progress marker. Reconcile completed partitions before considering another backfill.",
+          "Verify the restored state against the saved copy before considering release. Escalate if unload_scans is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-788efdc4b6a7e2ce1640",
+            "E-bd45e27424ab7426bae7",
+            "E-0c379030a4780bd881d0",
+            "E-fe9383f533e945b21565",
+            "E-d577a5e3bdd3e0c92dd2"
+          ],
+          "reference": "E-788efdc4b6a7e2ce1640",
+          "plan_digest": "ad27a4963ac9aa2b72420402ef1d880bfce68b44c83904118224793af0876b06"
+        }
+      },
+      "security": {
+        "masked_items": 3,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.17199999996228144,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 4515,
+        "tokens_out": 126,
+        "tool_calls": 6,
+        "duration_sec": 14.75,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "time_order:success<failed",
+          "outcome": true,
+          "evidence": [
+            "E-788efdc4b6a7e2ce1640",
+            "E-bd45e27424ab7426bae7"
+          ]
+        },
+        {
+          "predicate": "metric_threshold:retries>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.015
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "dock_rollup",
+          "target": "dock_tiles",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-d577a5e3bdd3e0c92dd2",
+            "E-134046ecc64618fd3317",
+            "E-d3767af63eae046d2ed7"
+          ]
+        },
+        {
+          "source": "unload_scans",
+          "target": "dock_rollup",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-134046ecc64618fd3317",
+            "E-bd45e27424ab7426bae7"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "dock_rollup",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-134046ecc64618fd3317"
+          ]
+        },
+        {
+          "component": "dock_tiles",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "checked",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-d3767af63eae046d2ed7",
+            "E-d577a5e3bdd3e0c92dd2"
+          ]
+        },
+        {
+          "component": "unload_scans",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "checked",
+            "get_metrics": "no data",
+            "list_changes": "checked",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-788efdc4b6a7e2ce1640",
+            "E-0c379030a4780bd881d0",
+            "E-bd45e27424ab7426bae7",
+            "E-fe9383f533e945b21565"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "kind": "changed",
+          "field": "config.prefix",
+          "old": "scans/{{ interval_start }}/",
+          "new": "scans/{{ interval_end }}/",
+          "evidence": [
+            "E-788efdc4b6a7e2ce1640",
+            "E-bd45e27424ab7426bae7"
+          ]
+        }
+      ],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "config",
+            "history"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 250
+        },
+        {
+          "path": "change_history.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 188
+        },
+        {
+          "path": "logs/sensor.jsonl",
+          "type": "jsonl",
+          "records": 3,
+          "status": "indexed",
+          "bytes": 451
+        },
+        {
+          "path": "metrics.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 134
+        },
+        {
+          "path": "run_history.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 882
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "83cf6d17f55b216221dccc50c9f876dc599414160ea2eaef0ac63ca7e1757280",
+    "responses_digest": "c631e0395179eb529c08fba569e0586beab00de5651ad56e6b66a67dbedcb33a"
+  },
+  "responses": {
+    "135a205c4fbb828fa8ff7d726bfb55e66543f796924b1111a018cd1327b20988": {
+      "answer": {
+        "choice": "pipeline"
+      },
+      "role": "classify",
+      "inputs": 626,
+      "outputs": 10
+    },
+    "7d947754786373f14ad2351d13e4d35d85f70c541c0da8676c4d370885a8dd4b": {
+      "answer": {
+        "choice": "change"
+      },
+      "role": "hypotheses",
+      "inputs": 920,
+      "outputs": 14
+    },
+    "16c24f461beb96eeb0ef8cf4300bea75c28cbffd810aec67ee2712a63ee82a68": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-bd45e27424ab7426bae7"
+      },
+      "role": "critic",
+      "inputs": 947,
+      "outputs": 33
+    },
+    "b484750ed4d9aafc180f3f3f45da11e423036074bd314e1641766ec9e68ee144": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-788efdc4b6a7e2ce1640"
+      },
+      "role": "diagnose",
+      "inputs": 743,
+      "outputs": 31
+    },
+    "33f10aba1d5eb3ba396df16922bdc8fddb5cd0e71c3ebc7708648f9c47585909": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-788efdc4b6a7e2ce1640"
+      },
+      "role": "review_plan",
+      "inputs": 1279,
+      "outputs": 38
+    }
+  },
+  "approval": {
+    "incident_id": "dock-47",
+    "revision": "b710c5d8cc4582d1bfbd5854e0aa0184699ffb9b03e541bf6cd54e65cd100dfd",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "HIGH",
+    "headline": "dock_tiles reported freshness",
+    "cause": "A recent pipeline configuration change introduced a regression at unload_scans. Changed fields include config. config.prefix from scans/{{ interval_start }}/ to scans/{{ interval_end }}/. Observed error: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "config change",
+    "target": "jobs/scan.yml",
+    "before": "config.prefix: scans/{{ interval_start }}/ -> scans/{{ interval_end }}/",
+    "after": "Restore the last successful schedule and task dependencies at jobs/scan.yml. Restore config.prefix from scans/{{ interval_end }}/ to scans/{{ interval_start }}/",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Config change at jobs/scan.yml: An overlapping backfill can duplicate partitions or advance the schedule past missing input.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Incorrect results could be published more than once or omitted.",
+        "mitigation": "Compare source and destination keys and repeat the isolated check; require zero extra or missing keys."
+      },
+      {
+        "risk": "Unverified output from unload_scans could affect dock_rollup, dock_tiles.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Dependent consumers could receive an unverified result.",
+        "mitigation": "After confirming recovery at unload_scans, verify dock_rollup, dock_tiles against the same input window. Require successful completion and no missing or duplicate results."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "dock_tiles reported freshness",
+        "dock_rollup -> dock_tiles: Dependency and ordered anomalies",
+        "unload_scans -> dock_rollup: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at dock_rollup before relying on it.",
+        "Verify downstream output at dock_tiles before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "dock_rollup -> dock_tiles: Dependency and ordered anomalies": [
+        "E-d577a5e3bdd3e0c92dd2",
+        "E-134046ecc64618fd3317",
+        "E-d3767af63eae046d2ed7"
+      ],
+      "unload_scans -> dock_rollup: Dependency and ordered anomalies": [
+        "E-134046ecc64618fd3317",
+        "E-bd45e27424ab7426bae7"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Review the observed differences at unload_scans: config.prefix. Confirm relevance before treating any prior value as a recovery target.",
+      "Prerequisite: Record the current state of jobs/scan.yml and a recovery copy before any manual trial for unload_scans.",
+      "Prerequisite: Identify the affected schedule window, upstream readiness, active backfills and the last completed partition.",
+      "After human review and approval: Simulate the proposed schedule and task dependencies for that window without publishing output.",
+      "Accept only if every expected partition completes exactly once, in dependency order, with no gaps or overlapping backfills.",
+      "After confirming recovery at unload_scans, verify dock_rollup, dock_tiles against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at jobs/scan.yml and isolate new output from unload_scans.",
+      "Restore the saved schedule, task dependencies and matching progress marker. Reconcile completed partitions before considering another backfill.",
+      "Verify the restored state against the saved copy before considering release. Escalate if unload_scans is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for jobs/scan.yml and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at unload_scans",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "jobs/scan.yml in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "6 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-788efdc4b6a7e2ce1640",
+    "counterfactual": null,
+    "evidence": [
+      "E-788efdc4b6a7e2ce1640",
+      "E-bd45e27424ab7426bae7",
+      "E-0c379030a4780bd881d0",
+      "E-fe9383f533e945b21565",
+      "E-d577a5e3bdd3e0c92dd2"
+    ],
+    "claims": [
+      {
+        "text": "dock_tiles reported freshness",
+        "evidence": [
+          {
+            "id": "E-d577a5e3bdd3e0c92dd2",
+            "quote": "{\"category\": \"freshness\", \"component\": \"dock_tiles\", \"message\": \"Last good window 01:00 UTC • all bays grey\", \"signal\": \"pipeline delay\", \"status\": \"firing\", \"timestamp\": \"2026-05-11T02:18:19Z\", \"upstream\": [\"dock_rollup\"]}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at unload_scans: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+        "evidence": [
+          {
+            "id": "E-fe9383f533e945b21565",
+            "quote": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "A recent pipeline configuration change introduced a regression at unload_scans. Changed fields include config. config.prefix from scans/{{ interval_start }}/ to scans/{{ interval_end }}/. Observed error: [MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.",
+        "evidence": [
+          {
+            "id": "E-0c379030a4780bd881d0",
+            "quote": "{\"component\": \"unload_scans\", \"kind\": \"config\", \"message\": \"sensor now follows end boundary\", \"target\": \"jobs/scan.yml\", \"timestamp\": \"2026-05-11T01:39:29Z\"}"
+          },
+          {
+            "id": "E-788efdc4b6a7e2ce1640",
+            "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}"
+          },
+          {
+            "id": "E-bd45e27424ab7426bae7",
+            "quote": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}"
+          },
+          {
+            "id": "E-fe9383f533e945b21565",
+            "quote": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-788efdc4b6a7e2ce1640",
+        "source": "get_run_history",
+        "locator": "run_history.json#0",
+        "excerpt": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_start }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"Found _READY\"], \"run_id\": \"w01\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"success\", \"timestamp\": \"2026-05-11T01:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:20:35.042259Z",
+        "hash": "2609be864cc3380cfe3e2b35f097f047ee8617f802499d150253a404b01cccca"
+      },
+      {
+        "id": "E-bd45e27424ab7426bae7",
+        "source": "get_run_history",
+        "locator": "run_history.json#1",
+        "excerpt": "{\"code_version\": \"r177\", \"component\": \"unload_scans\", \"config\": {\"prefix\": \"scans/{{ interval_end }}/\"}, \"data_profile\": {\"bad_records\": 0}, \"iam\": [\"bucket.read\"], \"log_templates\": [\"[MASKED]\"], \"run_id\": \"w02\", \"schema\": {\"bay\": \"int\", \"seen\": \"timestamp\"}, \"status\": \"failed\", \"timestamp\": \"2026-05-11T02:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:20:35.069746Z",
+        "hash": "2cc8b369d684f834650428d71fe2835afbc159bddc89075fbd0a58062debde68"
+      },
+      {
+        "id": "E-0c379030a4780bd881d0",
+        "source": "list_changes",
+        "locator": "change_history.json#0",
+        "excerpt": "{\"component\": \"unload_scans\", \"kind\": \"config\", \"message\": \"sensor now follows end boundary\", \"target\": \"jobs/scan.yml\", \"timestamp\": \"2026-05-11T01:39:29Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:20:35.085517Z",
+        "hash": "c186bad5d1b35d27414d4fb3ca24e81becfdab6cfb6392b46a09a418a368986f"
+      },
+      {
+        "id": "E-fe9383f533e945b21565",
+        "source": "read_logs",
+        "locator": "logs/sensor.jsonl#1",
+        "excerpt": "{\"component\": \"unload_scans\", \"message\": \"[MASKED] waiting on scans/0300/_READY. Bucket lists 0100,0200 only.\", \"run_id\": \"w02\", \"source_locator\": \"logs/sensor.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-11T02:03:30Z\", \"timestamp\": \"2026-05-11T02:03:30+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:20:35.129583Z",
+        "hash": "f07649751430e2f3e9e19e1705e79b1c70b9e887cc6dbd7bd90ab662f39d2b29"
+      },
+      {
+        "id": "E-d577a5e3bdd3e0c92dd2",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"freshness\", \"component\": \"dock_tiles\", \"message\": \"Last good window 01:00 UTC • all bays grey\", \"signal\": \"pipeline delay\", \"status\": \"firing\", \"timestamp\": \"2026-05-11T02:18:19Z\", \"upstream\": [\"dock_rollup\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:20:35.011302Z",
+        "hash": "6a39a92b57b29a690aa58717be724f668436609c880bafe70fd2f2c0feebf3c3"
+      },
+      {
+        "id": "E-134046ecc64618fd3317",
+        "source": "read_logs",
+        "locator": "logs/sensor.jsonl#0",
+        "excerpt": "{\"component\": \"dock_rollup\", \"message\": \"Dependency unmet. No scan marker from unload_scans\", \"source_locator\": \"logs/sensor.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-05-11T02:08:11Z\", \"timestamp\": \"2026-05-11T02:08:11+00:00\", \"upstream\": [\"unload_scans\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:20:35.102435Z",
+        "hash": "5aff18f6dbb5493558321e4f391632d31d473dcab0bda857c52a18c8bbc53e8e"
+      },
+      {
+        "id": "E-d3767af63eae046d2ed7",
+        "source": "get_metrics",
+        "locator": "metrics.json#0",
+        "excerpt": "{\"anomaly\": true, \"component\": \"dock_tiles\", \"delay_minutes\": 77, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-05-11T02:17:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:20:35.014304Z",
+        "hash": "21755070d7982c72f0e10a0c76d5866147bde00689c579caa2b093b8e7be7b04"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.17199999996228144,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 4515,
+      "tokens_out": 126,
+      "tool_calls": 6,
+      "duration_sec": 14.75,
+      "seed": 42
+    }
+  }
+}

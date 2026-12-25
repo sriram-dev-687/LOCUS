@@ -1,0 +1,1148 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 3.843
+      },
+      {
+        "step": "read",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-7bc288ea342649e1751e"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [
+          "E-b45f2934ccbc8ad98873"
+        ],
+        "duration_sec": 0.015
+      },
+      {
+        "step": "read",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-dc4e80578d7e77f4f33e",
+          "E-fb9203179a795b0cff1b"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 4.031,
+        "tokens_in": 663,
+        "tokens_out": 10,
+        "role": "classify",
+        "evidence": [
+          "E-7bc288ea342649e1751e",
+          "E-dc4e80578d7e77f4f33e",
+          "E-b45f2934ccbc8ad98873",
+          "E-fb9203179a795b0cff1b"
+        ],
+        "reference": "",
+        "choice": "api",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 4.031,
+        "tokens_in": 663,
+        "tokens_out": 10,
+        "name": "api",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 4.031,
+        "tokens_in": 663,
+        "tokens_out": 10,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+            "retry after 250ms rejected: HTTP 429"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 2.532
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 4.031,
+        "tokens_in": 663,
+        "tokens_out": 10,
+        "results": [
+          {
+            "predicate": "status_code:429",
+            "outcome": true,
+            "evidence": [
+              "E-dc4e80578d7e77f4f33e",
+              "E-fb9203179a795b0cff1b"
+            ]
+          },
+          {
+            "predicate": "log_matches:timeout|backoff|rate limit",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "config_key_changed:version",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 6.563,
+        "tokens_in": 1467,
+        "tokens_out": 24,
+        "role": "hypotheses",
+        "evidence": [
+          "E-dc4e80578d7e77f4f33e",
+          "E-7bc288ea342649e1751e",
+          "E-fb9203179a795b0cff1b",
+          "E-b45f2934ccbc8ad98873"
+        ],
+        "reference": "",
+        "choice": "change",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 6.563,
+        "tokens_in": 1467,
+        "tokens_out": 24,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "change"
+      },
+      {
+        "step": "checked",
+        "at_sec": 6.563,
+        "tokens_in": 1467,
+        "tokens_out": 24,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "Requests were rate limited (429) after concurrency increased from 4 to 64",
+            "status": "confirmed",
+            "predictions": [
+              "A matching change preceded the failure",
+              "A separate observation shows the failure mechanism"
+            ],
+            "evidence": [
+              {
+                "id": "E-b45f2934ccbc8ad98873",
+                "quote": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}"
+              },
+              {
+                "id": "E-dc4e80578d7e77f4f33e",
+                "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent api configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-b45f2934ccbc8ad98873",
+                "quote": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 6.563,
+        "tokens_in": 1467,
+        "tokens_out": 24,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 6.563,
+        "tokens_in": 1467,
+        "tokens_out": 24,
+        "duration_sec": 6.797
+      },
+      {
+        "step": "model",
+        "at_sec": 10.125,
+        "tokens_in": 2150,
+        "tokens_out": 59,
+        "role": "critic",
+        "evidence": [
+          "E-b45f2934ccbc8ad98873",
+          "E-dc4e80578d7e77f4f33e",
+          "E-7bc288ea342649e1751e"
+        ],
+        "reference": "E-dc4e80578d7e77f4f33e",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 13.36,
+        "tokens_in": 2582,
+        "tokens_out": 89,
+        "role": "diagnose",
+        "evidence": [
+          "E-b45f2934ccbc8ad98873",
+          "E-dc4e80578d7e77f4f33e"
+        ],
+        "reference": "E-b45f2934ccbc8ad98873",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 13.36,
+        "tokens_in": 2582,
+        "tokens_out": 89,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 13.36,
+        "tokens_in": 2582,
+        "tokens_out": 89,
+        "duration_sec": 4.421
+      },
+      {
+        "step": "model",
+        "at_sec": 17.781,
+        "tokens_in": 3514,
+        "tokens_out": 131,
+        "role": "review_plan",
+        "evidence": [
+          "E-b45f2934ccbc8ad98873",
+          "E-dc4e80578d7e77f4f33e",
+          "E-7bc288ea342649e1751e"
+        ],
+        "reference": "E-dc4e80578d7e77f4f33e",
+        "choice": "missing_safeguard",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 17.781,
+        "tokens_in": 3514,
+        "tokens_out": 131,
+        "verdict": "missing_safeguard",
+        "reference": "E-dc4e80578d7e77f4f33e",
+        "evidence": [
+          "E-b45f2934ccbc8ad98873",
+          "E-dc4e80578d7e77f4f33e",
+          "E-7bc288ea342649e1751e"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 17.781,
+        "tokens_in": 3514,
+        "tokens_out": 131,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "quay-19",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "quote_cart reported API error",
+        "where": "tariff_client",
+        "why": "Requests were rate limited (429) after concurrency increased from 4 to 64 at tariff_client. Observed error: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+        "recommended_change": "Withhold the change. Review the proposed target, evidence and recovery safeguards with the owner.",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "api",
+            "score": 5,
+            "evidence": [
+              "E-dc4e80578d7e77f4f33e",
+              "E-fb9203179a795b0cff1b",
+              "E-7bc288ea342649e1751e",
+              "E-b45f2934ccbc8ad98873"
+            ]
+          },
+          {
+            "class": "gcp",
+            "score": 2,
+            "evidence": [
+              "E-b45f2934ccbc8ad98873"
+            ]
+          },
+          {
+            "class": "infra",
+            "score": 2,
+            "evidence": [
+              "E-b45f2934ccbc8ad98873"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "api",
+        "severity": "MEDIUM",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-dc4e80578d7e77f4f33e",
+                "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+              },
+              {
+                "id": "E-7bc288ea342649e1751e",
+                "quote": "{\"category\": \"API error\", \"component\": \"quote_cart\", \"message\": \"Quote panel spinning, 3 regions\", \"status\": \"firing\", \"time\": \"2026-08-21T08:53:28+05:30\", \"timestamp\": \"2026-08-21T08:53:28+05:30\", \"upstream\": [\"tariff_client\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "tariff_client",
+        "grouped_alerts": [
+          "E-7bc288ea342649e1751e"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "Requests were rate limited (429) after concurrency increased from 4 to 64",
+            "status": "confirmed",
+            "predictions": [
+              "A matching change preceded the failure",
+              "A separate observation shows the failure mechanism"
+            ],
+            "evidence": [
+              {
+                "id": "E-b45f2934ccbc8ad98873",
+                "quote": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}"
+              },
+              {
+                "id": "E-dc4e80578d7e77f4f33e",
+                "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent api configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-b45f2934ccbc8ad98873",
+                "quote": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-08-21T03:20:16+00:00",
+            "component": "tariff_client",
+            "event": "list_changes",
+            "evidence": "E-b45f2934ccbc8ad98873"
+          },
+          {
+            "timestamp": "2026-08-21T03:20:34+00:00",
+            "component": "tariff_client",
+            "event": "error",
+            "evidence": "E-dc4e80578d7e77f4f33e"
+          },
+          {
+            "timestamp": "2026-08-21T03:20:35+00:00",
+            "component": "tariff_client",
+            "event": "failed",
+            "evidence": "E-fb9203179a795b0cff1b"
+          },
+          {
+            "timestamp": "2026-08-21T03:23:28+00:00",
+            "component": "quote_cart",
+            "event": "firing",
+            "evidence": "E-7bc288ea342649e1751e"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "quote_cart"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "quote_cart reported API error",
+        "cause": "Requests were rate limited (429) after concurrency increased from 4 to 64 at tariff_client. Observed error: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+        "causal_chain": [
+          {
+            "text": "quote_cart reported API error",
+            "evidence": [
+              {
+                "id": "E-7bc288ea342649e1751e",
+                "quote": "{\"category\": \"API error\", \"component\": \"quote_cart\", \"message\": \"Quote panel spinning, 3 regions\", \"status\": \"firing\", \"time\": \"2026-08-21T08:53:28+05:30\", \"timestamp\": \"2026-08-21T08:53:28+05:30\", \"upstream\": [\"tariff_client\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at tariff_client: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+            "evidence": [
+              {
+                "id": "E-dc4e80578d7e77f4f33e",
+                "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "Requests were rate limited (429) after concurrency increased from 4 to 64 at tariff_client. Observed error: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+            "evidence": [
+              {
+                "id": "E-b45f2934ccbc8ad98873",
+                "quote": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}"
+              },
+              {
+                "id": "E-dc4e80578d7e77f4f33e",
+                "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "quote_cart reported API error",
+            "evidence": [
+              {
+                "id": "E-7bc288ea342649e1751e",
+                "quote": "{\"category\": \"API error\", \"component\": \"quote_cart\", \"message\": \"Quote panel spinning, 3 regions\", \"status\": \"firing\", \"time\": \"2026-08-21T08:53:28+05:30\", \"timestamp\": \"2026-08-21T08:53:28+05:30\", \"upstream\": [\"tariff_client\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at tariff_client: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+            "evidence": [
+              {
+                "id": "E-dc4e80578d7e77f4f33e",
+                "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "Requests were rate limited (429) after concurrency increased from 4 to 64 at tariff_client. Observed error: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+            "evidence": [
+              {
+                "id": "E-b45f2934ccbc8ad98873",
+                "quote": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}"
+              },
+              {
+                "id": "E-dc4e80578d7e77f4f33e",
+                "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-7bc288ea342649e1751e",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"API error\", \"component\": \"quote_cart\", \"message\": \"Quote panel spinning, 3 regions\", \"status\": \"firing\", \"time\": \"2026-08-21T08:53:28+05:30\", \"timestamp\": \"2026-08-21T08:53:28+05:30\", \"upstream\": [\"tariff_client\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:33.924602Z",
+          "hash": "a84fd5f451640b6343bab322dcee8683b337d5370096b19932a960e42b3ad2a5"
+        },
+        {
+          "id": "E-b45f2934ccbc8ad98873",
+          "source": "list_changes",
+          "locator": "change_history.json#0",
+          "excerpt": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:33.941135Z",
+          "hash": "d92a91760399204aef4a94b1ed386eb67326c1b732faa5312ede585ca777d98c"
+        },
+        {
+          "id": "E-dc4e80578d7e77f4f33e",
+          "source": "read_logs",
+          "locator": "logs/http.jsonl#0",
+          "excerpt": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:33.965554Z",
+          "hash": "a87064f0651e414c4a60b9babba2c2697065c59b4ba960adc9d33639933602ad"
+        },
+        {
+          "id": "E-fb9203179a795b0cff1b",
+          "source": "read_logs",
+          "locator": "logs/http.jsonl#1",
+          "excerpt": "{\"component\": \"tariff_client\", \"message\": \"retry after 250ms rejected: HTTP 429\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#1\", \"status\": \"failed\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:35Z\", \"timestamp\": \"2026-08-21T03:20:35+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:33.981227Z",
+          "hash": "6d93a9dcad18ef78eea843d4fdc1cc0ac28b525cc537a45f507842c7fc7e149e"
+        }
+      ],
+      "remediation": {
+        "type": "escalate",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Withhold the change. Review the proposed target, evidence and recovery safeguards with the owner.",
+        "target": "http/parallelism",
+        "risks": [
+          "Intervening at tariff_client before owner review could compound the incident.",
+          "Unverified output from tariff_client could affect quote_cart."
+        ],
+        "impacted_components": [
+          "tariff_client",
+          "quote_cart"
+        ],
+        "validation_plan": [
+          "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+          "Accept recovery only if a subsequent observation at tariff_client shows successful work, expected output and no recurrence of the symptom.",
+          "After confirming recovery at tariff_client, verify quote_cart against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "No change proposed. Preserve the evidence at tariff_client. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+        ],
+        "review": {
+          "verdict": "missing_safeguard",
+          "evidence": [
+            "E-b45f2934ccbc8ad98873",
+            "E-dc4e80578d7e77f4f33e",
+            "E-7bc288ea342649e1751e"
+          ],
+          "reference": "E-dc4e80578d7e77f4f33e",
+          "plan_digest": "907eac41039597ed09d0ea1e381fa897a13685d5c31a1a3f23813b97248678cc"
+        }
+      },
+      "security": {
+        "masked_items": 1,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.09399999998277053,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 3514,
+        "tokens_out": 131,
+        "tool_calls": 6,
+        "duration_sec": 17.781,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "status_code:429",
+          "outcome": true,
+          "evidence": [
+            "E-dc4e80578d7e77f4f33e",
+            "E-fb9203179a795b0cff1b"
+          ]
+        },
+        {
+          "predicate": "log_matches:timeout|backoff|rate limit",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "config_key_changed:version",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "tariff_client",
+          "target": "quote_cart",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-7bc288ea342649e1751e",
+            "E-dc4e80578d7e77f4f33e"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "quote_cart",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-7bc288ea342649e1751e"
+          ]
+        },
+        {
+          "component": "tariff_client",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "checked",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-b45f2934ccbc8ad98873",
+            "E-dc4e80578d7e77f4f33e",
+            "E-fb9203179a795b0cff1b"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "config",
+            "logs"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 209
+        },
+        {
+          "path": "change_history.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 199
+        },
+        {
+          "path": "logs/http.jsonl",
+          "type": "jsonl",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 318
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "cb9bbf0b479f9d21428e4756d4292124cae3bd076abe32ab442f33f232dd68c8",
+    "responses_digest": "ae125591c886bca68e86a5d23b47dd4b0890c24dd9526be0f76849e68d23b1b0"
+  },
+  "responses": {
+    "48dacd2748dfc7c7a274b70453a63553fcc847634f83f4a366d2438aa9e2a90f": {
+      "answer": {
+        "choice": "api"
+      },
+      "role": "classify",
+      "inputs": 663,
+      "outputs": 10
+    },
+    "b402a183ae757e087bf5a13e761c48e8efbbc66609d72b149befce417ca87f32": {
+      "answer": {
+        "choice": "change"
+      },
+      "role": "hypotheses",
+      "inputs": 804,
+      "outputs": 14
+    },
+    "fdd9e0754abdbc0f02d990ce4d7d4b5d7c14ecf749fec20146f6fbff3289d49b": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-dc4e80578d7e77f4f33e"
+      },
+      "role": "critic",
+      "inputs": 683,
+      "outputs": 35
+    },
+    "a9a0cef80c6b933bba0bd02bbd0e5711823181603a9b1f313a9a22f2d5533b75": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-b45f2934ccbc8ad98873"
+      },
+      "role": "diagnose",
+      "inputs": 432,
+      "outputs": 30
+    },
+    "430b7f99ad46690c512c5aa995a6d49a3a7c48cc9a3d39ebf857e3113a0b4176": {
+      "answer": {
+        "choice": "missing_safeguard",
+        "reference": "E-dc4e80578d7e77f4f33e"
+      },
+      "role": "review_plan",
+      "inputs": 932,
+      "outputs": 42
+    }
+  },
+  "approval": {
+    "incident_id": "quay-19",
+    "revision": "59543924cbff2c4687fbc13099c02b79acaa896db5193648b4741d19a493aff4",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "evidence_required",
+    "severity": "MEDIUM",
+    "headline": "quote_cart reported API error",
+    "cause": "Requests were rate limited (429) after concurrency increased from 4 to 64 at tariff_client. Observed error: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "escalate",
+    "target": "http/parallelism",
+    "before": "Requests were rate limited (429) after concurrency increased from 4 to 64 at tariff_client. Observed error: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+    "after": "Withhold the change. Review the proposed target, evidence and recovery safeguards with the owner.",
+    "preview_kind": "No change proposed",
+    "risks": [
+      {
+        "risk": "Intervening at tariff_client before owner review could compound the incident.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause."
+      },
+      {
+        "risk": "Unverified output from tariff_client could affect quote_cart.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "quote_cart reported API error",
+        "tariff_client -> quote_cart: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at quote_cart before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "tariff_client -> quote_cart: Dependency and ordered anomalies": [
+        "E-7bc288ea342649e1751e",
+        "E-dc4e80578d7e77f4f33e"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+      "Accept recovery only if a subsequent observation at tariff_client shows successful work, expected output and no recurrence of the symptom.",
+      "After confirming recovery at tariff_client, verify quote_cart against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "No change proposed. Preserve the evidence at tariff_client. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+    ],
+    "assumptions": [
+      "A recovery safeguard needs review. The change was withheld."
+    ],
+    "alternatives": [
+      {
+        "option": "Collect evidence before intervention",
+        "tradeoff": "Delays action but avoids changing an unverified target."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "http/parallelism in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "missing_safeguard",
+        "detail": "A recovery safeguard needs review. The change was withheld."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "3 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "no change",
+        "detail": "Preserve current state."
+      }
+    ],
+    "review": "A recovery safeguard needs review. The change was withheld.",
+    "review_reference": "E-dc4e80578d7e77f4f33e",
+    "counterfactual": null,
+    "evidence": [
+      "E-b45f2934ccbc8ad98873",
+      "E-dc4e80578d7e77f4f33e",
+      "E-7bc288ea342649e1751e"
+    ],
+    "claims": [
+      {
+        "text": "quote_cart reported API error",
+        "evidence": [
+          {
+            "id": "E-7bc288ea342649e1751e",
+            "quote": "{\"category\": \"API error\", \"component\": \"quote_cart\", \"message\": \"Quote panel spinning, 3 regions\", \"status\": \"firing\", \"time\": \"2026-08-21T08:53:28+05:30\", \"timestamp\": \"2026-08-21T08:53:28+05:30\", \"upstream\": [\"tariff_client\"]}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at tariff_client: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+        "evidence": [
+          {
+            "id": "E-dc4e80578d7e77f4f33e",
+            "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "Requests were rate limited (429) after concurrency increased from 4 to 64 at tariff_client. Observed error: GET /v2/tariffs HTTP/1.1 429 Too Many Requests",
+        "evidence": [
+          {
+            "id": "E-b45f2934ccbc8ad98873",
+            "quote": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}"
+          },
+          {
+            "id": "E-dc4e80578d7e77f4f33e",
+            "quote": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-b45f2934ccbc8ad98873",
+        "source": "list_changes",
+        "locator": "change_history.json#0",
+        "excerpt": "{\"component\": \"tariff_client\", \"kind\": \"config\", \"message\": \"raise <PERSON> in-flight calls from 4 to 64\", \"target\": \"http/parallelism\", \"timestamp\": \"2026-08-21T03:20:16Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:24:33.941135Z",
+        "hash": "d92a91760399204aef4a94b1ed386eb67326c1b732faa5312ede585ca777d98c"
+      },
+      {
+        "id": "E-dc4e80578d7e77f4f33e",
+        "source": "read_logs",
+        "locator": "logs/http.jsonl#0",
+        "excerpt": "{\"component\": \"tariff_client\", \"headers\": {\"Retry-After\": \"30\", \"X-RateLimit-Remaining\": \"0\"}, \"message\": \"GET /v2/tariffs HTTP/1.1 429 Too Many Requests\", \"service\": \"tariff_client\", \"source_locator\": \"logs/http.jsonl#0\", \"status\": \"error\", \"status_code\": 429, \"time\": \"2026-08-21T03:20:34Z\", \"timestamp\": \"2026-08-21T03:20:34+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:24:33.965554Z",
+        "hash": "a87064f0651e414c4a60b9babba2c2697065c59b4ba960adc9d33639933602ad"
+      },
+      {
+        "id": "E-7bc288ea342649e1751e",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"API error\", \"component\": \"quote_cart\", \"message\": \"Quote panel spinning, 3 regions\", \"status\": \"firing\", \"time\": \"2026-08-21T08:53:28+05:30\", \"timestamp\": \"2026-08-21T08:53:28+05:30\", \"upstream\": [\"tariff_client\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:24:33.924602Z",
+        "hash": "a84fd5f451640b6343bab322dcee8683b337d5370096b19932a960e42b3ad2a5"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.09399999998277053,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 3514,
+      "tokens_out": 131,
+      "tool_calls": 6,
+      "duration_sec": 17.781,
+      "seed": 42
+    }
+  }
+}

@@ -1,0 +1,1239 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 1.968
+      },
+      {
+        "step": "read",
+        "at_sec": 0.219,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-fa029f1f912d30e4323f"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.219,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.219,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.219,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [
+          "E-230c4f33c8eb5bdfb9ad"
+        ],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-6e0e314f4df3568a4c01",
+          "E-dac6d5a21de0add0b702"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 2.156,
+        "tokens_in": 195,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-fa029f1f912d30e4323f"
+        ],
+        "reference": "",
+        "choice": "pipeline",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 2.156,
+        "tokens_in": 195,
+        "tokens_out": 7,
+        "name": "pipeline",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 2.156,
+        "tokens_in": 195,
+        "tokens_out": 7,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "HTTP health probe passed"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 1.36
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 2.156,
+        "tokens_in": 195,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "time_order:success<failed",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_threshold:retries>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 3.516,
+        "tokens_in": 654,
+        "tokens_out": 16,
+        "role": "hypotheses",
+        "evidence": [
+          "E-fa029f1f912d30e4323f",
+          "E-dac6d5a21de0add0b702"
+        ],
+        "reference": "",
+        "choice": "source",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 3.516,
+        "tokens_in": 654,
+        "tokens_out": 16,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "source"
+      },
+      {
+        "step": "checked",
+        "at_sec": 3.516,
+        "tokens_in": 654,
+        "tokens_out": 16,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 3.516,
+        "tokens_in": 654,
+        "tokens_out": 16,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 3.516,
+        "tokens_in": 654,
+        "tokens_out": 16,
+        "duration_sec": 1.297
+      },
+      {
+        "step": "model",
+        "at_sec": 4.813,
+        "tokens_in": 1003,
+        "tokens_out": 24,
+        "role": "investigate",
+        "evidence": [
+          "E-fa029f1f912d30e4323f",
+          "E-dac6d5a21de0add0b702"
+        ],
+        "reference": "",
+        "choice": "Service metrics",
+        "version": "v4"
+      },
+      {
+        "step": "loop",
+        "at_sec": 4.813,
+        "tokens_in": 1003,
+        "tokens_out": 24,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, Independent confirmation of impact, Paired successful and failed runs, get_run_history"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 4.813,
+        "tokens_in": 1003,
+        "tokens_out": 24,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 4.813,
+        "tokens_in": 1003,
+        "tokens_out": 24,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "HTTP health probe passed"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 1,
+        "duration_sec": 2.218
+      },
+      {
+        "step": "model",
+        "at_sec": 7.016,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "role": "explore",
+        "evidence": [
+          "E-fa029f1f912d30e4323f",
+          "E-dac6d5a21de0add0b702"
+        ],
+        "reference": "",
+        "choice": "search_logs-3",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 7.016,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "tool": "search_logs",
+        "args": {
+          "needle": "handover_ui"
+        },
+        "evidence": [
+          "E-dac6d5a21de0add0b702"
+        ],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 7.016,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "gap": "A fully confirmed hypothesis, Independent confirmation of impact, Paired successful and failed runs, get_run_history",
+        "query": "search_logs-3",
+        "outcome": "already seen",
+        "evidence": [
+          "E-dac6d5a21de0add0b702"
+        ]
+      },
+      {
+        "step": "checked",
+        "at_sec": 7.016,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 7.016,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 7.031,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "loop",
+        "at_sec": 7.031,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, Independent confirmation of impact, Paired successful and failed runs, get_run_history"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 7.031,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 7.031,
+        "tokens_in": 1592,
+        "tokens_out": 41,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "HTTP health probe passed"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 2,
+        "duration_sec": 2.219
+      },
+      {
+        "step": "model",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "role": "explore",
+        "evidence": [
+          "E-fa029f1f912d30e4323f",
+          "E-dac6d5a21de0add0b702"
+        ],
+        "reference": "",
+        "choice": "search_logs-2",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "tool": "search_logs",
+        "args": {
+          "needle": "handover_flow"
+        },
+        "evidence": [
+          "E-6e0e314f4df3568a4c01"
+        ],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "gap": "A fully confirmed hypothesis, Independent confirmation of impact, Paired successful and failed runs, get_run_history",
+        "query": "search_logs-2",
+        "outcome": "already seen",
+        "evidence": [
+          "E-6e0e314f4df3568a4c01"
+        ]
+      },
+      {
+        "step": "checked",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "verifier",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 9.25,
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "pier-801",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "handover_ui reported freshness",
+        "where": "handover_ui",
+        "why": "Cause unresolved",
+        "recommended_change": "Ask the owner to review missing evidence before changing anything",
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        }
+      },
+      "detection": {
+        "is_real_incident": null,
+        "assessment": "insufficient evidence",
+        "candidates": [
+          {
+            "class": "pipeline",
+            "score": 2,
+            "evidence": [
+              "E-fa029f1f912d30e4323f"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "pipeline",
+        "severity": "INFO",
+        "severity_justification": [
+          {
+            "text": "Insufficient evidence. SLA: not established. Downstream nodes: 0. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-fa029f1f912d30e4323f",
+                "quote": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "handover_ui",
+        "grouped_alerts": [
+          "E-fa029f1f912d30e4323f"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-10-03T18:02:00+00:00",
+            "component": "handover_ui",
+            "event": "healthy",
+            "evidence": "E-dac6d5a21de0add0b702"
+          },
+          {
+            "timestamp": "2026-10-03T18:11:05+00:00",
+            "component": "handover_ui",
+            "event": "firing",
+            "evidence": "E-fa029f1f912d30e4323f"
+          },
+          {
+            "timestamp": "2026-10-03T18:44:00+00:00",
+            "component": "handover_flow",
+            "event": "list_changes",
+            "evidence": "E-230c4f33c8eb5bdfb9ad"
+          },
+          {
+            "timestamp": "2026-10-03T18:51:00+00:00",
+            "component": "handover_flow",
+            "event": "failed",
+            "evidence": "E-6e0e314f4df3568a4c01"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [
+            "handover_flow"
+          ],
+          "downstream": []
+        },
+        "loops": [
+          "A fully confirmed hypothesis, Independent confirmation of impact, Paired successful and failed runs, get_run_history",
+          "A fully confirmed hypothesis, Independent confirmation of impact, Paired successful and failed runs, get_run_history"
+        ],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "handover_ui reported freshness",
+        "cause": "Cause unresolved",
+        "causal_chain": [
+          {
+            "text": "handover_ui reported freshness",
+            "evidence": [
+              {
+                "id": "E-fa029f1f912d30e4323f",
+                "quote": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}"
+              }
+            ]
+          },
+          {
+            "text": "First observed problem at handover_ui",
+            "evidence": [
+              {
+                "id": "E-fa029f1f912d30e4323f",
+                "quote": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        },
+        "missing_evidence": [
+          "A fully confirmed hypothesis",
+          "Independent confirmation of impact",
+          "Paired successful and failed runs",
+          "get_run_history"
+        ],
+        "next_best_checks": [
+          "Check service metrics first",
+          "Collect or verify A fully confirmed hypothesis",
+          "Collect or verify Independent confirmation of impact",
+          "Collect or verify Paired successful and failed runs",
+          "Collect or verify get_run_history"
+        ],
+        "claims": [
+          {
+            "text": "handover_ui reported freshness",
+            "evidence": [
+              {
+                "id": "E-fa029f1f912d30e4323f",
+                "quote": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}"
+              }
+            ]
+          },
+          {
+            "text": "First observed problem at handover_ui",
+            "evidence": [
+              {
+                "id": "E-fa029f1f912d30e4323f",
+                "quote": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-fa029f1f912d30e4323f",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:13.568645Z",
+          "hash": "32d1e4952204e35e3e190d7b0a97929f12adfca2044f042f36425f9ecc7a5382"
+        },
+        {
+          "id": "E-230c4f33c8eb5bdfb9ad",
+          "source": "list_changes",
+          "locator": "change_history.json#0",
+          "excerpt": "{\"component\": \"handover_flow\", \"kind\": \"config\", \"message\": \"retire previous pool\", \"target\": \"worker.toml\", \"timestamp\": \"2026-10-03T18:44:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:13.577646Z",
+          "hash": "148daba210bf50e17fa2eaa73451ed227a2bfdf113be5a6e0a1b416f36751b7d"
+        },
+        {
+          "id": "E-6e0e314f4df3568a4c01",
+          "source": "read_logs",
+          "locator": "logs/events.jsonl#0",
+          "excerpt": "{\"component\": \"handover_flow\", \"message\": \"19:00 preflight failed, worker offline\", \"source_locator\": \"logs/events.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-10-03T18:51:00Z\", \"timestamp\": \"2026-10-03T18:51:00+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:13.593133Z",
+          "hash": "e106fd0073727bddf7c25a0d3c5f54cf21d5da704abbe7ee88b5751f3bfcc1a5"
+        },
+        {
+          "id": "E-dac6d5a21de0add0b702",
+          "source": "read_logs",
+          "locator": "logs/events.jsonl#1",
+          "excerpt": "{\"component\": \"handover_ui\", \"message\": \"HTTP health probe passed\", \"source_locator\": \"logs/events.jsonl#1\", \"status\": \"healthy\", \"time\": \"2026-10-03T18:02:00Z\", \"timestamp\": \"2026-10-03T18:02:00+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:24:13.605014Z",
+          "hash": "252cbaeed15d7447ea41dfd3e3007be39673071741c367ce783a6889f231b6fb"
+        }
+      ],
+      "remediation": {
+        "type": "escalate",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Ask the owner to review missing evidence before changing anything",
+        "target": "handover_ui",
+        "risks": [
+          "Intervening at handover_ui before owner review could compound the incident."
+        ],
+        "impacted_components": [
+          "handover_ui"
+        ],
+        "validation_plan": [
+          "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+          "Accept recovery only if a subsequent observation at handover_ui shows successful work, expected output and no recurrence of the symptom."
+        ],
+        "rollback": [
+          "No change proposed. Preserve the evidence at handover_ui. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+        ]
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.045999999972991645,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 2156,
+        "tokens_out": 58,
+        "tool_calls": 8,
+        "duration_sec": 9.25,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "time_order:success<failed",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_threshold:retries>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "handover_flow",
+          "target": "handover_ui",
+          "proven": false,
+          "reason": "The dependency is recorded, but no dated failure at handover_flow was established.",
+          "evidence": [
+            "E-fa029f1f912d30e4323f"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "handover_flow",
+          "status": "checked",
+          "reason": "No earlier failure recorded",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "checked",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-230c4f33c8eb5bdfb9ad",
+            "E-6e0e314f4df3568a4c01"
+          ]
+        },
+        {
+          "component": "handover_ui",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-dac6d5a21de0add0b702",
+            "E-fa029f1f912d30e4323f"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [],
+          "critic": false,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [
+            "A fully confirmed hypothesis",
+            "Independent confirmation of impact",
+            "Paired successful and failed runs",
+            "get_run_history"
+          ],
+          "next": "Collect missing sources and verify the temporal path"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 206
+        },
+        {
+          "path": "change_history.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 176
+        },
+        {
+          "path": "logs/events.jsonl",
+          "type": "jsonl",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 243
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "b7a806f02be04c49ddf24457b2c19121c78d281dfd60a04499e6a0121d3919af",
+    "responses_digest": "0711658f1c530e48863dca59c07d0584bb616a05c639bfd7fae353ea94512f99"
+  },
+  "responses": {
+    "b64fb6d687f4688522b5b9cd54bdebcbecfb8fdb9dc39e65b586a24c4b9fdf16": {
+      "answer": {
+        "choice": "pipeline"
+      },
+      "role": "classify",
+      "inputs": 195,
+      "outputs": 7
+    },
+    "f3ffe933ed4313df0165c7a7954c26dfbfd09a6a179635eb42082a6d0296d8f9": {
+      "answer": {
+        "choice": "source"
+      },
+      "role": "hypotheses",
+      "inputs": 459,
+      "outputs": 9
+    },
+    "082919cd2e71c360ad5857b7fc1b3cfb5ee1881599c366e42f16c5ff4c9a3d72": {
+      "answer": {
+        "choice": "Service metrics"
+      },
+      "role": "investigate",
+      "inputs": 349,
+      "outputs": 8
+    },
+    "1ffd7c923cb856a98588adb8c6fe2482d250ad96f6ed2ec2154db06eaeda51a2": {
+      "answer": {
+        "choice": "search_logs-3"
+      },
+      "role": "explore",
+      "inputs": 589,
+      "outputs": 17
+    },
+    "7990998604141d99a147ef270342a586ba7c5c80082ad318810ce4eb5efa32fa": {
+      "answer": {
+        "choice": "search_logs-2"
+      },
+      "role": "explore",
+      "inputs": 564,
+      "outputs": 17
+    }
+  },
+  "approval": {
+    "incident_id": "pier-801",
+    "revision": "01115133a3320fce309ef46756acaf32d5f6eb00d0c028dee5aada282ccc3821",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "evidence_required",
+    "severity": "INFO",
+    "headline": "handover_ui reported freshness",
+    "cause": "Cause unresolved",
+    "diagnosis_support": {
+      "value": 0.12,
+      "band": "LOW"
+    },
+    "action": "escalate",
+    "target": "handover_ui",
+    "before": "Cause unresolved",
+    "after": "Ask the owner to review missing evidence before changing anything",
+    "preview_kind": "No change proposed",
+    "risks": [
+      {
+        "risk": "Intervening at handover_ui before owner review could compound the incident.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "handover_ui reported freshness"
+      ],
+      "potential": [],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {},
+    "validation": [
+      "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+      "Accept recovery only if a subsequent observation at handover_ui shows successful work, expected output and no recurrence of the symptom."
+    ],
+    "rollback": [
+      "No change proposed. Preserve the evidence at handover_ui. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+    ],
+    "assumptions": [
+      "A fully confirmed hypothesis",
+      "Independent confirmation of impact",
+      "Paired successful and failed runs",
+      "get_run_history",
+      "Check service metrics first",
+      "Collect or verify A fully confirmed hypothesis",
+      "Collect or verify Independent confirmation of impact",
+      "Collect or verify Paired successful and failed runs",
+      "Collect or verify get_run_history"
+    ],
+    "alternatives": [
+      {
+        "option": "Collect evidence before intervention",
+        "tradeoff": "Delays action but avoids changing an unverified target."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "review",
+        "detail": "insufficient evidence"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "handover_ui in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "not run",
+        "detail": "No change submitted for model review."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "2 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "no change",
+        "detail": "Preserve current state."
+      }
+    ],
+    "review": "No change submitted for model review.",
+    "review_reference": "",
+    "counterfactual": null,
+    "evidence": [
+      "E-fa029f1f912d30e4323f"
+    ],
+    "claims": [
+      {
+        "text": "handover_ui reported freshness",
+        "evidence": [
+          {
+            "id": "E-fa029f1f912d30e4323f",
+            "quote": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}"
+          }
+        ]
+      },
+      {
+        "text": "First observed problem at handover_ui",
+        "evidence": [
+          {
+            "id": "E-fa029f1f912d30e4323f",
+            "quote": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-fa029f1f912d30e4323f",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"freshness\", \"component\": \"handover_ui\", \"message\": \"17:00 handover totals stale\", \"status\": \"firing\", \"timestamp\": \"2026-10-03T18:11:05Z\", \"upstream\": [\"handover_flow\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:24:13.568645Z",
+        "hash": "32d1e4952204e35e3e190d7b0a97929f12adfca2044f042f36425f9ecc7a5382"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.045999999972991645,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 2156,
+      "tokens_out": 58,
+      "tool_calls": 8,
+      "duration_sec": 9.25,
+      "seed": 42
+    }
+  }
+}

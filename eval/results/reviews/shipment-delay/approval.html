@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LOCUS | Engineering review | shipment-delay</title>
+<style>
+:root{--ink:#152026;--muted:#475660;--orange:#ae430e;--hair:#d1d8db}
+*{box-sizing:border-box}
+body{background:#e9eef0;color:var(--ink);margin:0;font:16px/1.55 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{background:white;max-width:920px;margin:3vw auto;padding:5%;box-shadow:0 12px 60px #1424300c}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{border-bottom:3px solid var(--ink);padding-bottom:16px}
+header b{letter-spacing:.22em;font-size:21px}
+button{background:var(--ink);color:white;padding:.75em 1.3em;border:0;border-radius:4px;font:inherit;cursor:pointer}
+h1{font-size:2em;line-height:1.15;letter-spacing:-.035em;margin:.25em 0 .65em}
+h2{border-top:1px solid var(--hair);padding-top:.6em;margin:1.35em 0 .45em;line-height:1.25;font-size:1.28em;break-after:avoid}
+p,ol,ul{margin:.4em 0}ul,ol{padding-left:1.25em}
+aside{border-left:3px solid #ef702c;padding:.7em 1.2em;background:#fff6ef;margin-top:1em}
+small,footer,summary{color:var(--muted)}.tag,code,small{font: .8em/1.5 Consolas,monospace}
+.tag{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--orange);font-weight:bold;margin:2em 0 .4em}
+.lines{white-space:pre-wrap}details,li,aside,article{break-inside:avoid}
+article{margin:.8em 0 1.15em}summary{cursor:pointer}
+footer{border-top:1px solid var(--hair);padding:1em 0;margin-top:1.5em;font-size:.83em}
+@page{size:A4;margin:16mm}
+@media print{main,body{margin:0;padding:0;background:white;box-shadow:none;font-size:10pt}button{display:none}h2{margin-top:1em}.tag{margin-top:.7em}a{color:inherit}}
+</style>
+<main>
+<header><b>LOCUS</b> Engineering review <button onclick="window.print()">Print / Save PDF</button></header>
+<span class="tag">shipment-delay &nbsp; / &nbsp; MEDIUM &nbsp; / &nbsp; conditional</span>
+<h1>shipments reported freshness</h1>
+<p><b>Diagnosis</b> &middot; A recent schema change introduced a regression at normalize. Changed fields include schema. schema.parcel_id from integer to string. Observed error: Input field &lt;PERSON&gt; now has type string. Consumer requires integer.</p>
+<small>Evidence support 84% (heuristic, not a probability)</small>
+<aside>
+<b>Code change &middot; contracts/parcels.yaml</b>
+<p class="lines">At contracts/parcels.yaml, version the mapping for schema.parcel_id. Keep the existing reader contract until both formats pass compatibility checks. Isolate values that cannot be represented losslessly; never silently coerce them.</p>
+<b>Not applied.</b> This sheet records advice only. A human decision never executes a change.
+</aside>
+<p><b>Awaiting human review.</b> Review the proposal in the live report.</p>
+<small>Package revision &nbsp; 3b37656709e02d6fede3200883c9d6fab57766dc97f06e334da262681dccd120</small>
+<h2>01 &nbsp; Basis for the recommendation</h2>
+<p>schema.parcel_id: integer -&gt; string</p>
+<p><b>Contain the affected output at normalize.</b> Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved.</p><p><b>Observe without a change.</b> Avoids intervention risk but an ongoing failure may persist.</p><h2>02 &nbsp; Impact and exposure</h2>
+<b>Confirmed</b><ul><li>shipments reported freshness</li><li>normalize -&gt; shipments: Dependency and ordered anomalies</li></ul><b>Potential</b><ul><li>Verify downstream output at shipments before relying on it.</li></ul><b>Unknown</b><ul><li>Customer count and financial impact are not established by this review.</li></ul><h2>03 &nbsp; Risks and safeguards</h2>
+<article><b>Code change at contracts/parcels.yaml: A compatibility change can silently truncate values or break consumers that already adopted the new schema.</b><p>Recovery at contracts/parcels.yaml could fail or introduce a regression. Prerequisite: Review the observed differences at normalize: schema.parcel_id from integer to string. Confirm relevance before treating any prior value as a recovery target.</p><small>Likelihood: Unknown - no measured frequency</small></article><article><b>Unverified output from normalize could affect shipments.</b><p>Dependent consumers could receive an unverified result. After confirming recovery at normalize, verify shipments against the same input window. Require successful completion and no missing or duplicate results.</p><small>Likelihood: Unknown - no measured frequency</small></article><h2>04 &nbsp; Validation &middot; not performed</h2><ol><li>Prerequisite: Review the observed differences at normalize: schema.parcel_id from integer to string. Confirm relevance before treating any prior value as a recovery target.</li><li>Prerequisite: Record the current state of contracts/parcels.yaml and a recovery copy before any manual trial for normalize.</li><li>Prerequisite: Identify the affected fields and compare producer and consumer contracts for types, nullability and required fields.</li><li>After human review and approval: Test payloads from both schema versions against each affected reader in isolation.</li><li>Accept only if every supported reader accepts all valid fixtures without field loss, silent coercion or unexpected nulls.</li><li>After confirming recovery at normalize, verify shipments against the same input window. Require successful completion and no missing or duplicate results.</li></ol><h2>05 &nbsp; Rollback and recovery</h2><ol><li>If any check fails, stop the manual trial at contracts/parcels.yaml and isolate new output from normalize.</li><li>Restore the saved schema and matching reader/writer mapping together. Keep incompatible payloads separate and recheck the previous contract.</li><li>Verify the restored state against the saved copy before considering release. Escalate if normalize is still unhealthy.</li></ol><h2>06 &nbsp; Open conditions</h2><ol><li>Confirm ownership, a recoverable baseline for contracts/parcels.yaml and an isolated validation window.</li></ol><h2>Review checks</h2>
+<p><b>Diagnosis / supported</b> &middot; confirmed</p><p><b>Change target / matched</b> &middot; contracts/parcels.yaml in cited structured records.</p><p><b>Plan review / aligned</b> &middot; The model found the plan consistent with the observations. This is not a recovery test.</p><p><b>Acceptance tests / not run</b> &middot; 6 proposed checks. No production test was performed.</p><p><b>Recovery / conditional</b> &middot; Verify restore points and permissions before intervention.</p><h2>Cited observations</h2>
+<article id="E-55290b04f3e394283167"><small>E-55290b04f3e394283167 / change_history.json#0</small>
+<p class="lines">{&#34;component&#34;: &#34;normalize&#34;, &#34;description&#34;: &#34;Changed parcel_id type to string&#34;, &#34;kind&#34;: &#34;schema&#34;, &#34;message&#34;: &#34;Changed parcel_id type to string&#34;, &#34;target&#34;: &#34;contracts/parcels.yaml&#34;, &#34;timestamp&#34;: &#34;2026-12-01T09:40:00Z&#34;}</p></article><article id="E-0ff8b71b9fb44faec9d8"><small>E-0ff8b71b9fb44faec9d8 / run_history.json#0</small>
+<p class="lines">{&#34;code_version&#34;: &#34;v5&#34;, &#34;component&#34;: &#34;normalize&#34;, &#34;component_type&#34;: &#34;transform&#34;, &#34;config&#34;: &#34;standard&#34;, &#34;data_profile&#34;: {&#34;nulls&#34;: 0}, &#34;iam&#34;: &#34;reader&#34;, &#34;run_id&#34;: &#34;R0&#34;, &#34;schema&#34;: {&#34;parcel_id&#34;: &#34;integer&#34;}, &#34;sql&#34;: &#34;SELECT parcel_id FROM landing&#34;, &#34;status&#34;: &#34;success&#34;, &#34;timestamp&#34;: &#34;2026-12-01T09:00:00Z&#34;, &#34;upstream&#34;: [&#34;landing&#34;]}</p></article><article id="E-7a0b7bbfff29098243b6"><small>E-7a0b7bbfff29098243b6 / run_history.json#1</small>
+<p class="lines">{&#34;code_version&#34;: &#34;v5&#34;, &#34;component&#34;: &#34;normalize&#34;, &#34;component_type&#34;: &#34;transform&#34;, &#34;config&#34;: &#34;standard&#34;, &#34;data_profile&#34;: {&#34;nulls&#34;: 0}, &#34;iam&#34;: &#34;reader&#34;, &#34;run_id&#34;: &#34;R1&#34;, &#34;schema&#34;: {&#34;parcel_id&#34;: &#34;string&#34;}, &#34;sql&#34;: &#34;SELECT parcel_id FROM landing&#34;, &#34;status&#34;: &#34;failed&#34;, &#34;timestamp&#34;: &#34;2026-12-01T10:00:00Z&#34;, &#34;upstream&#34;: [&#34;landing&#34;]}</p></article><article id="E-a0321b3e8bdbccd5e9a4"><small>E-a0321b3e8bdbccd5e9a4 / logs/events.json#0</small>
+<p class="lines">{&#34;category&#34;: &#34;schema&#34;, &#34;component&#34;: &#34;normalize&#34;, &#34;level&#34;: &#34;error&#34;, &#34;message&#34;: &#34;Input field &lt;PERSON&gt; now has type string. Consumer requires integer.&#34;, &#34;run_id&#34;: &#34;R1&#34;, &#34;source_locator&#34;: &#34;logs/events.json#0&#34;, &#34;status&#34;: &#34;error&#34;, &#34;timestamp&#34;: &#34;2026-12-01T10:00:01+00:00&#34;}</p></article><article id="E-b9754d070e0b3c5a2608"><small>E-b9754d070e0b3c5a2608 / alert.json#0</small>
+<p class="lines">{&#34;category&#34;: &#34;freshness&#34;, &#34;component&#34;: &#34;shipments&#34;, &#34;delay_minutes&#34;: 48, &#34;status&#34;: &#34;firing&#34;, &#34;timestamp&#34;: &#34;2026-12-01T10:10:00Z&#34;, &#34;upstream&#34;: [&#34;normalize&#34;]}</p></article><article id="E-3e4bd2ca27a3292bef93"><small>E-3e4bd2ca27a3292bef93 / metrics.json#0</small>
+<p class="lines">{&#34;component&#34;: &#34;shipments&#34;, &#34;delay_minutes&#34;: 48, &#34;status&#34;: &#34;breached&#34;, &#34;timestamp&#34;: &#34;2026-12-01T10:09:00Z&#34;}</p></article><footer>qwen3:4b-instruct &middot; 4287 in / 132 out &middot; 7 reads
+<span>Full masked records and hashes in approval.json</span></footer>
+</main>
+</html>

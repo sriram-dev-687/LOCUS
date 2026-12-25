@@ -1,0 +1,1072 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.218,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 8.547
+      },
+      {
+        "step": "read",
+        "at_sec": 6.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-6b8d44f46f4d068d6bdb"
+        ],
+        "duration_sec": 6.079
+      },
+      {
+        "step": "read",
+        "at_sec": 6.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 6.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 6.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 6.375,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-4659758f8c284a72fb1c",
+          "E-86ee9e9456ad14c7003d",
+          "E-2e617a4a2ae9b806cb57",
+          "E-07f1c30399b5b7719294"
+        ],
+        "duration_sec": 0.078
+      },
+      {
+        "step": "read",
+        "at_sec": 6.375,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 8.75,
+        "tokens_in": 382,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-6b8d44f46f4d068d6bdb",
+          "E-4659758f8c284a72fb1c"
+        ],
+        "reference": "",
+        "choice": "auth",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 8.75,
+        "tokens_in": 382,
+        "tokens_out": 7,
+        "name": "auth",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 8.765,
+        "tokens_in": 382,
+        "tokens_out": 7,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "TLS alert certificate expired"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 2.0
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 8.765,
+        "tokens_in": 382,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "status_code:401|403",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "config_key_changed:binding",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:dns|expired|permission|denied",
+            "outcome": true,
+            "evidence": [
+              "E-4659758f8c284a72fb1c"
+            ]
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 10.765,
+        "tokens_in": 905,
+        "tokens_out": 21,
+        "role": "hypotheses",
+        "evidence": [
+          "E-4659758f8c284a72fb1c",
+          "E-6b8d44f46f4d068d6bdb"
+        ],
+        "reference": "",
+        "choice": "source",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 10.765,
+        "tokens_in": 905,
+        "tokens_out": 21,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "source"
+      },
+      {
+        "step": "checked",
+        "at_sec": 10.765,
+        "tokens_in": 905,
+        "tokens_out": 21,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The client certificate expired before the TLS handshake failed",
+            "status": "confirmed",
+            "predictions": [
+              "A dated local failure preceded the alert",
+              "The gateway rejected the same peer and certificate serial"
+            ],
+            "evidence": [
+              {
+                "id": "E-4659758f8c284a72fb1c",
+                "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+              },
+              {
+                "id": "E-86ee9e9456ad14c7003d",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L1\", \"status\": null, \"timestamp\": null}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent access change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The iam differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 10.765,
+        "tokens_in": 905,
+        "tokens_out": 21,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 10.765,
+        "tokens_in": 905,
+        "tokens_out": 21,
+        "duration_sec": 6.047
+      },
+      {
+        "step": "model",
+        "at_sec": 13.922,
+        "tokens_in": 1474,
+        "tokens_out": 56,
+        "role": "critic",
+        "evidence": [
+          "E-4659758f8c284a72fb1c",
+          "E-86ee9e9456ad14c7003d",
+          "E-6b8d44f46f4d068d6bdb"
+        ],
+        "reference": "E-4659758f8c284a72fb1c",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 16.812,
+        "tokens_in": 1889,
+        "tokens_out": 89,
+        "role": "diagnose",
+        "evidence": [
+          "E-4659758f8c284a72fb1c",
+          "E-86ee9e9456ad14c7003d"
+        ],
+        "reference": "E-4659758f8c284a72fb1c",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 16.812,
+        "tokens_in": 1889,
+        "tokens_out": 89,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 16.812,
+        "tokens_in": 1889,
+        "tokens_out": 89,
+        "duration_sec": 13.5
+      },
+      {
+        "step": "model",
+        "at_sec": 30.312,
+        "tokens_in": 2718,
+        "tokens_out": 129,
+        "role": "review_plan",
+        "evidence": [
+          "E-4659758f8c284a72fb1c",
+          "E-86ee9e9456ad14c7003d",
+          "E-6b8d44f46f4d068d6bdb"
+        ],
+        "reference": "E-4659758f8c284a72fb1c",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 30.312,
+        "tokens_in": 2718,
+        "tokens_out": 129,
+        "verdict": "aligned",
+        "reference": "E-4659758f8c284a72fb1c",
+        "evidence": [
+          "E-4659758f8c284a72fb1c",
+          "E-86ee9e9456ad14c7003d",
+          "E-6b8d44f46f4d068d6bdb"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 30.312,
+        "tokens_in": 2718,
+        "tokens_out": 129,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "amber-209",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "print_proxy reported authentication",
+        "where": "print_proxy",
+        "why": "The client certificate expired before the TLS handshake failed at print_proxy. Observed error: TLS alert certificate expired",
+        "recommended_change": "Review certificate renewal and verify the TLS handshake before resuming traffic.",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "auth",
+            "score": 3,
+            "evidence": [
+              "E-4659758f8c284a72fb1c",
+              "E-6b8d44f46f4d068d6bdb"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "auth",
+        "severity": "LOW",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 0. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-4659758f8c284a72fb1c",
+                "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+              },
+              {
+                "id": "E-6b8d44f46f4d068d6bdb",
+                "quote": "{\"category\": \"authentication\", \"component\": \"print_proxy\", \"message\": \"Label queue > 30. Other sites OK.\", \"status\": \"failed\", \"time\": \"2026-01-09T00:08:00Z\", \"timestamp\": \"2026-01-09T00:08:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "print_proxy",
+        "grouped_alerts": [
+          "E-6b8d44f46f4d068d6bdb"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The client certificate expired before the TLS handshake failed",
+            "status": "confirmed",
+            "predictions": [
+              "A dated local failure preceded the alert",
+              "The gateway rejected the same peer and certificate serial"
+            ],
+            "evidence": [
+              {
+                "id": "E-4659758f8c284a72fb1c",
+                "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+              },
+              {
+                "id": "E-86ee9e9456ad14c7003d",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L1\", \"status\": null, \"timestamp\": null}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent access change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The iam differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-01-09T00:05:12+00:00",
+            "component": "print_proxy",
+            "event": "error",
+            "evidence": "E-4659758f8c284a72fb1c"
+          },
+          {
+            "timestamp": "2026-01-09T00:08:00+00:00",
+            "component": "print_proxy",
+            "event": "failed",
+            "evidence": "E-6b8d44f46f4d068d6bdb"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": []
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "print_proxy reported authentication",
+        "cause": "The client certificate expired before the TLS handshake failed at print_proxy. Observed error: TLS alert certificate expired",
+        "causal_chain": [
+          {
+            "text": "print_proxy reported authentication",
+            "evidence": [
+              {
+                "id": "E-6b8d44f46f4d068d6bdb",
+                "quote": "{\"category\": \"authentication\", \"component\": \"print_proxy\", \"message\": \"Label queue > 30. Other sites OK.\", \"status\": \"failed\", \"time\": \"2026-01-09T00:08:00Z\", \"timestamp\": \"2026-01-09T00:08:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at print_proxy: TLS alert certificate expired",
+            "evidence": [
+              {
+                "id": "E-4659758f8c284a72fb1c",
+                "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The client certificate expired before the TLS handshake failed at print_proxy. Observed error: TLS alert certificate expired",
+            "evidence": [
+              {
+                "id": "E-4659758f8c284a72fb1c",
+                "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+              },
+              {
+                "id": "E-86ee9e9456ad14c7003d",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L1\", \"status\": null, \"timestamp\": null}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "print_proxy reported authentication",
+            "evidence": [
+              {
+                "id": "E-6b8d44f46f4d068d6bdb",
+                "quote": "{\"category\": \"authentication\", \"component\": \"print_proxy\", \"message\": \"Label queue > 30. Other sites OK.\", \"status\": \"failed\", \"time\": \"2026-01-09T00:08:00Z\", \"timestamp\": \"2026-01-09T00:08:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at print_proxy: TLS alert certificate expired",
+            "evidence": [
+              {
+                "id": "E-4659758f8c284a72fb1c",
+                "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The client certificate expired before the TLS handshake failed at print_proxy. Observed error: TLS alert certificate expired",
+            "evidence": [
+              {
+                "id": "E-4659758f8c284a72fb1c",
+                "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+              },
+              {
+                "id": "E-86ee9e9456ad14c7003d",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L1\", \"status\": null, \"timestamp\": null}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-6b8d44f46f4d068d6bdb",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"authentication\", \"component\": \"print_proxy\", \"message\": \"Label queue > 30. Other sites OK.\", \"status\": \"failed\", \"time\": \"2026-01-09T00:08:00Z\", \"timestamp\": \"2026-01-09T00:08:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:07.445068Z",
+          "hash": "912a0f71bf87fe9930125d3c46742f0a3c225d0b39985c1c9072d437b9a2a958"
+        },
+        {
+          "id": "E-4659758f8c284a72fb1c",
+          "source": "read_logs",
+          "locator": "logs/cert.json#0",
+          "excerpt": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:07.456065Z",
+          "hash": "39b864a63ab795d23e3f16f7898a80d8214dd31b758ea6effe5ab80db4ce2d14"
+        },
+        {
+          "id": "E-86ee9e9456ad14c7003d",
+          "source": "read_logs",
+          "locator": "logs/mtls.log#L1",
+          "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L1\", \"status\": null, \"timestamp\": null}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:07.479328Z",
+          "hash": "a9a92d7ea49b9d5278b501ae9ba55a95edbefe6b7dd102647a113225ae017fa9"
+        },
+        {
+          "id": "E-2e617a4a2ae9b806cb57",
+          "source": "read_logs",
+          "locator": "logs/mtls.log#L2",
+          "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:21 gateway: peer=preview_proxy accepted\", \"source_locator\": \"logs/mtls.log#L2\", \"status\": null, \"timestamp\": null}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:07.497860Z",
+          "hash": "871ed2de0b02bf450cd3300f11630b433950c7b558eabd6632e3fa8fcc96bd25"
+        },
+        {
+          "id": "E-07f1c30399b5b7719294",
+          "source": "read_logs",
+          "locator": "logs/mtls.log#L3",
+          "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:02:10 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L3\", \"status\": null, \"timestamp\": null}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:07.520858Z",
+          "hash": "fd3e54905683bfa3973f7fa4e06c6fd860281fb4c7b51167002b1c422731d755"
+        }
+      ],
+      "remediation": {
+        "type": "config change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Review certificate renewal and verify the TLS handshake before resuming traffic.",
+        "target": "print_proxy",
+        "risks": [
+          "Config change at print_proxy: A mismatched certificate chain can block valid peers or weaken identity checks."
+        ],
+        "impacted_components": [
+          "print_proxy"
+        ],
+        "validation_plan": [
+          "Prerequisite: Record the current state of print_proxy and a recovery copy before any manual trial for print_proxy.",
+          "Prerequisite: Confirm the expected peer, certificate validity window and approved trust chain.",
+          "After human review and approval: Test the proposed certificate in an isolated TLS handshake with positive and negative controls.",
+          "Accept only if the intended peer connects and an untrusted peer is rejected with verification enabled."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at print_proxy and isolate new output from print_proxy.",
+          "Withdraw the candidate certificate. Use only a still-valid approved identity; otherwise keep traffic on hold for the identity owner.",
+          "Verify the restored state against the saved copy before considering release. Escalate if print_proxy is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-4659758f8c284a72fb1c",
+            "E-86ee9e9456ad14c7003d",
+            "E-6b8d44f46f4d068d6bdb"
+          ],
+          "reference": "E-4659758f8c284a72fb1c",
+          "plan_digest": "2d0850bae2501dcd4244c0dc5e5102d986e03da3a4a01251ce69343e6a4f2966"
+        }
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 6.14100000000326,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 2718,
+        "tokens_out": 129,
+        "tool_calls": 6,
+        "duration_sec": 30.312,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "status_code:401|403",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "config_key_changed:binding",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:dns|expired|permission|denied",
+          "outcome": true,
+          "evidence": [
+            "E-4659758f8c284a72fb1c"
+          ]
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [],
+      "coverage": [
+        {
+          "component": "print_proxy",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-4659758f8c284a72fb1c",
+            "E-6b8d44f46f4d068d6bdb"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "certificate metadata",
+            "logs"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 171
+        },
+        {
+          "path": "logs/cert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 218
+        },
+        {
+          "path": "logs/mtls.log",
+          "type": "log",
+          "records": 3,
+          "status": "indexed",
+          "bytes": 233
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "57119daed0d8472628308c511fa9d0a7cbc6b64a7e104d222ddac21c07aa75e3",
+    "responses_digest": "b16428c93ae0ec78cbe095c41d2b350f3ba21e67110c6fb53f05884e73c140a5"
+  },
+  "responses": {
+    "9fb052856eaa628dbcd50acc5222117a83bb1dc8bf210f48df449ba44ed9ca03": {
+      "answer": {
+        "choice": "auth"
+      },
+      "role": "classify",
+      "inputs": 382,
+      "outputs": 7
+    },
+    "a4a2a57560cb94c185fbe28ca0c8591e12cc8e280fc3fd6261a8fb4060a5799e": {
+      "answer": {
+        "choice": "source"
+      },
+      "role": "hypotheses",
+      "inputs": 523,
+      "outputs": 14
+    },
+    "4daa1206535f4662c1efc3732705bcc053a71d709564aa957da7c91e3065fe42": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-4659758f8c284a72fb1c"
+      },
+      "role": "critic",
+      "inputs": 569,
+      "outputs": 35
+    },
+    "67c72ba3c03e2c879c5ca8dfb5f2e435cd5fd21cb7a334b8984a7ad383d4423c": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-4659758f8c284a72fb1c"
+      },
+      "role": "diagnose",
+      "inputs": 415,
+      "outputs": 33
+    },
+    "b431dbd425645cab5fc9111c00232327a154f6437232638757fba23ed350bbfc": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-4659758f8c284a72fb1c"
+      },
+      "role": "review_plan",
+      "inputs": 829,
+      "outputs": 40
+    }
+  },
+  "approval": {
+    "incident_id": "amber-209",
+    "revision": "f89ce34263326088c80e39dab56c4da03a536e20ab6522004ebaafe84273eb18",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "LOW",
+    "headline": "print_proxy reported authentication",
+    "cause": "The client certificate expired before the TLS handshake failed at print_proxy. Observed error: TLS alert certificate expired",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "config change",
+    "target": "print_proxy",
+    "before": "The client certificate expired before the TLS handshake failed at print_proxy. Observed error: TLS alert certificate expired",
+    "after": "Review certificate renewal and verify the TLS handshake before resuming traffic.",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Config change at print_proxy: A mismatched certificate chain can block valid peers or weaken identity checks.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Recovery at print_proxy could fail or introduce a regression.",
+        "mitigation": "Prerequisite: Record the current state of print_proxy and a recovery copy before any manual trial for print_proxy."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "print_proxy reported authentication"
+      ],
+      "potential": [],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {},
+    "validation": [
+      "Prerequisite: Record the current state of print_proxy and a recovery copy before any manual trial for print_proxy.",
+      "Prerequisite: Confirm the expected peer, certificate validity window and approved trust chain.",
+      "After human review and approval: Test the proposed certificate in an isolated TLS handshake with positive and negative controls.",
+      "Accept only if the intended peer connects and an untrusted peer is rejected with verification enabled."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at print_proxy and isolate new output from print_proxy.",
+      "Withdraw the candidate certificate. Use only a still-valid approved identity; otherwise keep traffic on hold for the identity owner.",
+      "Verify the restored state against the saved copy before considering release. Escalate if print_proxy is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for print_proxy and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at print_proxy",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "print_proxy in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "4 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-4659758f8c284a72fb1c",
+    "counterfactual": null,
+    "evidence": [
+      "E-4659758f8c284a72fb1c",
+      "E-86ee9e9456ad14c7003d",
+      "E-6b8d44f46f4d068d6bdb"
+    ],
+    "claims": [
+      {
+        "text": "print_proxy reported authentication",
+        "evidence": [
+          {
+            "id": "E-6b8d44f46f4d068d6bdb",
+            "quote": "{\"category\": \"authentication\", \"component\": \"print_proxy\", \"message\": \"Label queue > 30. Other sites OK.\", \"status\": \"failed\", \"time\": \"2026-01-09T00:08:00Z\", \"timestamp\": \"2026-01-09T00:08:00Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at print_proxy: TLS alert certificate expired",
+        "evidence": [
+          {
+            "id": "E-4659758f8c284a72fb1c",
+            "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "The client certificate expired before the TLS handshake failed at print_proxy. Observed error: TLS alert certificate expired",
+        "evidence": [
+          {
+            "id": "E-4659758f8c284a72fb1c",
+            "quote": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}"
+          },
+          {
+            "id": "E-86ee9e9456ad14c7003d",
+            "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L1\", \"status\": null, \"timestamp\": null}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-4659758f8c284a72fb1c",
+        "source": "read_logs",
+        "locator": "logs/cert.json#0",
+        "excerpt": "{\"client_cert\": {\"notAfter\": \"2026-01-08T23:59:59Z\", \"serial\": \"7C:1B\"}, \"component\": \"print_proxy\", \"message\": \"TLS alert certificate expired\", \"service\": \"print_proxy\", \"source_locator\": \"logs/cert.json#0\", \"status\": \"error\", \"time\": \"2026-01-09T00:05:12Z\", \"timestamp\": \"2026-01-09T00:05:12+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:07.456065Z",
+        "hash": "39b864a63ab795d23e3f16f7898a80d8214dd31b758ea6effe5ab80db4ce2d14"
+      },
+      {
+        "id": "E-86ee9e9456ad14c7003d",
+        "source": "read_logs",
+        "locator": "logs/mtls.log#L1",
+        "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"Jan 09 00:01:20 gateway: reject peer=print_proxy client certificate expired, serial 7C:1B\", \"source_locator\": \"logs/mtls.log#L1\", \"status\": null, \"timestamp\": null}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:07.479328Z",
+        "hash": "a9a92d7ea49b9d5278b501ae9ba55a95edbefe6b7dd102647a113225ae017fa9"
+      },
+      {
+        "id": "E-6b8d44f46f4d068d6bdb",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"authentication\", \"component\": \"print_proxy\", \"message\": \"Label queue > 30. Other sites OK.\", \"status\": \"failed\", \"time\": \"2026-01-09T00:08:00Z\", \"timestamp\": \"2026-01-09T00:08:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:07.445068Z",
+        "hash": "912a0f71bf87fe9930125d3c46742f0a3c225d0b39985c1c9072d437b9a2a958"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 6.14100000000326,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 2718,
+      "tokens_out": 129,
+      "tool_calls": 6,
+      "duration_sec": 30.312,
+      "seed": 42
+    }
+  }
+}

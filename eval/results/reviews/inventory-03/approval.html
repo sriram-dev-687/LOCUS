@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LOCUS | Engineering review | inventory-03</title>
+<style>
+:root{--ink:#152026;--muted:#475660;--orange:#ae430e;--hair:#d1d8db}
+*{box-sizing:border-box}
+body{background:#e9eef0;color:var(--ink);margin:0;font:16px/1.55 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{background:white;max-width:920px;margin:3vw auto;padding:5%;box-shadow:0 12px 60px #1424300c}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{border-bottom:3px solid var(--ink);padding-bottom:16px}
+header b{letter-spacing:.22em;font-size:21px}
+button{background:var(--ink);color:white;padding:.75em 1.3em;border:0;border-radius:4px;font:inherit;cursor:pointer}
+h1{font-size:2em;line-height:1.15;letter-spacing:-.035em;margin:.25em 0 .65em}
+h2{border-top:1px solid var(--hair);padding-top:.6em;margin:1.35em 0 .45em;line-height:1.25;font-size:1.28em;break-after:avoid}
+p,ol,ul{margin:.4em 0}ul,ol{padding-left:1.25em}
+aside{border-left:3px solid #ef702c;padding:.7em 1.2em;background:#fff6ef;margin-top:1em}
+small,footer,summary{color:var(--muted)}.tag,code,small{font: .8em/1.5 Consolas,monospace}
+.tag{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--orange);font-weight:bold;margin:2em 0 .4em}
+.lines{white-space:pre-wrap}details,li,aside,article{break-inside:avoid}
+article{margin:.8em 0 1.15em}summary{cursor:pointer}
+footer{border-top:1px solid var(--hair);padding:1em 0;margin-top:1.5em;font-size:.83em}
+@page{size:A4;margin:16mm}
+@media print{main,body{margin:0;padding:0;background:white;box-shadow:none;font-size:10pt}button{display:none}h2{margin-top:1em}.tag{margin-top:.7em}a{color:inherit}}
+</style>
+<main>
+<header><b>LOCUS</b> Engineering review <button onclick="window.print()">Print / Save PDF</button></header>
+<span class="tag">inventory-03 &nbsp; / &nbsp; LOW &nbsp; / &nbsp; conditional</span>
+<h1>wheel_inventory reported 1 of 127 jobs failed.</h1>
+<p><b>Diagnosis</b> &middot; At wheel_inventory, the failed run had no size input. SUM returned NULL, not a usable result.</p>
+<small>Evidence support 84% (heuristic, not a probability)</small>
+<aside>
+<b>Data correction &middot; wheel_inventory</b>
+<p class="lines">Hold the incomplete result. Confirm the size contract with the producer and obtain the missing values from an authoritative source. Do not substitute zero. Require the non-null count to equal the row count before relying on SUM.</p>
+<b>Not applied.</b> This sheet records advice only. A human decision never executes a change.
+</aside>
+<p><b>Awaiting human review.</b> Review the proposal in the live report.</p>
+<small>Package revision &nbsp; d1919a0adc1ae40d5052346c62c30d09982767c48fe627beefaba59a43fe2cce</small>
+<h2>01 &nbsp; Basis for the recommendation</h2>
+<p>At wheel_inventory, the failed run had no size input. SUM returned NULL, not a usable result.</p>
+<p><b>Contain the affected output at wheel_inventory.</b> Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved.</p><p><b>Observe without a change.</b> Avoids intervention risk but an ongoing failure may persist.</p><h2>02 &nbsp; Impact and exposure</h2>
+<b>Confirmed</b><ul><li>wheel_inventory reported 1 of 127 jobs failed.</li></ul><b>Unknown</b><ul><li>Customer count and financial impact are not established by this review.</li></ul><h2>03 &nbsp; Risks and safeguards</h2>
+<article><b>Data correction at wheel_inventory: A bulk correction can drop valid rows or introduce duplicate keys that distort downstream totals.</b><p>Incorrect results could be published more than once or omitted. Compare source and destination keys and repeat the isolated check; require zero extra or missing keys.</p><small>Likelihood: Unknown - no measured frequency</small></article><h2>04 &nbsp; Validation &middot; not performed</h2><ol><li>Prerequisite: Record the current state of wheel_inventory and a recovery copy before any manual trial for wheel_inventory.</li><li>Prerequisite: Identify the affected partition and failed quality rule. Preserve the original extract and obtain the authoritative source for that window.</li><li>After human review and approval: Compare a corrected copy with the source by key and rerun the failed rule in isolation.</li><li>Accept only if counts and key sets match the agreed source, null and duplicate checks pass and unaffected records are unchanged.</li></ol><h2>05 &nbsp; Rollback and recovery</h2><ol><li>If any check fails, stop the manual trial at wheel_inventory and isolate new output from wheel_inventory.</li><li>Quarantine the corrected copy, retain the original partition and compare its keys and counts with the preserved extract.</li><li>Verify the restored state against the saved copy before considering release. Escalate if wheel_inventory is still unhealthy.</li></ol><h2>06 &nbsp; Open conditions</h2><ol><li>Confirm ownership, a recoverable baseline for wheel_inventory and an isolated validation window.</li></ol><h2>Review checks</h2>
+<p><b>Diagnosis / supported</b> &middot; confirmed</p><p><b>Change target / matched</b> &middot; wheel_inventory in cited structured records.</p><p><b>Plan review / aligned</b> &middot; The model found the plan consistent with the observations. This is not a recovery test.</p><p><b>Acceptance tests / not run</b> &middot; 4 proposed checks. No production test was performed.</p><p><b>Recovery / conditional</b> &middot; Verify restore points and permissions before intervention.</p><h2>Cited observations</h2>
+<article id="E-33ce70569085555f83ab"><small>E-33ce70569085555f83ab / logs/queries.jsonl#23</small>
+<p class="lines">{&#34;component&#34;: &#34;wheel_inventory&#34;, &#34;duration_ns&#34;: 18100, &#34;input_fields&#34;: [&#34;hash&#34;, &#34;url&#34;], &#34;package&#34;: &#34;en-core-web-sm&#34;, &#34;run_id&#34;: &#34;6054dfb24cf94696a4b7670bf42db319&#34;, &#34;source_locator&#34;: &#34;logs/queries.jsonl#23&#34;, &#34;sql&#34;: &#34;SELECT COUNT(*) AS wheels, COUNT(size) AS sized, SUM(size) AS bytes\nFROM (SELECT json_extract(value, &#39;...</p></article><article id="E-765498190e2af9616108"><small>E-765498190e2af9616108 / run_history.json#23</small>
+<p class="lines">{&#34;component&#34;: &#34;wheel_inventory&#34;, &#34;data_profile&#34;: {&#34;bytes&#34;: null, &#34;sized&#34;: 0, &#34;wheels&#34;: 1}, &#34;package&#34;: &#34;en-core-web-sm&#34;, &#34;run_id&#34;: &#34;6054dfb24cf94696a4b7670bf42db319&#34;, &#34;status&#34;: &#34;failed&#34;, &#34;timestamp&#34;: &#34;2026-12-25T13:16:42.253646+00:00&#34;, &#34;version&#34;: &#34;3.8.0&#34;}</p></article><article id="E-1e148f47cacb3425e624"><small>E-1e148f47cacb3425e624 / alert.json#0</small>
+<p class="lines">{&#34;component&#34;: &#34;wheel_inventory&#34;, &#34;failed_jobs&#34;: 1, &#34;jobs&#34;: 127, &#34;source&#34;: &#34;uv.lock&#34;, &#34;source_sha256&#34;: &#34;[MASKED]&#34;, &#34;status&#34;: &#34;firing&#34;, &#34;timestamp&#34;: &#34;2026-12-25T13:16:42.263166+00:00&#34;}</p></article><footer>qwen3:4b-instruct &middot; 3589 in / 136 out &middot; 6 reads
+<span>Full masked records and hashes in approval.json</span></footer>
+</main>
+</html>

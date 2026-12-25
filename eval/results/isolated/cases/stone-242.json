@@ -1,0 +1,1068 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.156,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 13.641
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-f960a907586eac723be2"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-87ac83cd6e439fe1e5cd",
+          "E-f543e5004c48c435b165",
+          "E-c1632badcf5c10e9460b",
+          "E-fc93d827a84df4d2416b"
+        ],
+        "duration_sec": 0.079
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 13.797,
+        "tokens_in": 352,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-f960a907586eac723be2",
+          "E-fc93d827a84df4d2416b"
+        ],
+        "reference": "",
+        "choice": "api",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 13.797,
+        "tokens_in": 352,
+        "tokens_out": 7,
+        "name": "api",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 13.797,
+        "tokens_in": 352,
+        "tokens_out": 7,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "HTTP 410 Gone"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 1.469
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 13.797,
+        "tokens_in": 352,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "status_code:429",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:timeout|backoff|rate limit",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "config_key_changed:version",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 15.266,
+        "tokens_in": 846,
+        "tokens_out": 16,
+        "role": "hypotheses",
+        "evidence": [
+          "E-fc93d827a84df4d2416b",
+          "E-f960a907586eac723be2"
+        ],
+        "reference": "",
+        "choice": "source",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 15.266,
+        "tokens_in": 846,
+        "tokens_out": 16,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "source"
+      },
+      {
+        "step": "checked",
+        "at_sec": 15.266,
+        "tokens_in": 846,
+        "tokens_out": 16,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The provider retired the v1 endpoint (HTTP 410)",
+            "status": "confirmed",
+            "predictions": [
+              "A dated local failure preceded the alert",
+              "The access log records the same API version and status at the response time"
+            ],
+            "evidence": [
+              {
+                "id": "E-fc93d827a84df4d2416b",
+                "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              },
+              {
+                "id": "E-c1632badcf5c10e9460b",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 17ms\", \"source_locator\": \"logs/http.log#L3\", \"status\": null, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent api configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 15.266,
+        "tokens_in": 846,
+        "tokens_out": 16,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 15.266,
+        "tokens_in": 846,
+        "tokens_out": 16,
+        "duration_sec": 6.046
+      },
+      {
+        "step": "model",
+        "at_sec": 18.328,
+        "tokens_in": 1403,
+        "tokens_out": 50,
+        "role": "critic",
+        "evidence": [
+          "E-fc93d827a84df4d2416b",
+          "E-c1632badcf5c10e9460b",
+          "E-f960a907586eac723be2"
+        ],
+        "reference": "E-fc93d827a84df4d2416b",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 21.312,
+        "tokens_in": 1814,
+        "tokens_out": 82,
+        "role": "diagnose",
+        "evidence": [
+          "E-fc93d827a84df4d2416b",
+          "E-c1632badcf5c10e9460b"
+        ],
+        "reference": "E-fc93d827a84df4d2416b",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 21.312,
+        "tokens_in": 1814,
+        "tokens_out": 82,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 21.312,
+        "tokens_in": 1814,
+        "tokens_out": 82,
+        "duration_sec": 3.766
+      },
+      {
+        "step": "model",
+        "at_sec": 25.062,
+        "tokens_in": 2609,
+        "tokens_out": 121,
+        "role": "review_plan",
+        "evidence": [
+          "E-fc93d827a84df4d2416b",
+          "E-c1632badcf5c10e9460b",
+          "E-f960a907586eac723be2"
+        ],
+        "reference": "E-fc93d827a84df4d2416b",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 25.078,
+        "tokens_in": 2609,
+        "tokens_out": 121,
+        "verdict": "aligned",
+        "reference": "E-fc93d827a84df4d2416b",
+        "evidence": [
+          "E-fc93d827a84df4d2416b",
+          "E-c1632badcf5c10e9460b",
+          "E-f960a907586eac723be2"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 25.078,
+        "tokens_in": 2609,
+        "tokens_out": 121,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "stone-242",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "pickup_client reported api",
+        "where": "pickup_client",
+        "why": "The provider retired the v1 endpoint (HTTP 410) at pickup_client. Observed error: HTTP 410 Gone",
+        "recommended_change": "Check the replacement API contract and validate the client migration.",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "api",
+            "score": 3,
+            "evidence": [
+              "E-fc93d827a84df4d2416b",
+              "E-f960a907586eac723be2"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "api",
+        "severity": "LOW",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 0. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-fc93d827a84df4d2416b",
+                "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              },
+              {
+                "id": "E-f960a907586eac723be2",
+                "quote": "{\"category\": \"api\", \"component\": \"pickup_client\", \"status\": \"failed\", \"symptom\": \"4xx responses\", \"time\": \"2026-04-01T00:04:44Z\", \"timestamp\": \"2026-04-01T00:04:44Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "pickup_client",
+        "grouped_alerts": [
+          "E-f960a907586eac723be2"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The provider retired the v1 endpoint (HTTP 410)",
+            "status": "confirmed",
+            "predictions": [
+              "A dated local failure preceded the alert",
+              "The access log records the same API version and status at the response time"
+            ],
+            "evidence": [
+              {
+                "id": "E-fc93d827a84df4d2416b",
+                "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              },
+              {
+                "id": "E-c1632badcf5c10e9460b",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 17ms\", \"source_locator\": \"logs/http.log#L3\", \"status\": null, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent api configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-04-01T00:01:10+00:00",
+            "component": "pickup_client",
+            "event": "failed",
+            "evidence": "E-fc93d827a84df4d2416b"
+          },
+          {
+            "timestamp": "2026-04-01T00:04:44+00:00",
+            "component": "pickup_client",
+            "event": "failed",
+            "evidence": "E-f960a907586eac723be2"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": []
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "pickup_client reported api",
+        "cause": "The provider retired the v1 endpoint (HTTP 410) at pickup_client. Observed error: HTTP 410 Gone",
+        "causal_chain": [
+          {
+            "text": "pickup_client reported api",
+            "evidence": [
+              {
+                "id": "E-f960a907586eac723be2",
+                "quote": "{\"category\": \"api\", \"component\": \"pickup_client\", \"status\": \"failed\", \"symptom\": \"4xx responses\", \"time\": \"2026-04-01T00:04:44Z\", \"timestamp\": \"2026-04-01T00:04:44Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at pickup_client: HTTP 410 Gone",
+            "evidence": [
+              {
+                "id": "E-fc93d827a84df4d2416b",
+                "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The provider retired the v1 endpoint (HTTP 410) at pickup_client. Observed error: HTTP 410 Gone",
+            "evidence": [
+              {
+                "id": "E-fc93d827a84df4d2416b",
+                "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              },
+              {
+                "id": "E-c1632badcf5c10e9460b",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 17ms\", \"source_locator\": \"logs/http.log#L3\", \"status\": null, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "pickup_client reported api",
+            "evidence": [
+              {
+                "id": "E-f960a907586eac723be2",
+                "quote": "{\"category\": \"api\", \"component\": \"pickup_client\", \"status\": \"failed\", \"symptom\": \"4xx responses\", \"time\": \"2026-04-01T00:04:44Z\", \"timestamp\": \"2026-04-01T00:04:44Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at pickup_client: HTTP 410 Gone",
+            "evidence": [
+              {
+                "id": "E-fc93d827a84df4d2416b",
+                "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The provider retired the v1 endpoint (HTTP 410) at pickup_client. Observed error: HTTP 410 Gone",
+            "evidence": [
+              {
+                "id": "E-fc93d827a84df4d2416b",
+                "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              },
+              {
+                "id": "E-c1632badcf5c10e9460b",
+                "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 17ms\", \"source_locator\": \"logs/http.log#L3\", \"status\": null, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-f960a907586eac723be2",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"api\", \"component\": \"pickup_client\", \"status\": \"failed\", \"symptom\": \"4xx responses\", \"time\": \"2026-04-01T00:04:44Z\", \"timestamp\": \"2026-04-01T00:04:44Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:22.088837Z",
+          "hash": "b9b31f4428ddfbf1830492bda60f235e78cb6ee4aa3594f58af6f2349b82745d"
+        },
+        {
+          "id": "E-87ac83cd6e439fe1e5cd",
+          "source": "read_logs",
+          "locator": "logs/http.log#L1",
+          "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 200 51ms\", \"source_locator\": \"logs/http.log#L1\", \"status\": null, \"timestamp\": \"2026-03-31T23:59:55+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:22.104915Z",
+          "hash": "db8f25dbdd8ed05a1c2f40b8d11c7da795498767cd1427c39daf5aa2edff6823"
+        },
+        {
+          "id": "E-f543e5004c48c435b165",
+          "source": "read_logs",
+          "locator": "logs/http.log#L2",
+          "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 14ms\", \"source_locator\": \"logs/http.log#L2\", \"status\": null, \"timestamp\": \"2026-04-01T00:00:10+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:22.122916Z",
+          "hash": "f3de3a5c6d981c36bcf9c0f0d2215637f3e5d3a39665acc5ff4346ee0ee37794"
+        },
+        {
+          "id": "E-c1632badcf5c10e9460b",
+          "source": "read_logs",
+          "locator": "logs/http.log#L3",
+          "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 17ms\", \"source_locator\": \"logs/http.log#L3\", \"status\": null, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:22.135672Z",
+          "hash": "0ad5b5cd8dc1cd6d50075015df48bae3d62ceff38f74aa25a3a053de20d4bc74"
+        },
+        {
+          "id": "E-fc93d827a84df4d2416b",
+          "source": "read_logs",
+          "locator": "logs/partner.json#0",
+          "excerpt": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:22.159720Z",
+          "hash": "bdf134e4e86263b75a487cff47b092d4315f8f12995c95d9975891b334f1053e"
+        }
+      ],
+      "remediation": {
+        "type": "code change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Check the replacement API contract and validate the client migration.",
+        "target": "pickup_client",
+        "risks": [
+          "Code change at pickup_client: A client migration can misinterpret responses or duplicate requests."
+        ],
+        "impacted_components": [
+          "pickup_client"
+        ],
+        "validation_plan": [
+          "Prerequisite: Record the current state of pickup_client and a recovery copy before any manual trial for pickup_client.",
+          "Prerequisite: Confirm the supported endpoint, version and request/response contract with the provider.",
+          "After human review and approval: Exercise the proposed client against contract fixtures in isolation.",
+          "Accept only if all required fields and status codes match the supported contract and no requests reach a retired route."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at pickup_client and isolate new output from pickup_client.",
+          "Restore the saved client build but keep traffic off unsupported routes.",
+          "Verify the restored state against the saved copy before considering release. Escalate if pickup_client is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-fc93d827a84df4d2416b",
+            "E-c1632badcf5c10e9460b",
+            "E-f960a907586eac723be2"
+          ],
+          "reference": "E-fc93d827a84df4d2416b",
+          "plan_digest": "baa2d4f305f8a5b1849e79089011f8cab09144a71cf153e98095a39d23279db3"
+        }
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.09399999998277053,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 2609,
+        "tokens_out": 121,
+        "tool_calls": 6,
+        "duration_sec": 25.078,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "status_code:429",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:timeout|backoff|rate limit",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "config_key_changed:version",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [],
+      "coverage": [
+        {
+          "component": "pickup_client",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-fc93d827a84df4d2416b",
+            "E-f960a907586eac723be2"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "logs",
+            "provider response"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 142
+        },
+        {
+          "path": "logs/http.log",
+          "type": "log",
+          "records": 3,
+          "status": "indexed",
+          "bytes": 138
+        },
+        {
+          "path": "logs/partner.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 229
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "934091153a0b89109f7d8f0420273275e0fb174b6f641972ca2739fc2a50ac25",
+    "responses_digest": "b55ceed074790e47b5789323d5ac35f3364fa6f47eef0c7d04ba2f507366fa59"
+  },
+  "responses": {
+    "0cbe0c89ddda4099d06419fc5df6660e75dbbfae72b386d9f5de82e6d5a240bd": {
+      "answer": {
+        "choice": "api"
+      },
+      "role": "classify",
+      "inputs": 352,
+      "outputs": 7
+    },
+    "26f473c217df06eb12666922621943ebc22fd395e52def1d7a4a54acf3dde50a": {
+      "answer": {
+        "choice": "source"
+      },
+      "role": "hypotheses",
+      "inputs": 494,
+      "outputs": 9
+    },
+    "2516ce3a910a6b41b1fa2f3f29b011a5110c1f3e5b2824681486e802bf3008ec": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-fc93d827a84df4d2416b"
+      },
+      "role": "critic",
+      "inputs": 557,
+      "outputs": 34
+    },
+    "9175763c23de42b974b2c1d806a4725f8d6fd0a5caa5799a5e40a1f4bcbb2b64": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-fc93d827a84df4d2416b"
+      },
+      "role": "diagnose",
+      "inputs": 411,
+      "outputs": 32
+    },
+    "84393a3040c9ca7b6945a35fe3b38057076a79008ab8b66abcf04e4c8c7f7be6": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-fc93d827a84df4d2416b"
+      },
+      "role": "review_plan",
+      "inputs": 795,
+      "outputs": 39
+    }
+  },
+  "approval": {
+    "incident_id": "stone-242",
+    "revision": "ff141f2b37c06fd855a4c22946f61ae683e88687501dc16b04ee4a2f95e2b3da",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "LOW",
+    "headline": "pickup_client reported api",
+    "cause": "The provider retired the v1 endpoint (HTTP 410) at pickup_client. Observed error: HTTP 410 Gone",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "code change",
+    "target": "pickup_client",
+    "before": "The provider retired the v1 endpoint (HTTP 410) at pickup_client. Observed error: HTTP 410 Gone",
+    "after": "Check the replacement API contract and validate the client migration.",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Code change at pickup_client: A client migration can misinterpret responses or duplicate requests.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Incorrect results could be published more than once or omitted.",
+        "mitigation": "Compare source and destination keys and repeat the isolated check; require zero extra or missing keys."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "pickup_client reported api"
+      ],
+      "potential": [],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {},
+    "validation": [
+      "Prerequisite: Record the current state of pickup_client and a recovery copy before any manual trial for pickup_client.",
+      "Prerequisite: Confirm the supported endpoint, version and request/response contract with the provider.",
+      "After human review and approval: Exercise the proposed client against contract fixtures in isolation.",
+      "Accept only if all required fields and status codes match the supported contract and no requests reach a retired route."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at pickup_client and isolate new output from pickup_client.",
+      "Restore the saved client build but keep traffic off unsupported routes.",
+      "Verify the restored state against the saved copy before considering release. Escalate if pickup_client is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for pickup_client and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at pickup_client",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "pickup_client in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "4 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-fc93d827a84df4d2416b",
+    "counterfactual": null,
+    "evidence": [
+      "E-fc93d827a84df4d2416b",
+      "E-c1632badcf5c10e9460b",
+      "E-f960a907586eac723be2"
+    ],
+    "claims": [
+      {
+        "text": "pickup_client reported api",
+        "evidence": [
+          {
+            "id": "E-f960a907586eac723be2",
+            "quote": "{\"category\": \"api\", \"component\": \"pickup_client\", \"status\": \"failed\", \"symptom\": \"4xx responses\", \"time\": \"2026-04-01T00:04:44Z\", \"timestamp\": \"2026-04-01T00:04:44Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at pickup_client: HTTP 410 Gone",
+        "evidence": [
+          {
+            "id": "E-fc93d827a84df4d2416b",
+            "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "The provider retired the v1 endpoint (HTTP 410) at pickup_client. Observed error: HTTP 410 Gone",
+        "evidence": [
+          {
+            "id": "E-fc93d827a84df4d2416b",
+            "quote": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+          },
+          {
+            "id": "E-c1632badcf5c10e9460b",
+            "quote": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 17ms\", \"source_locator\": \"logs/http.log#L3\", \"status\": null, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-fc93d827a84df4d2416b",
+        "source": "read_logs",
+        "locator": "logs/partner.json#0",
+        "excerpt": "{\"body\": {\"detail\": \"v1 retired on April 1 UTC, use /v2/pickups\", \"reason\": \"END_OF_LIFE\"}, \"component\": \"pickup_client\", \"message\": \"HTTP 410 Gone\", \"service\": \"pickup_client\", \"source_locator\": \"logs/partner.json#0\", \"status\": \"failed\", \"status_code\": 410, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:25:22.159720Z",
+        "hash": "bdf134e4e86263b75a487cff47b092d4315f8f12995c95d9975891b334f1053e"
+      },
+      {
+        "id": "E-c1632badcf5c10e9460b",
+        "source": "read_logs",
+        "locator": "logs/http.log#L3",
+        "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": null, \"message\": \"GET /v1/pickups 410 17ms\", \"source_locator\": \"logs/http.log#L3\", \"status\": null, \"timestamp\": \"2026-04-01T00:01:10+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:25:22.135672Z",
+        "hash": "0ad5b5cd8dc1cd6d50075015df48bae3d62ceff38f74aa25a3a053de20d4bc74"
+      },
+      {
+        "id": "E-f960a907586eac723be2",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"api\", \"component\": \"pickup_client\", \"status\": \"failed\", \"symptom\": \"4xx responses\", \"time\": \"2026-04-01T00:04:44Z\", \"timestamp\": \"2026-04-01T00:04:44Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:25:22.088837Z",
+        "hash": "b9b31f4428ddfbf1830492bda60f235e78cb6ee4aa3594f58af6f2349b82745d"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.09399999998277053,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 2609,
+      "tokens_out": 121,
+      "tool_calls": 6,
+      "duration_sec": 25.078,
+      "seed": 42
+    }
+  }
+}

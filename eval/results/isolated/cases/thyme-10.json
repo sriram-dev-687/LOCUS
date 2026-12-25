@@ -1,0 +1,1399 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.265,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 5.953
+      },
+      {
+        "step": "read",
+        "at_sec": 0.328,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-ba69f4643a4f89f1fcdf"
+        ],
+        "duration_sec": 0.063
+      },
+      {
+        "step": "read",
+        "at_sec": 0.328,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [
+          "E-3875261194809f3144c2",
+          "E-8dd9769e14ffbac1f400"
+        ],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.359,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [
+          "E-258a27e4c390b5c4365d",
+          "E-b6cda8b3e9d6e195f845"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.39,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [
+          "E-7b07638e452b1d200c56"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.437,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-2da71fafd7b734565869",
+          "E-2a706ea0400cde12ef69"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.437,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 6.218,
+        "tokens_in": 680,
+        "tokens_out": 10,
+        "role": "classify",
+        "evidence": [
+          "E-ba69f4643a4f89f1fcdf",
+          "E-b6cda8b3e9d6e195f845",
+          "E-7b07638e452b1d200c56",
+          "E-2da71fafd7b734565869",
+          "E-2a706ea0400cde12ef69"
+        ],
+        "reference": "",
+        "choice": "infra",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 6.218,
+        "tokens_in": 680,
+        "tokens_out": 10,
+        "name": "infra",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 6.218,
+        "tokens_in": 680,
+        "tokens_out": 10,
+        "diff": {
+          "config": [
+            {
+              "memory": "1024Mi"
+            },
+            {
+              "memory": "512Mi"
+            }
+          ],
+          "schema": [
+            {
+              "lane": "int"
+            },
+            {
+              "lane": "int"
+            }
+          ],
+          "code_version": [
+            "2.11",
+            "2.11"
+          ],
+          "iam": [
+            [
+              "queue.read"
+            ],
+            [
+              "queue.read"
+            ]
+          ],
+          "data_profile": [
+            {
+              "messages": 4518
+            },
+            {
+              "messages": 4518
+            }
+          ],
+          "log_templates": [
+            [
+              "batch acknowledged"
+            ],
+            [
+              "OOMKilled"
+            ]
+          ]
+        },
+        "templates": {
+          "s18": [
+            "Back-off restarting failed container",
+            "container terminated OOMKilled (exit 137)"
+          ]
+        },
+        "new_log_templates": [
+          "OOMKilled"
+        ],
+        "iteration": 0,
+        "duration_sec": 2.344
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 6.218,
+        "tokens_in": 680,
+        "tokens_out": 10,
+        "results": [
+          {
+            "predicate": "config_key_changed:*",
+            "outcome": true,
+            "evidence": [
+              "E-258a27e4c390b5c4365d",
+              "E-b6cda8b3e9d6e195f845"
+            ]
+          },
+          {
+            "predicate": "metric_threshold:memory_percent>90",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_threshold:disk_percent>90",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_trend:replicas:down",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 8.562,
+        "tokens_in": 1625,
+        "tokens_out": 24,
+        "role": "hypotheses",
+        "evidence": [
+          "E-b6cda8b3e9d6e195f845",
+          "E-ba69f4643a4f89f1fcdf",
+          "E-8dd9769e14ffbac1f400",
+          "E-2a706ea0400cde12ef69",
+          "E-258a27e4c390b5c4365d",
+          "E-7b07638e452b1d200c56"
+        ],
+        "reference": "",
+        "choice": "change",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 8.562,
+        "tokens_in": 1625,
+        "tokens_out": 24,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "change"
+      },
+      {
+        "step": "checked",
+        "at_sec": 8.562,
+        "tokens_in": 1625,
+        "tokens_out": 24,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent infra configuration change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-7b07638e452b1d200c56",
+                "quote": "{\"component\": \"sort_worker\", \"kind\": \"config\", \"message\": \"halve container memory limits for night shift\", \"target\": \"deploy/values.yml\", \"timestamp\": \"2026-03-14T01:20:00Z\"}"
+              },
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 8.562,
+        "tokens_in": 1625,
+        "tokens_out": 24,
+        "ids": [
+          "source",
+          "defect"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 8.562,
+        "tokens_in": 1625,
+        "tokens_out": 24,
+        "duration_sec": 6.719
+      },
+      {
+        "step": "model",
+        "at_sec": 11.687,
+        "tokens_in": 2416,
+        "tokens_out": 58,
+        "role": "critic",
+        "evidence": [
+          "E-7b07638e452b1d200c56",
+          "E-258a27e4c390b5c4365d",
+          "E-b6cda8b3e9d6e195f845",
+          "E-2da71fafd7b734565869"
+        ],
+        "reference": "E-b6cda8b3e9d6e195f845",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 15.281,
+        "tokens_in": 3099,
+        "tokens_out": 92,
+        "role": "diagnose",
+        "evidence": [
+          "E-7b07638e452b1d200c56",
+          "E-258a27e4c390b5c4365d",
+          "E-b6cda8b3e9d6e195f845",
+          "E-2da71fafd7b734565869"
+        ],
+        "reference": "E-7b07638e452b1d200c56",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 15.281,
+        "tokens_in": 3099,
+        "tokens_out": 92,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 15.281,
+        "tokens_in": 3099,
+        "tokens_out": 92,
+        "duration_sec": 4.859
+      },
+      {
+        "step": "model",
+        "at_sec": 20.14,
+        "tokens_in": 4292,
+        "tokens_out": 133,
+        "role": "review_plan",
+        "evidence": [
+          "E-258a27e4c390b5c4365d",
+          "E-b6cda8b3e9d6e195f845",
+          "E-7b07638e452b1d200c56",
+          "E-2da71fafd7b734565869",
+          "E-ba69f4643a4f89f1fcdf"
+        ],
+        "reference": "E-258a27e4c390b5c4365d",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 20.14,
+        "tokens_in": 4292,
+        "tokens_out": 133,
+        "verdict": "aligned",
+        "reference": "E-258a27e4c390b5c4365d",
+        "evidence": [
+          "E-258a27e4c390b5c4365d",
+          "E-b6cda8b3e9d6e195f845",
+          "E-7b07638e452b1d200c56",
+          "E-2da71fafd7b734565869",
+          "E-ba69f4643a4f89f1fcdf"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 20.14,
+        "tokens_in": 4292,
+        "tokens_out": 133,
+        "duration_sec": 0.016
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "thyme-10",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "lane_assign reported infrastructure",
+        "where": "sort_worker",
+        "why": "A recent infra configuration change introduced a regression at sort_worker. Changed fields include config. config.memory from 1024Mi to 512Mi. Observed error: container terminated OOMKilled (exit 137)",
+        "recommended_change": "Restore the last healthy resource allocation at deploy/values.yml. Restore config.memory from 512Mi to 1024Mi",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "api",
+            "score": 5,
+            "evidence": [
+              "E-7b07638e452b1d200c56",
+              "E-258a27e4c390b5c4365d",
+              "E-b6cda8b3e9d6e195f845"
+            ]
+          },
+          {
+            "class": "gcp",
+            "score": 5,
+            "evidence": [
+              "E-7b07638e452b1d200c56",
+              "E-258a27e4c390b5c4365d",
+              "E-b6cda8b3e9d6e195f845"
+            ]
+          },
+          {
+            "class": "infra",
+            "score": 5,
+            "evidence": [
+              "E-7b07638e452b1d200c56",
+              "E-258a27e4c390b5c4365d",
+              "E-b6cda8b3e9d6e195f845"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "infra",
+        "severity": "MEDIUM",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-3875261194809f3144c2",
+                "quote": "{\"component\": \"sort_worker\", \"time\": \"2026-03-14T01:01:30Z\", \"timestamp\": \"2026-03-14T01:01:30Z\", \"working_set_mib\": 782}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              },
+              {
+                "id": "E-8dd9769e14ffbac1f400",
+                "quote": "{\"anomaly\": true, \"component\": \"sort_worker\", \"time\": \"2026-03-14T02:01:57Z\", \"timestamp\": \"2026-03-14T02:01:57Z\", \"working_set_mib\": 512}"
+              },
+              {
+                "id": "E-ba69f4643a4f89f1fcdf",
+                "quote": "{\"category\": \"infrastructure\", \"component\": \"lane_assign\", \"message\": \"no worker lease\", \"status\": \"firing\", \"timestamp\": \"2026-03-14T02:06:44Z\", \"upstream\": [\"sort_worker\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "sort_worker",
+        "grouped_alerts": [
+          "E-ba69f4643a4f89f1fcdf"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent infra configuration change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-7b07638e452b1d200c56",
+                "quote": "{\"component\": \"sort_worker\", \"kind\": \"config\", \"message\": \"halve container memory limits for night shift\", \"target\": \"deploy/values.yml\", \"timestamp\": \"2026-03-14T01:20:00Z\"}"
+              },
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-03-14T01:00:00+00:00",
+            "component": "sort_worker",
+            "event": "success",
+            "evidence": "E-258a27e4c390b5c4365d"
+          },
+          {
+            "timestamp": "2026-03-14T01:01:30+00:00",
+            "component": "sort_worker",
+            "event": "get_metrics",
+            "evidence": "E-3875261194809f3144c2"
+          },
+          {
+            "timestamp": "2026-03-14T01:20:00+00:00",
+            "component": "sort_worker",
+            "event": "list_changes",
+            "evidence": "E-7b07638e452b1d200c56"
+          },
+          {
+            "timestamp": "2026-03-14T02:00:00+00:00",
+            "component": "sort_worker",
+            "event": "failed",
+            "evidence": "E-b6cda8b3e9d6e195f845"
+          },
+          {
+            "timestamp": "2026-03-14T02:01:57+00:00",
+            "component": "sort_worker",
+            "event": "get_metrics",
+            "evidence": "E-8dd9769e14ffbac1f400"
+          },
+          {
+            "timestamp": "2026-03-14T02:01:58+00:00",
+            "component": "sort_worker",
+            "event": "failed",
+            "evidence": "E-2da71fafd7b734565869"
+          },
+          {
+            "timestamp": "2026-03-14T02:04:32+00:00",
+            "component": "sort_worker",
+            "event": "error",
+            "evidence": "E-2a706ea0400cde12ef69"
+          },
+          {
+            "timestamp": "2026-03-14T02:06:44+00:00",
+            "component": "lane_assign",
+            "event": "firing",
+            "evidence": "E-ba69f4643a4f89f1fcdf"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "lane_assign"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": [
+          "OOMKilled"
+        ]
+      },
+      "root_cause": {
+        "symptom": "lane_assign reported infrastructure",
+        "cause": "A recent infra configuration change introduced a regression at sort_worker. Changed fields include config. config.memory from 1024Mi to 512Mi. Observed error: container terminated OOMKilled (exit 137)",
+        "causal_chain": [
+          {
+            "text": "lane_assign reported infrastructure",
+            "evidence": [
+              {
+                "id": "E-ba69f4643a4f89f1fcdf",
+                "quote": "{\"category\": \"infrastructure\", \"component\": \"lane_assign\", \"message\": \"no worker lease\", \"status\": \"firing\", \"timestamp\": \"2026-03-14T02:06:44Z\", \"upstream\": [\"sort_worker\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at sort_worker: container terminated OOMKilled (exit 137)",
+            "evidence": [
+              {
+                "id": "E-2da71fafd7b734565869",
+                "quote": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent infra configuration change introduced a regression at sort_worker. Changed fields include config. config.memory from 1024Mi to 512Mi. Observed error: container terminated OOMKilled (exit 137)",
+            "evidence": [
+              {
+                "id": "E-7b07638e452b1d200c56",
+                "quote": "{\"component\": \"sort_worker\", \"kind\": \"config\", \"message\": \"halve container memory limits for night shift\", \"target\": \"deploy/values.yml\", \"timestamp\": \"2026-03-14T01:20:00Z\"}"
+              },
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              },
+              {
+                "id": "E-2da71fafd7b734565869",
+                "quote": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "lane_assign reported infrastructure",
+            "evidence": [
+              {
+                "id": "E-ba69f4643a4f89f1fcdf",
+                "quote": "{\"category\": \"infrastructure\", \"component\": \"lane_assign\", \"message\": \"no worker lease\", \"status\": \"firing\", \"timestamp\": \"2026-03-14T02:06:44Z\", \"upstream\": [\"sort_worker\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at sort_worker: container terminated OOMKilled (exit 137)",
+            "evidence": [
+              {
+                "id": "E-2da71fafd7b734565869",
+                "quote": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent infra configuration change introduced a regression at sort_worker. Changed fields include config. config.memory from 1024Mi to 512Mi. Observed error: container terminated OOMKilled (exit 137)",
+            "evidence": [
+              {
+                "id": "E-7b07638e452b1d200c56",
+                "quote": "{\"component\": \"sort_worker\", \"kind\": \"config\", \"message\": \"halve container memory limits for night shift\", \"target\": \"deploy/values.yml\", \"timestamp\": \"2026-03-14T01:20:00Z\"}"
+              },
+              {
+                "id": "E-258a27e4c390b5c4365d",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b6cda8b3e9d6e195f845",
+                "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+              },
+              {
+                "id": "E-2da71fafd7b734565869",
+                "quote": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-ba69f4643a4f89f1fcdf",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"infrastructure\", \"component\": \"lane_assign\", \"message\": \"no worker lease\", \"status\": \"firing\", \"timestamp\": \"2026-03-14T02:06:44Z\", \"upstream\": [\"sort_worker\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.319388Z",
+          "hash": "9872dc1ca93241030ba3bfac00821c96dacd9db6d5fa0780c361aaac6cfce6f0"
+        },
+        {
+          "id": "E-3875261194809f3144c2",
+          "source": "get_metrics",
+          "locator": "metrics.json#0",
+          "excerpt": "{\"component\": \"sort_worker\", \"time\": \"2026-03-14T01:01:30Z\", \"timestamp\": \"2026-03-14T01:01:30Z\", \"working_set_mib\": 782}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.321388Z",
+          "hash": "b7cfde4b14e6fbd40a1b34368ee196b58e775b1db9be136be96beea06a759a15"
+        },
+        {
+          "id": "E-8dd9769e14ffbac1f400",
+          "source": "get_metrics",
+          "locator": "metrics.json#1",
+          "excerpt": "{\"anomaly\": true, \"component\": \"sort_worker\", \"time\": \"2026-03-14T02:01:57Z\", \"timestamp\": \"2026-03-14T02:01:57Z\", \"working_set_mib\": 512}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.324389Z",
+          "hash": "f4d9d86ba521dc4349780c9f78135f3a419484705f43b3098b0c56fa765896a8"
+        },
+        {
+          "id": "E-258a27e4c390b5c4365d",
+          "source": "get_run_history",
+          "locator": "run_history.json#0",
+          "excerpt": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.350715Z",
+          "hash": "945ed0f0d1081965c62089b019d4b8adb0582a47d70308677776fb3c72dab410"
+        },
+        {
+          "id": "E-b6cda8b3e9d6e195f845",
+          "source": "get_run_history",
+          "locator": "run_history.json#1",
+          "excerpt": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.356712Z",
+          "hash": "c729d3e0a409b9504e65163b7cc3ba0cd3e722f443c42200ae86eb2bea8746da"
+        },
+        {
+          "id": "E-7b07638e452b1d200c56",
+          "source": "list_changes",
+          "locator": "change_history.json#0",
+          "excerpt": "{\"component\": \"sort_worker\", \"kind\": \"config\", \"message\": \"halve container memory limits for night shift\", \"target\": \"deploy/values.yml\", \"timestamp\": \"2026-03-14T01:20:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.384864Z",
+          "hash": "b0750fa6c559d0bbb5056a4653254dedade92c6751b1de1ec898ddab61f50515"
+        },
+        {
+          "id": "E-2da71fafd7b734565869",
+          "source": "read_logs",
+          "locator": "logs/pods.jsonl#0",
+          "excerpt": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.407238Z",
+          "hash": "29914dc41947f614ddf0a6e5a03f1de7393e5fab7e2a2f6b0165050b58d705a6"
+        },
+        {
+          "id": "E-2a706ea0400cde12ef69",
+          "source": "read_logs",
+          "locator": "logs/pods.jsonl#1",
+          "excerpt": "{\"component\": \"sort_worker\", \"level\": \"error\", \"message\": \"Back-off restarting failed container\", \"source_locator\": \"logs/pods.jsonl#1\", \"status\": \"error\", \"timestamp\": \"2026-03-14T02:04:32+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:10.425015Z",
+          "hash": "f7a635bb7c20b461b2200b7537c8eff485655d3fb16d220a1c41eb39578e5bf9"
+        }
+      ],
+      "remediation": {
+        "type": "infra change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Restore the last healthy resource allocation at deploy/values.yml. Restore config.memory from 512Mi to 1024Mi",
+        "target": "deploy/values.yml",
+        "risks": [
+          "Infra change at deploy/values.yml: Increasing one allocation can starve other workloads; reducing it can cause timeouts or incomplete writes.",
+          "Unverified output from sort_worker could affect lane_assign."
+        ],
+        "impacted_components": [
+          "sort_worker",
+          "lane_assign"
+        ],
+        "validation_plan": [
+          "Prerequisite: Review the observed differences at sort_worker: config.memory from 1024Mi to 512Mi. Confirm relevance before treating any prior value as a recovery target.",
+          "Prerequisite: Record the current state of deploy/values.yml and a recovery copy before any manual trial for sort_worker.",
+          "Prerequisite: Compare demand with the effective resource limit and confirm available capacity for other workloads.",
+          "After human review and approval: Test the proposed allocation under comparable load in isolation, including a competing workload.",
+          "Accept only if demand fits the approved capacity, the affected work completes without exhaustion or timeouts and the control workload still passes.",
+          "After confirming recovery at sort_worker, verify lane_assign against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at deploy/values.yml and isolate new output from sort_worker.",
+          "Restore the saved resource limits where reversible and compare effective allocations with the saved values. Do not shrink storage containing live data.",
+          "Verify the restored state against the saved copy before considering release. Escalate if sort_worker is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-258a27e4c390b5c4365d",
+            "E-b6cda8b3e9d6e195f845",
+            "E-7b07638e452b1d200c56",
+            "E-2da71fafd7b734565869",
+            "E-ba69f4643a4f89f1fcdf"
+          ],
+          "reference": "E-258a27e4c390b5c4365d",
+          "plan_digest": "c272171062982f17538cbd87adb295f3e61aa4aedf802346297a6a935cd00d1c"
+        }
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.14000000001396984,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 4292,
+        "tokens_out": 133,
+        "tool_calls": 6,
+        "duration_sec": 20.156,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "config_key_changed:*",
+          "outcome": true,
+          "evidence": [
+            "E-258a27e4c390b5c4365d",
+            "E-b6cda8b3e9d6e195f845"
+          ]
+        },
+        {
+          "predicate": "metric_threshold:memory_percent>90",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_threshold:disk_percent>90",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_trend:replicas:down",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "sort_worker",
+          "target": "lane_assign",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-ba69f4643a4f89f1fcdf",
+            "E-b6cda8b3e9d6e195f845"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "lane_assign",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-ba69f4643a4f89f1fcdf"
+          ]
+        },
+        {
+          "component": "sort_worker",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "checked",
+            "get_metrics": "checked",
+            "list_changes": "checked",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-3875261194809f3144c2",
+            "E-7b07638e452b1d200c56",
+            "E-b6cda8b3e9d6e195f845",
+            "E-8dd9769e14ffbac1f400",
+            "E-2da71fafd7b734565869",
+            "E-2a706ea0400cde12ef69"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "kind": "changed",
+          "field": "config.memory",
+          "old": "1024Mi",
+          "new": "512Mi",
+          "evidence": [
+            "E-258a27e4c390b5c4365d",
+            "E-b6cda8b3e9d6e195f845"
+          ]
+        }
+      ],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "config",
+            "history"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 197
+        },
+        {
+          "path": "change_history.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 205
+        },
+        {
+          "path": "logs/pods.jsonl",
+          "type": "jsonl",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 299
+        },
+        {
+          "path": "metrics.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 232
+        },
+        {
+          "path": "run_history.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 780
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "70abd7fb0645f65692ce185a4b30776119ea3b4c1f379af1160207f64361d8d5",
+    "responses_digest": "37f0b6e1414c5779cdc4be40943eeb37ef826b24752478a1ac3ecc8c1591027e"
+  },
+  "responses": {
+    "7b772341a308d3e3bd691d381915fb447fa58c97fe9b12fd473e999d393178eb": {
+      "answer": {
+        "choice": "infra"
+      },
+      "role": "classify",
+      "inputs": 680,
+      "outputs": 10
+    },
+    "fea07d254c07480f7a4bb21276a1c942cb2ef723f2346265f03d3dbdf0c0195e": {
+      "answer": {
+        "choice": "change"
+      },
+      "role": "hypotheses",
+      "inputs": 945,
+      "outputs": 14
+    },
+    "188116a2c82a9ea35bcae578704a11390c7a756d24e14d2b3e6f1cd3d89f3c26": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-b6cda8b3e9d6e195f845"
+      },
+      "role": "critic",
+      "inputs": 791,
+      "outputs": 34
+    },
+    "140b509bf2fb72285c7b2421aad8393c939c2b9fcb0816ea238340c2193207f9": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-7b07638e452b1d200c56"
+      },
+      "role": "diagnose",
+      "inputs": 683,
+      "outputs": 34
+    },
+    "6da34cd3d5b19f25787e5d44efb2b807361fce44a980aea2c8fa3d86fc736944": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-258a27e4c390b5c4365d"
+      },
+      "role": "review_plan",
+      "inputs": 1193,
+      "outputs": 41
+    }
+  },
+  "approval": {
+    "incident_id": "thyme-10",
+    "revision": "9592d553d3490bbd6dc7a4ab1e81751d83b876c73b7272092c6cec3786d6904f",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "MEDIUM",
+    "headline": "lane_assign reported infrastructure",
+    "cause": "A recent infra configuration change introduced a regression at sort_worker. Changed fields include config. config.memory from 1024Mi to 512Mi. Observed error: container terminated OOMKilled (exit 137)",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "infra change",
+    "target": "deploy/values.yml",
+    "before": "config.memory: 1024Mi -> 512Mi",
+    "after": "Restore the last healthy resource allocation at deploy/values.yml. Restore config.memory from 512Mi to 1024Mi",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Infra change at deploy/values.yml: Increasing one allocation can starve other workloads; reducing it can cause timeouts or incomplete writes.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Recovery at deploy/values.yml could fail or introduce a regression.",
+        "mitigation": "Prerequisite: Review the observed differences at sort_worker: config.memory from 1024Mi to 512Mi. Confirm relevance before treating any prior value as a recovery target."
+      },
+      {
+        "risk": "Unverified output from sort_worker could affect lane_assign.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Dependent consumers could receive an unverified result.",
+        "mitigation": "After confirming recovery at sort_worker, verify lane_assign against the same input window. Require successful completion and no missing or duplicate results."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "lane_assign reported infrastructure",
+        "sort_worker -> lane_assign: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at lane_assign before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "sort_worker -> lane_assign: Dependency and ordered anomalies": [
+        "E-ba69f4643a4f89f1fcdf",
+        "E-b6cda8b3e9d6e195f845"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Review the observed differences at sort_worker: config.memory from 1024Mi to 512Mi. Confirm relevance before treating any prior value as a recovery target.",
+      "Prerequisite: Record the current state of deploy/values.yml and a recovery copy before any manual trial for sort_worker.",
+      "Prerequisite: Compare demand with the effective resource limit and confirm available capacity for other workloads.",
+      "After human review and approval: Test the proposed allocation under comparable load in isolation, including a competing workload.",
+      "Accept only if demand fits the approved capacity, the affected work completes without exhaustion or timeouts and the control workload still passes.",
+      "After confirming recovery at sort_worker, verify lane_assign against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at deploy/values.yml and isolate new output from sort_worker.",
+      "Restore the saved resource limits where reversible and compare effective allocations with the saved values. Do not shrink storage containing live data.",
+      "Verify the restored state against the saved copy before considering release. Escalate if sort_worker is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for deploy/values.yml and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at sort_worker",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "deploy/values.yml in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "6 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-258a27e4c390b5c4365d",
+    "counterfactual": null,
+    "evidence": [
+      "E-258a27e4c390b5c4365d",
+      "E-b6cda8b3e9d6e195f845",
+      "E-7b07638e452b1d200c56",
+      "E-2da71fafd7b734565869",
+      "E-ba69f4643a4f89f1fcdf"
+    ],
+    "claims": [
+      {
+        "text": "lane_assign reported infrastructure",
+        "evidence": [
+          {
+            "id": "E-ba69f4643a4f89f1fcdf",
+            "quote": "{\"category\": \"infrastructure\", \"component\": \"lane_assign\", \"message\": \"no worker lease\", \"status\": \"firing\", \"timestamp\": \"2026-03-14T02:06:44Z\", \"upstream\": [\"sort_worker\"]}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at sort_worker: container terminated OOMKilled (exit 137)",
+        "evidence": [
+          {
+            "id": "E-2da71fafd7b734565869",
+            "quote": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "A recent infra configuration change introduced a regression at sort_worker. Changed fields include config. config.memory from 1024Mi to 512Mi. Observed error: container terminated OOMKilled (exit 137)",
+        "evidence": [
+          {
+            "id": "E-7b07638e452b1d200c56",
+            "quote": "{\"component\": \"sort_worker\", \"kind\": \"config\", \"message\": \"halve container memory limits for night shift\", \"target\": \"deploy/values.yml\", \"timestamp\": \"2026-03-14T01:20:00Z\"}"
+          },
+          {
+            "id": "E-258a27e4c390b5c4365d",
+            "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}"
+          },
+          {
+            "id": "E-b6cda8b3e9d6e195f845",
+            "quote": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}"
+          },
+          {
+            "id": "E-2da71fafd7b734565869",
+            "quote": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-258a27e4c390b5c4365d",
+        "source": "get_run_history",
+        "locator": "run_history.json#0",
+        "excerpt": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"1024Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"batch acknowledged\"], \"run_id\": \"s17\", \"schema\": {\"lane\": \"int\"}, \"status\": \"success\", \"timestamp\": \"2026-03-14T01:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:10.350715Z",
+        "hash": "945ed0f0d1081965c62089b019d4b8adb0582a47d70308677776fb3c72dab410"
+      },
+      {
+        "id": "E-b6cda8b3e9d6e195f845",
+        "source": "get_run_history",
+        "locator": "run_history.json#1",
+        "excerpt": "{\"code_version\": \"2.11\", \"component\": \"sort_worker\", \"config\": {\"memory\": \"512Mi\"}, \"data_profile\": {\"messages\": 4518}, \"iam\": [\"queue.read\"], \"log_templates\": [\"OOMKilled\"], \"run_id\": \"s18\", \"schema\": {\"lane\": \"int\"}, \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:10.356712Z",
+        "hash": "c729d3e0a409b9504e65163b7cc3ba0cd3e722f443c42200ae86eb2bea8746da"
+      },
+      {
+        "id": "E-7b07638e452b1d200c56",
+        "source": "list_changes",
+        "locator": "change_history.json#0",
+        "excerpt": "{\"component\": \"sort_worker\", \"kind\": \"config\", \"message\": \"halve container memory limits for night shift\", \"target\": \"deploy/values.yml\", \"timestamp\": \"2026-03-14T01:20:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:10.384864Z",
+        "hash": "b0750fa6c559d0bbb5056a4653254dedade92c6751b1de1ec898ddab61f50515"
+      },
+      {
+        "id": "E-2da71fafd7b734565869",
+        "source": "read_logs",
+        "locator": "logs/pods.jsonl#0",
+        "excerpt": "{\"component\": \"sort_worker\", \"message\": \"container terminated OOMKilled (exit 137)\", \"reason\": \"OOMKilled\", \"run_id\": \"s18\", \"source_locator\": \"logs/pods.jsonl#0\", \"status\": \"failed\", \"timestamp\": \"2026-03-14T02:01:58+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:10.407238Z",
+        "hash": "29914dc41947f614ddf0a6e5a03f1de7393e5fab7e2a2f6b0165050b58d705a6"
+      },
+      {
+        "id": "E-ba69f4643a4f89f1fcdf",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"infrastructure\", \"component\": \"lane_assign\", \"message\": \"no worker lease\", \"status\": \"firing\", \"timestamp\": \"2026-03-14T02:06:44Z\", \"upstream\": [\"sort_worker\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:10.319388Z",
+        "hash": "9872dc1ca93241030ba3bfac00821c96dacd9db6d5fa0780c361aaac6cfce6f0"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.14000000001396984,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 4292,
+      "tokens_out": 133,
+      "tool_calls": 6,
+      "duration_sec": 20.156,
+      "seed": 42
+    }
+  }
+}

@@ -1,0 +1,1031 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 3.625
+      },
+      {
+        "step": "read",
+        "at_sec": 0.219,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-d7bf8148aafab5f8bdeb"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.234,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [
+          "E-ec4589f7cb071d1f754d",
+          "E-34b399051a9b3a94da20"
+        ],
+        "duration_sec": 0.015
+      },
+      {
+        "step": "read",
+        "at_sec": 0.234,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.234,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-550c3c84e822f2dbef85",
+          "E-177a8c68333c044be294",
+          "E-260b08967c511d32acd9"
+        ],
+        "duration_sec": 0.032
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 3.813,
+        "tokens_in": 328,
+        "tokens_out": 10,
+        "role": "classify",
+        "evidence": [
+          "E-d7bf8148aafab5f8bdeb",
+          "E-550c3c84e822f2dbef85"
+        ],
+        "reference": "",
+        "choice": "pipeline",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 3.813,
+        "tokens_in": 328,
+        "tokens_out": 10,
+        "name": "pipeline",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 3.813,
+        "tokens_in": 328,
+        "tokens_out": 10,
+        "diff": {},
+        "templates": {
+          "t68": [
+            "all 74 bins refreshed",
+            "worker unavailable"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 1.703
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 3.813,
+        "tokens_in": 328,
+        "tokens_out": 10,
+        "results": [
+          {
+            "predicate": "time_order:success<failed",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_threshold:retries>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 5.516,
+        "tokens_in": 798,
+        "tokens_out": 19,
+        "role": "hypotheses",
+        "evidence": [
+          "E-550c3c84e822f2dbef85",
+          "E-d7bf8148aafab5f8bdeb"
+        ],
+        "reference": "",
+        "choice": "dependency",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 5.516,
+        "tokens_in": 798,
+        "tokens_out": 19,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "dependency"
+      },
+      {
+        "step": "checked",
+        "at_sec": 5.516,
+        "tokens_in": 798,
+        "tokens_out": 19,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 5.516,
+        "tokens_in": 798,
+        "tokens_out": 19,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 5.516,
+        "tokens_in": 798,
+        "tokens_out": 19,
+        "duration_sec": 1.343
+      },
+      {
+        "step": "model",
+        "at_sec": 6.859,
+        "tokens_in": 1162,
+        "tokens_out": 27,
+        "role": "investigate",
+        "evidence": [
+          "E-550c3c84e822f2dbef85",
+          "E-d7bf8148aafab5f8bdeb"
+        ],
+        "reference": "",
+        "choice": "Run history",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 6.859,
+        "tokens_in": 1162,
+        "tokens_out": 27,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 6.859,
+        "tokens_in": 1162,
+        "tokens_out": 27,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 6.859,
+        "tokens_in": 1162,
+        "tokens_out": 27,
+        "duration_sec": 0.016
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "willow-44",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "bin_index reported freshness",
+        "where": "bin_refresh",
+        "why": "Cause unresolved",
+        "recommended_change": "Observe the next scheduled run",
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        }
+      },
+      "detection": {
+        "is_real_incident": null,
+        "assessment": "recovered",
+        "candidates": [
+          {
+            "class": "pipeline",
+            "score": 1,
+            "evidence": [
+              "E-d7bf8148aafab5f8bdeb"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "pipeline",
+        "severity": "INFO",
+        "severity_justification": [
+          {
+            "text": "Recovered. SLA: within target. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-550c3c84e822f2dbef85",
+                "quote": "{\"attempt\": 1, \"component\": \"bin_refresh\", \"message\": \"worker unavailable\", \"run_id\": \"t68\", \"source_locator\": \"logs/attempts.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-02-12T08:08:09Z\", \"timestamp\": \"2026-02-12T08:08:09+00:00\"}"
+              },
+              {
+                "id": "E-ec4589f7cb071d1f754d",
+                "quote": "{\"anomaly\": true, \"component\": \"bin_index\", \"delay_minutes\": 10, \"sla_breached\": true, \"status\": \"breached\", \"time\": \"2026-02-12T08:10:00Z\", \"timestamp\": \"2026-02-12T08:10:00Z\"}"
+              },
+              {
+                "id": "E-34b399051a9b3a94da20",
+                "quote": "{\"anomaly\": false, \"component\": \"bin_index\", \"delay_minutes\": 0, \"sla_breached\": false, \"time\": \"2026-02-12T08:14:00Z\", \"timestamp\": \"2026-02-12T08:14:00Z\"}"
+              },
+              {
+                "id": "E-d7bf8148aafab5f8bdeb",
+                "quote": "{\"category\": \"freshness\", \"component\": \"bin_index\", \"message\": \"Page queued 08:10 UTC during worker retry\", \"status\": \"resolved\", \"timestamp\": \"2026-02-12T08:17:00Z\", \"upstream\": [\"bin_refresh\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "bin_refresh",
+        "grouped_alerts": [
+          "E-d7bf8148aafab5f8bdeb"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-02-12T08:08:09+00:00",
+            "component": "bin_refresh",
+            "event": "failed",
+            "evidence": "E-550c3c84e822f2dbef85"
+          },
+          {
+            "timestamp": "2026-02-12T08:10:00+00:00",
+            "component": "bin_index",
+            "event": "breached",
+            "evidence": "E-ec4589f7cb071d1f754d"
+          },
+          {
+            "timestamp": "2026-02-12T08:12:20+00:00",
+            "component": "bin_refresh",
+            "event": "success",
+            "evidence": "E-177a8c68333c044be294"
+          },
+          {
+            "timestamp": "2026-02-12T08:12:21+00:00",
+            "component": "bin_index",
+            "event": "healthy",
+            "evidence": "E-260b08967c511d32acd9"
+          },
+          {
+            "timestamp": "2026-02-12T08:14:00+00:00",
+            "component": "bin_index",
+            "event": "get_metrics",
+            "evidence": "E-34b399051a9b3a94da20"
+          },
+          {
+            "timestamp": "2026-02-12T08:17:00+00:00",
+            "component": "bin_index",
+            "event": "resolved",
+            "evidence": "E-d7bf8148aafab5f8bdeb"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "bin_index"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "bin_index reported freshness",
+        "cause": "Cause unresolved",
+        "causal_chain": [
+          {
+            "text": "bin_index reported freshness",
+            "evidence": [
+              {
+                "id": "E-d7bf8148aafab5f8bdeb",
+                "quote": "{\"category\": \"freshness\", \"component\": \"bin_index\", \"message\": \"Page queued 08:10 UTC during worker retry\", \"status\": \"resolved\", \"timestamp\": \"2026-02-12T08:17:00Z\", \"upstream\": [\"bin_refresh\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at bin_refresh: worker unavailable",
+            "evidence": [
+              {
+                "id": "E-550c3c84e822f2dbef85",
+                "quote": "{\"attempt\": 1, \"component\": \"bin_refresh\", \"message\": \"worker unavailable\", \"run_id\": \"t68\", \"source_locator\": \"logs/attempts.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-02-12T08:08:09Z\", \"timestamp\": \"2026-02-12T08:08:09+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        },
+        "missing_evidence": [
+          "A fully confirmed hypothesis",
+          "Independent confirmation of impact",
+          "Paired successful and failed runs",
+          "get_run_history",
+          "list_changes"
+        ],
+        "next_best_checks": [
+          "Check run history first",
+          "Collect or verify A fully confirmed hypothesis",
+          "Collect or verify Independent confirmation of impact",
+          "Collect or verify Paired successful and failed runs",
+          "Collect or verify get_run_history",
+          "Collect or verify list_changes"
+        ],
+        "claims": [
+          {
+            "text": "bin_index reported freshness",
+            "evidence": [
+              {
+                "id": "E-d7bf8148aafab5f8bdeb",
+                "quote": "{\"category\": \"freshness\", \"component\": \"bin_index\", \"message\": \"Page queued 08:10 UTC during worker retry\", \"status\": \"resolved\", \"timestamp\": \"2026-02-12T08:17:00Z\", \"upstream\": [\"bin_refresh\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at bin_refresh: worker unavailable",
+            "evidence": [
+              {
+                "id": "E-550c3c84e822f2dbef85",
+                "quote": "{\"attempt\": 1, \"component\": \"bin_refresh\", \"message\": \"worker unavailable\", \"run_id\": \"t68\", \"source_locator\": \"logs/attempts.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-02-12T08:08:09Z\", \"timestamp\": \"2026-02-12T08:08:09+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-d7bf8148aafab5f8bdeb",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"freshness\", \"component\": \"bin_index\", \"message\": \"Page queued 08:10 UTC during worker retry\", \"status\": \"resolved\", \"timestamp\": \"2026-02-12T08:17:00Z\", \"upstream\": [\"bin_refresh\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:27:15.445215Z",
+          "hash": "1b509b54a9730365a5fdc5408679cba67c1a79121ca8d58de82b999da67c9bcf"
+        },
+        {
+          "id": "E-ec4589f7cb071d1f754d",
+          "source": "get_metrics",
+          "locator": "metrics.json#0",
+          "excerpt": "{\"anomaly\": true, \"component\": \"bin_index\", \"delay_minutes\": 10, \"sla_breached\": true, \"status\": \"breached\", \"time\": \"2026-02-12T08:10:00Z\", \"timestamp\": \"2026-02-12T08:10:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:27:15.447833Z",
+          "hash": "8316417941f7edc5c45bd3269bdebfc03b4e14303c772b7d6d1f7b3fb60bb4e7"
+        },
+        {
+          "id": "E-34b399051a9b3a94da20",
+          "source": "get_metrics",
+          "locator": "metrics.json#1",
+          "excerpt": "{\"anomaly\": false, \"component\": \"bin_index\", \"delay_minutes\": 0, \"sla_breached\": false, \"time\": \"2026-02-12T08:14:00Z\", \"timestamp\": \"2026-02-12T08:14:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:27:15.449893Z",
+          "hash": "fb80b90650acd0c9e25966e91fc5263fecfedf0f9f938ec903a0d76177349a46"
+        },
+        {
+          "id": "E-550c3c84e822f2dbef85",
+          "source": "read_logs",
+          "locator": "logs/attempts.jsonl#0",
+          "excerpt": "{\"attempt\": 1, \"component\": \"bin_refresh\", \"message\": \"worker unavailable\", \"run_id\": \"t68\", \"source_locator\": \"logs/attempts.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-02-12T08:08:09Z\", \"timestamp\": \"2026-02-12T08:08:09+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:27:15.460513Z",
+          "hash": "8c5755f2492d50dc3e995db3566b610a505726579a0d74a9dbe73b8eba2330e4"
+        },
+        {
+          "id": "E-177a8c68333c044be294",
+          "source": "read_logs",
+          "locator": "logs/attempts.jsonl#1",
+          "excerpt": "{\"attempt\": 2, \"component\": \"bin_refresh\", \"message\": \"all 74 bins refreshed\", \"run_id\": \"t68\", \"source_locator\": \"logs/attempts.jsonl#1\", \"status\": \"success\", \"time\": \"2026-02-12T08:12:20Z\", \"timestamp\": \"2026-02-12T08:12:20+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:27:15.473821Z",
+          "hash": "2f077ce7bf7d971597552fc7edee4a95db15b11880bcefba1cb9e8b1a4b29e66"
+        },
+        {
+          "id": "E-260b08967c511d32acd9",
+          "source": "read_logs",
+          "locator": "logs/attempts.jsonl#2",
+          "excerpt": "{\"component\": \"bin_index\", \"message\": \"caught up\", \"source_locator\": \"logs/attempts.jsonl#2\", \"status\": \"healthy\", \"time\": \"2026-02-12T08:12:21Z\", \"timestamp\": \"2026-02-12T08:12:21+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:27:15.483717Z",
+          "hash": "084541d5862b2d66bb9bf10adec7fcb800ee2ae0a9abe19d1b49e23416ccf317"
+        }
+      ],
+      "remediation": {
+        "type": "wait",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Observe the next scheduled run",
+        "target": "bin_refresh",
+        "risks": [
+          "Recovery at bin_refresh may not persist through the next scheduled run.",
+          "Unverified output from bin_refresh could affect bin_index."
+        ],
+        "impacted_components": [
+          "bin_refresh",
+          "bin_index"
+        ],
+        "validation_plan": [
+          "Prerequisite: Compare input arrival with the cutoff and verify completeness for the next scheduled partition.",
+          "Accept recovery only if a subsequent observation at bin_refresh shows successful work, expected output and no recurrence of the symptom.",
+          "After confirming recovery at bin_refresh, verify bin_index against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "No change proposed. Preserve the evidence at bin_refresh. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+        ]
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.06299999996554106,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 1162,
+        "tokens_out": 27,
+        "tool_calls": 6,
+        "duration_sec": 6.875,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "time_order:success<failed",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_threshold:retries>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "bin_refresh",
+          "target": "bin_index",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-d7bf8148aafab5f8bdeb",
+            "E-550c3c84e822f2dbef85",
+            "E-ec4589f7cb071d1f754d"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "bin_index",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "checked",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-ec4589f7cb071d1f754d",
+            "E-260b08967c511d32acd9",
+            "E-34b399051a9b3a94da20",
+            "E-d7bf8148aafab5f8bdeb"
+          ]
+        },
+        {
+          "component": "bin_refresh",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-550c3c84e822f2dbef85",
+            "E-177a8c68333c044be294"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [],
+          "critic": false,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [
+            "A fully confirmed hypothesis",
+            "Independent confirmation of impact",
+            "Paired successful and failed runs",
+            "get_run_history",
+            "list_changes"
+          ],
+          "next": "Collect missing sources and verify the temporal path"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 218
+        },
+        {
+          "path": "logs/attempts.jsonl",
+          "type": "jsonl",
+          "records": 3,
+          "status": "indexed",
+          "bytes": 369
+        },
+        {
+          "path": "metrics.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 275
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "e5ea18f78d1f0972d75fb0bc0ef67d7dc0ff96ff67d99dc2e32940aed4596eb2",
+    "responses_digest": "2f7d4494a47d35a296545cfd43b5318a98b821b70e242e7d42d250148e9d9e10"
+  },
+  "responses": {
+    "64bff673d980e251aaedaa61d3607b79af7d705f1a486f3d3f036f818c250daf": {
+      "answer": {
+        "choice": "pipeline"
+      },
+      "role": "classify",
+      "inputs": 328,
+      "outputs": 10
+    },
+    "31a095058879458590f45c59e37f39e2de1e7d83ef823a332f5b55fc6b242c22": {
+      "answer": {
+        "choice": "dependency"
+      },
+      "role": "hypotheses",
+      "inputs": 470,
+      "outputs": 9
+    },
+    "4efcf034e76fe807f5f752c2a89b82ec4ea5f3f067f67d5008015aa057ac2d98": {
+      "answer": {
+        "choice": "Run history"
+      },
+      "role": "investigate",
+      "inputs": 364,
+      "outputs": 8
+    }
+  },
+  "approval": {
+    "incident_id": "willow-44",
+    "revision": "953e618a4f152c5b368cba1f80c69eb405091f615fd9460046d72944b0f9f357",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "observe",
+    "severity": "INFO",
+    "headline": "bin_index reported freshness",
+    "cause": "Cause unresolved",
+    "diagnosis_support": {
+      "value": 0.12,
+      "band": "LOW"
+    },
+    "action": "wait",
+    "target": "bin_refresh",
+    "before": "Cause unresolved",
+    "after": "Observe the next scheduled run",
+    "preview_kind": "No change proposed",
+    "risks": [
+      {
+        "risk": "Recovery at bin_refresh may not persist through the next scheduled run.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Compare input arrival with the cutoff and verify completeness for the next scheduled partition."
+      },
+      {
+        "risk": "Unverified output from bin_refresh could affect bin_index.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Compare input arrival with the cutoff and verify completeness for the next scheduled partition."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "bin_index reported freshness",
+        "bin_refresh -> bin_index: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at bin_index before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "bin_refresh -> bin_index: Dependency and ordered anomalies": [
+        "E-d7bf8148aafab5f8bdeb",
+        "E-550c3c84e822f2dbef85",
+        "E-ec4589f7cb071d1f754d"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Compare input arrival with the cutoff and verify completeness for the next scheduled partition.",
+      "Accept recovery only if a subsequent observation at bin_refresh shows successful work, expected output and no recurrence of the symptom.",
+      "After confirming recovery at bin_refresh, verify bin_index against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "No change proposed. Preserve the evidence at bin_refresh. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+    ],
+    "assumptions": [
+      "A fully confirmed hypothesis",
+      "Independent confirmation of impact",
+      "Paired successful and failed runs",
+      "get_run_history",
+      "list_changes",
+      "Check run history first",
+      "Collect or verify A fully confirmed hypothesis",
+      "Collect or verify Independent confirmation of impact",
+      "Collect or verify Paired successful and failed runs",
+      "Collect or verify get_run_history",
+      "Collect or verify list_changes"
+    ],
+    "alternatives": [
+      {
+        "option": "Collect evidence before intervention",
+        "tradeoff": "Delays action but avoids changing an unverified target."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "review",
+        "detail": "recovered"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "bin_refresh in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "not run",
+        "detail": "No change submitted for model review."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "3 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "no change",
+        "detail": "Preserve current state."
+      }
+    ],
+    "review": "No change submitted for model review.",
+    "review_reference": "",
+    "counterfactual": null,
+    "evidence": [
+      "E-d7bf8148aafab5f8bdeb",
+      "E-550c3c84e822f2dbef85"
+    ],
+    "claims": [
+      {
+        "text": "bin_index reported freshness",
+        "evidence": [
+          {
+            "id": "E-d7bf8148aafab5f8bdeb",
+            "quote": "{\"category\": \"freshness\", \"component\": \"bin_index\", \"message\": \"Page queued 08:10 UTC during worker retry\", \"status\": \"resolved\", \"timestamp\": \"2026-02-12T08:17:00Z\", \"upstream\": [\"bin_refresh\"]}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at bin_refresh: worker unavailable",
+        "evidence": [
+          {
+            "id": "E-550c3c84e822f2dbef85",
+            "quote": "{\"attempt\": 1, \"component\": \"bin_refresh\", \"message\": \"worker unavailable\", \"run_id\": \"t68\", \"source_locator\": \"logs/attempts.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-02-12T08:08:09Z\", \"timestamp\": \"2026-02-12T08:08:09+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-d7bf8148aafab5f8bdeb",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"freshness\", \"component\": \"bin_index\", \"message\": \"Page queued 08:10 UTC during worker retry\", \"status\": \"resolved\", \"timestamp\": \"2026-02-12T08:17:00Z\", \"upstream\": [\"bin_refresh\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:27:15.445215Z",
+        "hash": "1b509b54a9730365a5fdc5408679cba67c1a79121ca8d58de82b999da67c9bcf"
+      },
+      {
+        "id": "E-550c3c84e822f2dbef85",
+        "source": "read_logs",
+        "locator": "logs/attempts.jsonl#0",
+        "excerpt": "{\"attempt\": 1, \"component\": \"bin_refresh\", \"message\": \"worker unavailable\", \"run_id\": \"t68\", \"source_locator\": \"logs/attempts.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-02-12T08:08:09Z\", \"timestamp\": \"2026-02-12T08:08:09+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:27:15.460513Z",
+        "hash": "8c5755f2492d50dc3e995db3566b610a505726579a0d74a9dbe73b8eba2330e4"
+      },
+      {
+        "id": "E-ec4589f7cb071d1f754d",
+        "source": "get_metrics",
+        "locator": "metrics.json#0",
+        "excerpt": "{\"anomaly\": true, \"component\": \"bin_index\", \"delay_minutes\": 10, \"sla_breached\": true, \"status\": \"breached\", \"time\": \"2026-02-12T08:10:00Z\", \"timestamp\": \"2026-02-12T08:10:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:27:15.447833Z",
+        "hash": "8316417941f7edc5c45bd3269bdebfc03b4e14303c772b7d6d1f7b3fb60bb4e7"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.06299999996554106,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 1162,
+      "tokens_out": 27,
+      "tool_calls": 6,
+      "duration_sec": 6.875,
+      "seed": 42
+    }
+  }
+}

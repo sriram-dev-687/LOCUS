@@ -1,0 +1,1754 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.203,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 2.156
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-caa6570e65a35e8a9583"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [
+          "E-39993298c8b609e62197",
+          "E-0101fbaf7663e668ef71"
+        ],
+        "duration_sec": 0.016
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-50602faa13f6be460670",
+          "E-0464da45d088006bc184"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.344,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [
+          "E-f1c1d2ec8797c7952d38"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.406,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_files",
+        "args": {},
+        "evidence": [
+          "E-86bdd3ef898a9551105c",
+          "E-a2faa692ec5370854bc5"
+        ],
+        "duration_sec": 0.062
+      },
+      {
+        "step": "model",
+        "at_sec": 2.359,
+        "tokens_in": 812,
+        "tokens_out": 10,
+        "role": "classify",
+        "evidence": [
+          "E-caa6570e65a35e8a9583",
+          "E-0101fbaf7663e668ef71",
+          "E-f1c1d2ec8797c7952d38",
+          "E-0464da45d088006bc184",
+          "E-50602faa13f6be460670"
+        ],
+        "reference": "",
+        "choice": "application",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 2.359,
+        "tokens_in": 812,
+        "tokens_out": 10,
+        "name": "application",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 2.359,
+        "tokens_in": 812,
+        "tokens_out": 10,
+        "diff": {
+          "config": [
+            {
+              "locale": "en"
+            },
+            {
+              "locale": "en"
+            }
+          ],
+          "schema": [
+            {
+              "zone": "nullable text"
+            },
+            {
+              "zone": "nullable text"
+            }
+          ],
+          "code_version": [
+            "ba82341",
+            "b23108c"
+          ],
+          "iam": [
+            [
+              "render"
+            ],
+            [
+              "render"
+            ]
+          ],
+          "data_profile": [
+            {
+              "null_zone": 4
+            },
+            {
+              "null_zone": 4
+            }
+          ],
+          "log_templates": [
+            [
+              "rendered"
+            ],
+            [
+              "AttributeError"
+            ]
+          ]
+        },
+        "templates": {
+          "r54": [
+            "AttributeError: 'NoneType' object has no attribute 'upper'",
+            "label_maker handling payload={'zone': None}"
+          ]
+        },
+        "new_log_templates": [
+          "AttributeError"
+        ],
+        "iteration": 0,
+        "duration_sec": 2.907
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 2.359,
+        "tokens_in": 812,
+        "tokens_out": 10,
+        "results": [
+          {
+            "predicate": "exception_type:*",
+            "outcome": true,
+            "evidence": [
+              "E-0464da45d088006bc184"
+            ]
+          },
+          {
+            "predicate": "code_references:*",
+            "outcome": true,
+            "evidence": [
+              "E-0464da45d088006bc184",
+              "E-86bdd3ef898a9551105c",
+              "E-11e00f37368a3ecb9bcb",
+              "E-20422a92ff9840660206",
+              "E-f1c1d2ec8797c7952d38"
+            ]
+          },
+          {
+            "predicate": "log_matches:traceback|exception",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 5.266,
+        "tokens_in": 1734,
+        "tokens_out": 24,
+        "role": "hypotheses",
+        "evidence": [
+          "E-0101fbaf7663e668ef71",
+          "E-caa6570e65a35e8a9583",
+          "E-50602faa13f6be460670",
+          "E-39993298c8b609e62197",
+          "E-f1c1d2ec8797c7952d38"
+        ],
+        "reference": "",
+        "choice": "change",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 5.266,
+        "tokens_in": 1734,
+        "tokens_out": 24,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "change"
+      },
+      {
+        "step": "checked",
+        "at_sec": 5.266,
+        "tokens_in": 1734,
+        "tokens_out": 24,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent release change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Supported: The code_version differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 5.266,
+        "tokens_in": 1734,
+        "tokens_out": 24,
+        "ids": [
+          "source"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 5.266,
+        "tokens_in": 1734,
+        "tokens_out": 24,
+        "duration_sec": 1.531
+      },
+      {
+        "step": "model",
+        "at_sec": 6.797,
+        "tokens_in": 2531,
+        "tokens_out": 32,
+        "role": "investigate",
+        "evidence": [
+          "E-0101fbaf7663e668ef71",
+          "E-caa6570e65a35e8a9583",
+          "E-50602faa13f6be460670",
+          "E-39993298c8b609e62197",
+          "E-f1c1d2ec8797c7952d38"
+        ],
+        "reference": "",
+        "choice": "Application logs",
+        "version": "v4"
+      },
+      {
+        "step": "loop",
+        "at_sec": 6.797,
+        "tokens_in": 2531,
+        "tokens_out": 32,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, list_changes"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 6.797,
+        "tokens_in": 2531,
+        "tokens_out": 32,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 6.797,
+        "tokens_in": 2531,
+        "tokens_out": 32,
+        "diff": {
+          "config": [
+            {
+              "locale": "en"
+            },
+            {
+              "locale": "en"
+            }
+          ],
+          "schema": [
+            {
+              "zone": "nullable text"
+            },
+            {
+              "zone": "nullable text"
+            }
+          ],
+          "code_version": [
+            "ba82341",
+            "b23108c"
+          ],
+          "iam": [
+            [
+              "render"
+            ],
+            [
+              "render"
+            ]
+          ],
+          "data_profile": [
+            {
+              "null_zone": 4
+            },
+            {
+              "null_zone": 4
+            }
+          ],
+          "log_templates": [
+            [
+              "rendered"
+            ],
+            [
+              "AttributeError"
+            ]
+          ]
+        },
+        "templates": {
+          "r54": [
+            "AttributeError: 'NoneType' object has no attribute 'upper'",
+            "label_maker handling payload={'zone': None}"
+          ]
+        },
+        "new_log_templates": [
+          "AttributeError"
+        ],
+        "iteration": 1,
+        "duration_sec": 2.359
+      },
+      {
+        "step": "model",
+        "at_sec": 9.156,
+        "tokens_in": 3726,
+        "tokens_out": 47,
+        "role": "explore",
+        "evidence": [
+          "E-0101fbaf7663e668ef71",
+          "E-caa6570e65a35e8a9583",
+          "E-50602faa13f6be460670",
+          "E-39993298c8b609e62197",
+          "E-f1c1d2ec8797c7952d38"
+        ],
+        "reference": "",
+        "choice": "list_changes-5",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 9.156,
+        "tokens_in": 3726,
+        "tokens_out": 47,
+        "tool": "list_changes",
+        "args": {
+          "window": "(datetime.datetime(2026, 8, 23, 14, 2, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 8, 24, 2, 2, tzinfo=datetime.timezone.utc))"
+        },
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 9.156,
+        "tokens_in": 3726,
+        "tokens_out": 47,
+        "gap": "A fully confirmed hypothesis, list_changes",
+        "query": "list_changes-5",
+        "outcome": "no data",
+        "evidence": []
+      },
+      {
+        "step": "checked",
+        "at_sec": 9.156,
+        "tokens_in": 3726,
+        "tokens_out": 47,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent release change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The code_version differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-f1c1d2ec8797c7952d38",
+                "quote": "{\"component\": \"label_maker\", \"diff\": \"--- a/render.py\\n+++ b/render.py\\n@@ -1,2 +1,2 @@\\n def label(payload):\\n-    return (payload.get(\\\"zone\\\") or \\\"local\\\").upper()\\n+    return payload.get(\\\"zone\\\").upper()\", \"kind\": \"code\", \"message\": \"Simplify zone formatting\", \"sha\": \"b23108c\", \"target\": \"render.py\", \"timestamp\": \"2026-08-24T01:37:00Z\"}"
+              },
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 9.156,
+        "tokens_in": 3726,
+        "tokens_out": 47,
+        "ids": [
+          "source"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 9.156,
+        "tokens_in": 3726,
+        "tokens_out": 47,
+        "duration_sec": 6.235
+      },
+      {
+        "step": "model",
+        "at_sec": 12.281,
+        "tokens_in": 4737,
+        "tokens_out": 80,
+        "role": "critic",
+        "evidence": [
+          "E-f1c1d2ec8797c7952d38",
+          "E-39993298c8b609e62197",
+          "E-0101fbaf7663e668ef71",
+          "E-0464da45d088006bc184",
+          "E-86bdd3ef898a9551105c",
+          "E-11e00f37368a3ecb9bcb",
+          "E-20422a92ff9840660206"
+        ],
+        "reference": "E-0101fbaf7663e668ef71",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 15.391,
+        "tokens_in": 5716,
+        "tokens_out": 112,
+        "role": "diagnose",
+        "evidence": [
+          "E-f1c1d2ec8797c7952d38",
+          "E-39993298c8b609e62197",
+          "E-0101fbaf7663e668ef71",
+          "E-0464da45d088006bc184",
+          "E-86bdd3ef898a9551105c",
+          "E-11e00f37368a3ecb9bcb",
+          "E-20422a92ff9840660206"
+        ],
+        "reference": "E-f1c1d2ec8797c7952d38",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 15.391,
+        "tokens_in": 5716,
+        "tokens_out": 112,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 15.391,
+        "tokens_in": 5716,
+        "tokens_out": 112,
+        "duration_sec": 4.203
+      },
+      {
+        "step": "model",
+        "at_sec": 19.578,
+        "tokens_in": 7233,
+        "tokens_out": 150,
+        "role": "review_plan",
+        "evidence": [
+          "E-0464da45d088006bc184",
+          "E-86bdd3ef898a9551105c",
+          "E-11e00f37368a3ecb9bcb",
+          "E-20422a92ff9840660206",
+          "E-f1c1d2ec8797c7952d38",
+          "E-39993298c8b609e62197",
+          "E-0101fbaf7663e668ef71",
+          "E-caa6570e65a35e8a9583"
+        ],
+        "reference": "E-86bdd3ef898a9551105c",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 19.594,
+        "tokens_in": 7233,
+        "tokens_out": 150,
+        "verdict": "aligned",
+        "reference": "E-86bdd3ef898a9551105c",
+        "evidence": [
+          "E-0464da45d088006bc184",
+          "E-86bdd3ef898a9551105c",
+          "E-11e00f37368a3ecb9bcb",
+          "E-20422a92ff9840660206",
+          "E-f1c1d2ec8797c7952d38",
+          "E-39993298c8b609e62197",
+          "E-0101fbaf7663e668ef71",
+          "E-caa6570e65a35e8a9583"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 19.594,
+        "tokens_in": 7233,
+        "tokens_out": 150,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "cork-82",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "label_maker reported application",
+        "where": "label_maker",
+        "why": "A recent release change introduced a regression at label_maker. Changed fields include code_version. code_version from ba82341 to b23108c. Observed error: AttributeError: 'NoneType' object has no attribute 'upper'. Changed code in label: return payload.get('zone').upper()",
+        "recommended_change": "PROPOSED - NOT APPLIED\n--- a/repo/b23108c/render.py\n+++ b/repo/b23108c/render.py\n@@ -1,2 +1,2 @@\n def label(payload):\n-    return payload.get(\"zone\").upper()\n+    return (payload.get(\"zone\") or \"local\").upper()",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "application",
+            "score": 7,
+            "evidence": [
+              "E-caa6570e65a35e8a9583",
+              "E-f1c1d2ec8797c7952d38",
+              "E-39993298c8b609e62197",
+              "E-0101fbaf7663e668ef71"
+            ]
+          },
+          {
+            "class": "sql",
+            "score": 3,
+            "evidence": [
+              "E-39993298c8b609e62197",
+              "E-0101fbaf7663e668ef71"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "application",
+        "severity": "LOW",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 0. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              },
+              {
+                "id": "E-caa6570e65a35e8a9583",
+                "quote": "{\"category\": \"application\", \"component\": \"label_maker\", \"error_type\": \"AttributeError\", \"message\": \"render failed for return labels\", \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:02:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "label_maker",
+        "grouped_alerts": [
+          "E-caa6570e65a35e8a9583"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent release change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The code_version differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-f1c1d2ec8797c7952d38",
+                "quote": "{\"component\": \"label_maker\", \"diff\": \"--- a/render.py\\n+++ b/render.py\\n@@ -1,2 +1,2 @@\\n def label(payload):\\n-    return (payload.get(\\\"zone\\\") or \\\"local\\\").upper()\\n+    return payload.get(\\\"zone\\\").upper()\", \"kind\": \"code\", \"message\": \"Simplify zone formatting\", \"sha\": \"b23108c\", \"target\": \"render.py\", \"timestamp\": \"2026-08-24T01:37:00Z\"}"
+              },
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-08-24T01:00:00+00:00",
+            "component": "label_maker",
+            "event": "success",
+            "evidence": "E-39993298c8b609e62197"
+          },
+          {
+            "timestamp": "2026-08-24T01:37:00+00:00",
+            "component": "label_maker",
+            "event": "list_repo_commits",
+            "evidence": "E-f1c1d2ec8797c7952d38"
+          },
+          {
+            "timestamp": "2026-08-24T02:00:00+00:00",
+            "component": "label_maker",
+            "event": "failed",
+            "evidence": "E-0101fbaf7663e668ef71"
+          },
+          {
+            "timestamp": "2026-08-24T02:00:30+00:00",
+            "component": "label_maker",
+            "event": "error",
+            "evidence": "E-0464da45d088006bc184"
+          },
+          {
+            "timestamp": "2026-08-24T02:00:30+00:00",
+            "component": "label_maker",
+            "event": "error",
+            "evidence": "E-50602faa13f6be460670"
+          },
+          {
+            "timestamp": "2026-08-24T02:02:00+00:00",
+            "component": "label_maker",
+            "event": "failed",
+            "evidence": "E-caa6570e65a35e8a9583"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": []
+        },
+        "loops": [
+          "A fully confirmed hypothesis, list_changes"
+        ],
+        "similar_past_incidents": [],
+        "new_log_templates": [
+          "AttributeError"
+        ]
+      },
+      "root_cause": {
+        "symptom": "label_maker reported application",
+        "cause": "A recent release change introduced a regression at label_maker. Changed fields include code_version. code_version from ba82341 to b23108c. Observed error: AttributeError: 'NoneType' object has no attribute 'upper'. Changed code in label: return payload.get('zone').upper()",
+        "causal_chain": [
+          {
+            "text": "label_maker reported application",
+            "evidence": [
+              {
+                "id": "E-caa6570e65a35e8a9583",
+                "quote": "{\"category\": \"application\", \"component\": \"label_maker\", \"error_type\": \"AttributeError\", \"message\": \"render failed for return labels\", \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:02:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at label_maker: AttributeError: 'NoneType' object has no attribute 'upper'",
+            "evidence": [
+              {
+                "id": "E-0464da45d088006bc184",
+                "quote": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent release change introduced a regression at label_maker. Changed fields include code_version. code_version from ba82341 to b23108c. Observed error: AttributeError: 'NoneType' object has no attribute 'upper'. Changed code in label: return payload.get('zone').upper()",
+            "evidence": [
+              {
+                "id": "E-f1c1d2ec8797c7952d38",
+                "quote": "{\"component\": \"label_maker\", \"diff\": \"--- a/render.py\\n+++ b/render.py\\n@@ -1,2 +1,2 @@\\n def label(payload):\\n-    return (payload.get(\\\"zone\\\") or \\\"local\\\").upper()\\n+    return payload.get(\\\"zone\\\").upper()\", \"kind\": \"code\", \"message\": \"Simplify zone formatting\", \"sha\": \"b23108c\", \"target\": \"render.py\", \"timestamp\": \"2026-08-24T01:37:00Z\"}"
+              },
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              },
+              {
+                "id": "E-0464da45d088006bc184",
+                "quote": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}"
+              },
+              {
+                "id": "E-86bdd3ef898a9551105c",
+                "quote": "def label(payload):\n    return payload.get(\"zone\").upper()\n"
+              },
+              {
+                "id": "E-11e00f37368a3ecb9bcb",
+                "quote": "{\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}"
+              },
+              {
+                "id": "E-20422a92ff9840660206",
+                "quote": "{\"function\": \"label\", \"range\": [1, 2]}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "label_maker reported application",
+            "evidence": [
+              {
+                "id": "E-caa6570e65a35e8a9583",
+                "quote": "{\"category\": \"application\", \"component\": \"label_maker\", \"error_type\": \"AttributeError\", \"message\": \"render failed for return labels\", \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:02:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at label_maker: AttributeError: 'NoneType' object has no attribute 'upper'",
+            "evidence": [
+              {
+                "id": "E-0464da45d088006bc184",
+                "quote": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent release change introduced a regression at label_maker. Changed fields include code_version. code_version from ba82341 to b23108c. Observed error: AttributeError: 'NoneType' object has no attribute 'upper'. Changed code in label: return payload.get('zone').upper()",
+            "evidence": [
+              {
+                "id": "E-f1c1d2ec8797c7952d38",
+                "quote": "{\"component\": \"label_maker\", \"diff\": \"--- a/render.py\\n+++ b/render.py\\n@@ -1,2 +1,2 @@\\n def label(payload):\\n-    return (payload.get(\\\"zone\\\") or \\\"local\\\").upper()\\n+    return payload.get(\\\"zone\\\").upper()\", \"kind\": \"code\", \"message\": \"Simplify zone formatting\", \"sha\": \"b23108c\", \"target\": \"render.py\", \"timestamp\": \"2026-08-24T01:37:00Z\"}"
+              },
+              {
+                "id": "E-39993298c8b609e62197",
+                "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+              },
+              {
+                "id": "E-0101fbaf7663e668ef71",
+                "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+              },
+              {
+                "id": "E-0464da45d088006bc184",
+                "quote": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}"
+              },
+              {
+                "id": "E-86bdd3ef898a9551105c",
+                "quote": "def label(payload):\n    return payload.get(\"zone\").upper()\n"
+              },
+              {
+                "id": "E-11e00f37368a3ecb9bcb",
+                "quote": "{\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}"
+              },
+              {
+                "id": "E-20422a92ff9840660206",
+                "quote": "{\"function\": \"label\", \"range\": [1, 2]}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-caa6570e65a35e8a9583",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"application\", \"component\": \"label_maker\", \"error_type\": \"AttributeError\", \"message\": \"render failed for return labels\", \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:02:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.297933Z",
+          "hash": "78616a5b199ec255894a4f1a24d9dad6ac354062282f594421be438a9cd1dacc"
+        },
+        {
+          "id": "E-39993298c8b609e62197",
+          "source": "get_run_history",
+          "locator": "run_history.json#0",
+          "excerpt": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.308928Z",
+          "hash": "3e1ab3a702daf5c6ddeb455b4571466bb51667d037c5c09e12991e2b92d71d88"
+        },
+        {
+          "id": "E-0101fbaf7663e668ef71",
+          "source": "get_run_history",
+          "locator": "run_history.json#1",
+          "excerpt": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.311949Z",
+          "hash": "3d5a31759b9894775a2b4e6a5a5895d0b136658cc353466163d291f092c2ed68"
+        },
+        {
+          "id": "E-50602faa13f6be460670",
+          "source": "read_logs",
+          "locator": "logs/trace.txt#L1",
+          "excerpt": "{\"component\": \"label_maker\", \"exception_type\": null, \"frames\": [], \"level\": \"error\", \"message\": \"label_maker handling payload={'zone': None}\", \"source_locator\": \"logs/trace.txt#L1\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.329333Z",
+          "hash": "2724539721a295aef2659a61252b316d04ad9421d788bf21d86068266066705c"
+        },
+        {
+          "id": "E-0464da45d088006bc184",
+          "source": "read_logs",
+          "locator": "logs/trace.txt#L2-L7",
+          "excerpt": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.349918Z",
+          "hash": "94fd6e2a24c215fee220a446eb57c50dffa58d0d589a111429d9e4675521a1bd"
+        },
+        {
+          "id": "E-f1c1d2ec8797c7952d38",
+          "source": "list_repo_commits",
+          "locator": "repo/commits.json#0",
+          "excerpt": "{\"component\": \"label_maker\", \"diff\": \"--- a/render.py\\n+++ b/render.py\\n@@ -1,2 +1,2 @@\\n def label(payload):\\n-    return (payload.get(\\\"zone\\\") or \\\"local\\\").upper()\\n+    return payload.get(\\\"zone\\\").upper()\", \"kind\": \"code\", \"message\": \"Simplify zone formatting\", \"sha\": \"b23108c\", \"target\": \"render.py\", \"timestamp\": \"2026-08-24T01:37:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.393414Z",
+          "hash": "0099f41f91a892e6ab8bfc13af873daf4d8e1554731312277102cd1f81a2cdb8"
+        },
+        {
+          "id": "E-86bdd3ef898a9551105c",
+          "source": "list_repo_files",
+          "locator": "repo/b23108c/render.py",
+          "excerpt": "def label(payload):\n    return payload.get(\"zone\").upper()\n",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.421031Z",
+          "hash": "40cb7997a4c1b9fa72eedd1300401f00a5c97404119d9f430e6c28a55501bf96"
+        },
+        {
+          "id": "E-a2faa692ec5370854bc5",
+          "source": "list_repo_files",
+          "locator": "repo/ba82341/render.py",
+          "excerpt": "def label(payload):\n    return (payload.get(\"zone\") or \"local\").upper()\n",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.446400Z",
+          "hash": "0e2f678db418ff76bbb28a5077011a88f3c754b49bc4a9bb03aa8087d51cf345"
+        },
+        {
+          "id": "E-11e00f37368a3ecb9bcb",
+          "source": "code_index",
+          "locator": "repo/b23108c/render.py#L2/frame",
+          "excerpt": "{\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.488686Z",
+          "hash": "e873d69b004d1afa25218441429597775d1ccc8c8efc061df7271bfde0f29f9b"
+        },
+        {
+          "id": "E-20422a92ff9840660206",
+          "source": "code_index",
+          "locator": "repo/b23108c/render.py#L2/function",
+          "excerpt": "{\"function\": \"label\", \"range\": [1, 2]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.489684Z",
+          "hash": "10e67e3e222e9df71a85a070b65f86faede8f9d8fc2fc34334f40f148da5e1e5"
+        },
+        {
+          "id": "E-bda9d995ad686f511f7f",
+          "source": "code_index",
+          "locator": "repo/ba82341/render.py#L2/frame",
+          "excerpt": "{\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.493824Z",
+          "hash": "e873d69b004d1afa25218441429597775d1ccc8c8efc061df7271bfde0f29f9b"
+        },
+        {
+          "id": "E-7ddaf16f6f8a2f9c80bd",
+          "source": "code_index",
+          "locator": "repo/ba82341/render.py#L2/function",
+          "excerpt": "{\"function\": \"label\", \"range\": [1, 2]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:19:52.494822Z",
+          "hash": "10e67e3e222e9df71a85a070b65f86faede8f9d8fc2fc34334f40f148da5e1e5"
+        }
+      ],
+      "remediation": {
+        "type": "code change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "PROPOSED - NOT APPLIED\n--- a/repo/b23108c/render.py\n+++ b/repo/b23108c/render.py\n@@ -1,2 +1,2 @@\n def label(payload):\n-    return payload.get(\"zone\").upper()\n+    return (payload.get(\"zone\") or \"local\").upper()",
+        "target": "repo/b23108c/render.py",
+        "risks": [
+          "Code change at repo/b23108c/render.py: Reverting a whole revision can remove unrelated fixes or break compatibility with installed dependencies."
+        ],
+        "impacted_components": [
+          "label_maker"
+        ],
+        "validation_plan": [
+          "Prerequisite: Review the observed differences at label_maker: code_version from ba82341 to b23108c. Confirm relevance before treating any prior value as a recovery target.",
+          "Prerequisite: Record the current state of repo/b23108c/render.py and a recovery copy before any manual trial for label_maker.",
+          "Prerequisite: Match the affected function to the deployed revision and identify unrelated fixes in the diff.",
+          "After human review and approval: Exercise the proposed revision in isolation with the failing input and a previously passing control.",
+          "Accept only if both inputs return the expected results without the reported exception and the regression suite passes."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at repo/b23108c/render.py and isolate new output from label_maker.",
+          "Restore the saved application build with its matching dependencies. Verify the build identifier and control result before another trial.",
+          "Verify the restored state against the saved copy before considering release. Escalate if label_maker is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-0464da45d088006bc184",
+            "E-86bdd3ef898a9551105c",
+            "E-11e00f37368a3ecb9bcb",
+            "E-20422a92ff9840660206",
+            "E-f1c1d2ec8797c7952d38",
+            "E-39993298c8b609e62197",
+            "E-0101fbaf7663e668ef71",
+            "E-caa6570e65a35e8a9583"
+          ],
+          "reference": "E-86bdd3ef898a9551105c",
+          "plan_digest": "81790ebdf741e0ef78416b2faa609a70564d3b396dbd7ea0dcd84aa34ea59f77"
+        }
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.18800000002374873,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 7233,
+        "tokens_out": 150,
+        "tool_calls": 8,
+        "duration_sec": 19.594,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "exception_type:*",
+          "outcome": true,
+          "evidence": [
+            "E-0464da45d088006bc184"
+          ]
+        },
+        {
+          "predicate": "code_references:*",
+          "outcome": true,
+          "evidence": [
+            "E-0464da45d088006bc184",
+            "E-86bdd3ef898a9551105c",
+            "E-11e00f37368a3ecb9bcb",
+            "E-20422a92ff9840660206",
+            "E-f1c1d2ec8797c7952d38"
+          ]
+        },
+        {
+          "predicate": "log_matches:traceback|exception",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "partial",
+          "warnings": [
+            "Frame outside supplied repository"
+          ],
+          "evidence": [
+            "E-0464da45d088006bc184",
+            "E-86bdd3ef898a9551105c",
+            "E-11e00f37368a3ecb9bcb",
+            "E-20422a92ff9840660206",
+            "E-f1c1d2ec8797c7952d38",
+            "E-0464da45d088006bc184",
+            "E-a2faa692ec5370854bc5",
+            "E-bda9d995ad686f511f7f",
+            "E-7ddaf16f6f8a2f9c80bd"
+          ],
+          "seconds": 0.047
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [
+        {
+          "file": "repo/b23108c/render.py",
+          "line": 2,
+          "function": "label",
+          "range": [
+            1,
+            2
+          ],
+          "evidence": [
+            "E-0464da45d088006bc184",
+            "E-86bdd3ef898a9551105c",
+            "E-11e00f37368a3ecb9bcb",
+            "E-20422a92ff9840660206",
+            "E-f1c1d2ec8797c7952d38"
+          ],
+          "commit": "b23108c",
+          "patch": "--- a/repo/b23108c/render.py\n+++ b/repo/b23108c/render.py\n@@ -1,2 +1,2 @@\n def label(payload):\n-    return payload.get(\"zone\").upper()\n+    return (payload.get(\"zone\") or \"local\").upper()",
+          "label": "PROPOSED - NOT APPLIED"
+        },
+        {
+          "file": "repo/ba82341/render.py",
+          "line": 2,
+          "function": "label",
+          "range": [
+            1,
+            2
+          ],
+          "evidence": [
+            "E-0464da45d088006bc184",
+            "E-a2faa692ec5370854bc5",
+            "E-bda9d995ad686f511f7f",
+            "E-7ddaf16f6f8a2f9c80bd"
+          ]
+        }
+      ],
+      "causal_edges": [],
+      "coverage": [
+        {
+          "component": "label_maker",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "checked",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "checked"
+          },
+          "evidence": [
+            "E-39993298c8b609e62197",
+            "E-f1c1d2ec8797c7952d38",
+            "E-0101fbaf7663e668ef71",
+            "E-0464da45d088006bc184",
+            "E-50602faa13f6be460670",
+            "E-caa6570e65a35e8a9583"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "kind": "changed",
+          "field": "code_version",
+          "old": "ba82341",
+          "new": "b23108c",
+          "evidence": [
+            "E-39993298c8b609e62197",
+            "E-0101fbaf7663e668ef71"
+          ]
+        }
+      ],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "code",
+            "history"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 205
+        },
+        {
+          "path": "logs/trace.txt",
+          "type": "txt",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 318
+        },
+        {
+          "path": "repo/b23108c/render.py",
+          "type": "py",
+          "records": 1,
+          "status": "snapshot",
+          "bytes": 59
+        },
+        {
+          "path": "repo/ba82341/render.py",
+          "type": "py",
+          "records": 1,
+          "status": "snapshot",
+          "bytes": 72
+        },
+        {
+          "path": "repo/commits.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 384
+        },
+        {
+          "path": "run_history.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 782
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "40ecfa68153e976849b890123ba15e27d91e2a52c8e14e59f65a0d6540687cb8",
+    "responses_digest": "70dc72818ce6d53cee00749673e2955cb38aab33b7942ba1892da9845f8c5c80"
+  },
+  "responses": {
+    "94cc6c322ee0c2c4b5b819fe41356d9fa2e4d3e6da92c39a3be13c385a8c0118": {
+      "answer": {
+        "choice": "application"
+      },
+      "role": "classify",
+      "inputs": 812,
+      "outputs": 10
+    },
+    "2368f4252fc007983d329234fb880bb1021e8f23f368014b8f3bfa73e59caf6f": {
+      "answer": {
+        "choice": "change"
+      },
+      "role": "hypotheses",
+      "inputs": 922,
+      "outputs": 14
+    },
+    "820e3c307a0e58e6d8ea43d6c6b630b8e25947ca6598accbc3e156eff6d94db7": {
+      "answer": {
+        "choice": "Application logs"
+      },
+      "role": "investigate",
+      "inputs": 797,
+      "outputs": 8
+    },
+    "87aec4723095de8d554a7de935a79905506a9fbcafb48dac829305d6b878ed03": {
+      "answer": {
+        "choice": "list_changes-5"
+      },
+      "role": "explore",
+      "inputs": 1195,
+      "outputs": 15
+    },
+    "e1e8b83702b7c429e1fc07474de46cd07d8ccb477f055a59eac6d5bd6fda8826": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-0101fbaf7663e668ef71"
+      },
+      "role": "critic",
+      "inputs": 1011,
+      "outputs": 33
+    },
+    "76ea80f4b6a73ce10965552fc7cd7b0d84bd6b911eb4d8e12a2b8d9c0eb432f9": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-f1c1d2ec8797c7952d38"
+      },
+      "role": "diagnose",
+      "inputs": 979,
+      "outputs": 32
+    },
+    "f327c03ec89e90955c5e82e9a23e15b0e2638ac6b676ffb399efefe09a5d38c6": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-86bdd3ef898a9551105c"
+      },
+      "role": "review_plan",
+      "inputs": 1517,
+      "outputs": 38
+    }
+  },
+  "approval": {
+    "incident_id": "cork-82",
+    "revision": "2675abf3b60c259fd4fd641af79ad5a4e0293dd4175ee6a1b8035c8ff72746d1",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "LOW",
+    "headline": "label_maker reported application",
+    "cause": "A recent release change introduced a regression at label_maker. Changed fields include code_version. code_version from ba82341 to b23108c. Observed error: AttributeError: 'NoneType' object has no attribute 'upper'. Changed code in label: return payload.get('zone').upper()",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "code change",
+    "target": "repo/b23108c/render.py",
+    "before": "code_version: ba82341 -> b23108c",
+    "after": "PROPOSED - NOT APPLIED\n--- a/repo/b23108c/render.py\n+++ b/repo/b23108c/render.py\n@@ -1,2 +1,2 @@\n def label(payload):\n-    return payload.get(\"zone\").upper()\n+    return (payload.get(\"zone\") or \"local\").upper()",
+    "preview_kind": "Proposed source diff",
+    "risks": [
+      {
+        "risk": "Code change at repo/b23108c/render.py: Reverting a whole revision can remove unrelated fixes or break compatibility with installed dependencies.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Recovery at repo/b23108c/render.py could fail or introduce a regression.",
+        "mitigation": "Prerequisite: Review the observed differences at label_maker: code_version from ba82341 to b23108c. Confirm relevance before treating any prior value as a recovery target."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "label_maker reported application"
+      ],
+      "potential": [],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {},
+    "validation": [
+      "Prerequisite: Review the observed differences at label_maker: code_version from ba82341 to b23108c. Confirm relevance before treating any prior value as a recovery target.",
+      "Prerequisite: Record the current state of repo/b23108c/render.py and a recovery copy before any manual trial for label_maker.",
+      "Prerequisite: Match the affected function to the deployed revision and identify unrelated fixes in the diff.",
+      "After human review and approval: Exercise the proposed revision in isolation with the failing input and a previously passing control.",
+      "Accept only if both inputs return the expected results without the reported exception and the regression suite passes."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at repo/b23108c/render.py and isolate new output from label_maker.",
+      "Restore the saved application build with its matching dependencies. Verify the build identifier and control result before another trial.",
+      "Verify the restored state against the saved copy before considering release. Escalate if label_maker is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for repo/b23108c/render.py and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at label_maker",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "repo/b23108c/render.py in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "5 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-86bdd3ef898a9551105c",
+    "counterfactual": null,
+    "evidence": [
+      "E-0464da45d088006bc184",
+      "E-86bdd3ef898a9551105c",
+      "E-11e00f37368a3ecb9bcb",
+      "E-20422a92ff9840660206",
+      "E-f1c1d2ec8797c7952d38",
+      "E-39993298c8b609e62197",
+      "E-0101fbaf7663e668ef71",
+      "E-caa6570e65a35e8a9583"
+    ],
+    "claims": [
+      {
+        "text": "label_maker reported application",
+        "evidence": [
+          {
+            "id": "E-caa6570e65a35e8a9583",
+            "quote": "{\"category\": \"application\", \"component\": \"label_maker\", \"error_type\": \"AttributeError\", \"message\": \"render failed for return labels\", \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:02:00Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at label_maker: AttributeError: 'NoneType' object has no attribute 'upper'",
+        "evidence": [
+          {
+            "id": "E-0464da45d088006bc184",
+            "quote": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "A recent release change introduced a regression at label_maker. Changed fields include code_version. code_version from ba82341 to b23108c. Observed error: AttributeError: 'NoneType' object has no attribute 'upper'. Changed code in label: return payload.get('zone').upper()",
+        "evidence": [
+          {
+            "id": "E-f1c1d2ec8797c7952d38",
+            "quote": "{\"component\": \"label_maker\", \"diff\": \"--- a/render.py\\n+++ b/render.py\\n@@ -1,2 +1,2 @@\\n def label(payload):\\n-    return (payload.get(\\\"zone\\\") or \\\"local\\\").upper()\\n+    return payload.get(\\\"zone\\\").upper()\", \"kind\": \"code\", \"message\": \"Simplify zone formatting\", \"sha\": \"b23108c\", \"target\": \"render.py\", \"timestamp\": \"2026-08-24T01:37:00Z\"}"
+          },
+          {
+            "id": "E-39993298c8b609e62197",
+            "quote": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}"
+          },
+          {
+            "id": "E-0101fbaf7663e668ef71",
+            "quote": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}"
+          },
+          {
+            "id": "E-0464da45d088006bc184",
+            "quote": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}"
+          },
+          {
+            "id": "E-86bdd3ef898a9551105c",
+            "quote": "def label(payload):\n    return payload.get(\"zone\").upper()\n"
+          },
+          {
+            "id": "E-11e00f37368a3ecb9bcb",
+            "quote": "{\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}"
+          },
+          {
+            "id": "E-20422a92ff9840660206",
+            "quote": "{\"function\": \"label\", \"range\": [1, 2]}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-0464da45d088006bc184",
+        "source": "read_logs",
+        "locator": "logs/trace.txt#L2-L7",
+        "excerpt": "{\"component\": \"label_maker\", \"exception_type\": \"AttributeError\", \"frames\": [{\"file\": \"/srv/worker.py\", \"function\": \"handle\", \"line\": 36}, {\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}], \"level\": \"error\", \"message\": \"AttributeError: 'NoneType' object has no attribute 'upper'\", \"source_locator\": \"logs/trace.txt#L2-L7\", \"status\": \"error\", \"timestamp\": \"2026-08-24T02:00:30+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.349918Z",
+        "hash": "94fd6e2a24c215fee220a446eb57c50dffa58d0d589a111429d9e4675521a1bd"
+      },
+      {
+        "id": "E-86bdd3ef898a9551105c",
+        "source": "list_repo_files",
+        "locator": "repo/b23108c/render.py",
+        "excerpt": "def label(payload):\n    return payload.get(\"zone\").upper()\n",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.421031Z",
+        "hash": "40cb7997a4c1b9fa72eedd1300401f00a5c97404119d9f430e6c28a55501bf96"
+      },
+      {
+        "id": "E-11e00f37368a3ecb9bcb",
+        "source": "code_index",
+        "locator": "repo/b23108c/render.py#L2/frame",
+        "excerpt": "{\"file\": \"/srv/render.py\", \"function\": \"label\", \"line\": 2}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.488686Z",
+        "hash": "e873d69b004d1afa25218441429597775d1ccc8c8efc061df7271bfde0f29f9b"
+      },
+      {
+        "id": "E-20422a92ff9840660206",
+        "source": "code_index",
+        "locator": "repo/b23108c/render.py#L2/function",
+        "excerpt": "{\"function\": \"label\", \"range\": [1, 2]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.489684Z",
+        "hash": "10e67e3e222e9df71a85a070b65f86faede8f9d8fc2fc34334f40f148da5e1e5"
+      },
+      {
+        "id": "E-f1c1d2ec8797c7952d38",
+        "source": "list_repo_commits",
+        "locator": "repo/commits.json#0",
+        "excerpt": "{\"component\": \"label_maker\", \"diff\": \"--- a/render.py\\n+++ b/render.py\\n@@ -1,2 +1,2 @@\\n def label(payload):\\n-    return (payload.get(\\\"zone\\\") or \\\"local\\\").upper()\\n+    return payload.get(\\\"zone\\\").upper()\", \"kind\": \"code\", \"message\": \"Simplify zone formatting\", \"sha\": \"b23108c\", \"target\": \"render.py\", \"timestamp\": \"2026-08-24T01:37:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.393414Z",
+        "hash": "0099f41f91a892e6ab8bfc13af873daf4d8e1554731312277102cd1f81a2cdb8"
+      },
+      {
+        "id": "E-39993298c8b609e62197",
+        "source": "get_run_history",
+        "locator": "run_history.json#0",
+        "excerpt": "{\"code_version\": \"ba82341\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"rendered\"], \"run_id\": \"r53\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"success\", \"timestamp\": \"2026-08-24T01:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.308928Z",
+        "hash": "3e1ab3a702daf5c6ddeb455b4571466bb51667d037c5c09e12991e2b92d71d88"
+      },
+      {
+        "id": "E-0101fbaf7663e668ef71",
+        "source": "get_run_history",
+        "locator": "run_history.json#1",
+        "excerpt": "{\"code_version\": \"b23108c\", \"component\": \"label_maker\", \"config\": {\"locale\": \"en\"}, \"data_profile\": {\"null_zone\": 4}, \"iam\": [\"render\"], \"log_templates\": [\"AttributeError\"], \"run_id\": \"r54\", \"schema\": {\"zone\": \"nullable text\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.311949Z",
+        "hash": "3d5a31759b9894775a2b4e6a5a5895d0b136658cc353466163d291f092c2ed68"
+      },
+      {
+        "id": "E-caa6570e65a35e8a9583",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"application\", \"component\": \"label_maker\", \"error_type\": \"AttributeError\", \"message\": \"render failed for return labels\", \"status\": \"failed\", \"timestamp\": \"2026-08-24T02:02:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:19:52.297933Z",
+        "hash": "78616a5b199ec255894a4f1a24d9dad6ac354062282f594421be438a9cd1dacc"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.18800000002374873,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 7233,
+      "tokens_out": 150,
+      "tool_calls": 8,
+      "duration_sec": 19.594,
+      "seed": 42
+    }
+  }
+}

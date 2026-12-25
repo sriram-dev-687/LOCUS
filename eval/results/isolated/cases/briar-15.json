@@ -1,0 +1,1302 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.203,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 4.063
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-9fcc498d83b75fcce1f1"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.282,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [
+          "E-c58648f22a0e45667f6d",
+          "E-8b2bfcf4dd6b420ff7bb"
+        ],
+        "duration_sec": 0.032
+      },
+      {
+        "step": "read",
+        "at_sec": 0.282,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-523785fa7cae4fccf7c6"
+        ],
+        "duration_sec": 0.015
+      },
+      {
+        "step": "read",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 4.266,
+        "tokens_in": 540,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-9fcc498d83b75fcce1f1",
+          "E-8b2bfcf4dd6b420ff7bb",
+          "E-523785fa7cae4fccf7c6"
+        ],
+        "reference": "",
+        "choice": "quality",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 4.266,
+        "tokens_in": 540,
+        "tokens_out": 7,
+        "name": "quality",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 4.266,
+        "tokens_in": 540,
+        "tokens_out": 7,
+        "diff": {
+          "config": [
+            {
+              "mode": "incremental"
+            },
+            {
+              "mode": "incremental"
+            }
+          ],
+          "schema": [
+            {
+              "parcel_id": "bigint",
+              "pieces": "integer"
+            },
+            {
+              "parcel_id": "bigint",
+              "pieces": "integer"
+            }
+          ],
+          "code_version": [
+            "m.8",
+            "m.8"
+          ],
+          "iam": [
+            [
+              "warehouse.write"
+            ],
+            [
+              "warehouse.write"
+            ]
+          ],
+          "data_profile": [
+            {
+              "distinct_parcel_id": 9732,
+              "rows": 9732
+            },
+            {
+              "distinct_parcel_id": 9732,
+              "rows": 9804
+            }
+          ],
+          "log_templates": [
+            [
+              "unique passed"
+            ],
+            [
+              "unique check failed"
+            ]
+          ]
+        },
+        "templates": {
+          "a103": [
+            "unique_parcel_id returned 72 duplicate keys. Schema digest unchanged."
+          ]
+        },
+        "new_log_templates": [
+          "unique check failed"
+        ],
+        "iteration": 0,
+        "duration_sec": 2.297
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 4.266,
+        "tokens_in": 540,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "metric_trend:nulls:up",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_threshold:duplicates>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_trend:row_count:down",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "no_change_in_window:release",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 6.563,
+        "tokens_in": 1385,
+        "tokens_out": 22,
+        "role": "hypotheses",
+        "evidence": [
+          "E-8b2bfcf4dd6b420ff7bb",
+          "E-9fcc498d83b75fcce1f1",
+          "E-523785fa7cae4fccf7c6",
+          "E-c58648f22a0e45667f6d"
+        ],
+        "reference": "",
+        "choice": "defect",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 6.563,
+        "tokens_in": 1385,
+        "tokens_out": 22,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "defect"
+      },
+      {
+        "step": "checked",
+        "at_sec": 6.563,
+        "tokens_in": 1385,
+        "tokens_out": 22,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The input failed a data quality check",
+            "status": "confirmed",
+            "predictions": [
+              "The failing component logged this error before the alert",
+              "The failed run's data profile corroborates the validation error"
+            ],
+            "evidence": [
+              {
+                "id": "E-523785fa7cae4fccf7c6",
+                "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+              },
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent profile change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Supported: The data_profile differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 6.563,
+        "tokens_in": 1385,
+        "tokens_out": 22,
+        "ids": [
+          "defect"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 6.563,
+        "tokens_in": 1385,
+        "tokens_out": 22,
+        "duration_sec": 5.64
+      },
+      {
+        "step": "model",
+        "at_sec": 9.407,
+        "tokens_in": 2267,
+        "tokens_out": 53,
+        "role": "critic",
+        "evidence": [
+          "E-523785fa7cae4fccf7c6",
+          "E-c58648f22a0e45667f6d",
+          "E-8b2bfcf4dd6b420ff7bb",
+          "E-9fcc498d83b75fcce1f1"
+        ],
+        "reference": "E-523785fa7cae4fccf7c6",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 12.203,
+        "tokens_in": 2922,
+        "tokens_out": 82,
+        "role": "diagnose",
+        "evidence": [
+          "E-523785fa7cae4fccf7c6",
+          "E-c58648f22a0e45667f6d",
+          "E-8b2bfcf4dd6b420ff7bb"
+        ],
+        "reference": "E-523785fa7cae4fccf7c6",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 12.203,
+        "tokens_in": 2922,
+        "tokens_out": 82,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 12.203,
+        "tokens_in": 2922,
+        "tokens_out": 82,
+        "duration_sec": 3.719
+      },
+      {
+        "step": "model",
+        "at_sec": 15.922,
+        "tokens_in": 4095,
+        "tokens_out": 118,
+        "role": "review_plan",
+        "evidence": [
+          "E-523785fa7cae4fccf7c6",
+          "E-c58648f22a0e45667f6d",
+          "E-8b2bfcf4dd6b420ff7bb",
+          "E-9fcc498d83b75fcce1f1"
+        ],
+        "reference": "E-523785fa7cae4fccf7c6",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 15.922,
+        "tokens_in": 4095,
+        "tokens_out": 118,
+        "verdict": "aligned",
+        "reference": "E-523785fa7cae4fccf7c6",
+        "evidence": [
+          "E-523785fa7cae4fccf7c6",
+          "E-c58648f22a0e45667f6d",
+          "E-8b2bfcf4dd6b420ff7bb",
+          "E-9fcc498d83b75fcce1f1"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 15.922,
+        "tokens_in": 4095,
+        "tokens_out": 118,
+        "duration_sec": 0.016
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "briar-15",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "daily_volume reported data quality",
+        "where": "parcel_fact",
+        "why": "The input failed a data quality check at parcel_fact. Changed fields include data_profile. data_profile.rows from 9732 to 9804. Observed error: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+        "recommended_change": "Isolate the failing input, preserve a recovery copy and reconcile it with the source before reprocessing.",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "quality",
+            "score": 6,
+            "evidence": [
+              "E-523785fa7cae4fccf7c6",
+              "E-9fcc498d83b75fcce1f1",
+              "E-c58648f22a0e45667f6d",
+              "E-8b2bfcf4dd6b420ff7bb"
+            ]
+          },
+          {
+            "class": "contract",
+            "score": 1,
+            "evidence": [
+              "E-523785fa7cae4fccf7c6"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "quality",
+        "severity": "MEDIUM",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              },
+              {
+                "id": "E-9fcc498d83b75fcce1f1",
+                "quote": "{\"category\": \"data quality\", \"component\": \"daily_volume\", \"status\": \"failed\", \"symptom\": \"duplicate keys\", \"time\": \"2026-11-20T02:04:45Z\", \"timestamp\": \"2026-11-20T02:04:45Z\", \"upstream\": [\"parcel_fact\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "parcel_fact",
+        "grouped_alerts": [
+          "E-9fcc498d83b75fcce1f1"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The input failed a data quality check",
+            "status": "confirmed",
+            "predictions": [
+              "The failing component logged this error before the alert",
+              "The failed run's data profile corroborates the validation error"
+            ],
+            "evidence": [
+              {
+                "id": "E-523785fa7cae4fccf7c6",
+                "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+              },
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent profile change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Supported: The data_profile differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-11-20T01:00:00+00:00",
+            "component": "parcel_fact",
+            "event": "success",
+            "evidence": "E-c58648f22a0e45667f6d"
+          },
+          {
+            "timestamp": "2026-11-20T02:00:00+00:00",
+            "component": "parcel_fact",
+            "event": "failed",
+            "evidence": "E-8b2bfcf4dd6b420ff7bb"
+          },
+          {
+            "timestamp": "2026-11-20T02:01:00+00:00",
+            "component": "parcel_fact",
+            "event": "failed",
+            "evidence": "E-523785fa7cae4fccf7c6"
+          },
+          {
+            "timestamp": "2026-11-20T02:04:45+00:00",
+            "component": "daily_volume",
+            "event": "failed",
+            "evidence": "E-9fcc498d83b75fcce1f1"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "daily_volume"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": [
+          "unique check failed"
+        ]
+      },
+      "root_cause": {
+        "symptom": "daily_volume reported data quality",
+        "cause": "The input failed a data quality check at parcel_fact. Changed fields include data_profile. data_profile.rows from 9732 to 9804. Observed error: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+        "causal_chain": [
+          {
+            "text": "daily_volume reported data quality",
+            "evidence": [
+              {
+                "id": "E-9fcc498d83b75fcce1f1",
+                "quote": "{\"category\": \"data quality\", \"component\": \"daily_volume\", \"status\": \"failed\", \"symptom\": \"duplicate keys\", \"time\": \"2026-11-20T02:04:45Z\", \"timestamp\": \"2026-11-20T02:04:45Z\", \"upstream\": [\"parcel_fact\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at parcel_fact: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+            "evidence": [
+              {
+                "id": "E-523785fa7cae4fccf7c6",
+                "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The input failed a data quality check at parcel_fact. Changed fields include data_profile. data_profile.rows from 9732 to 9804. Observed error: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+            "evidence": [
+              {
+                "id": "E-523785fa7cae4fccf7c6",
+                "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+              },
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "daily_volume reported data quality",
+            "evidence": [
+              {
+                "id": "E-9fcc498d83b75fcce1f1",
+                "quote": "{\"category\": \"data quality\", \"component\": \"daily_volume\", \"status\": \"failed\", \"symptom\": \"duplicate keys\", \"time\": \"2026-11-20T02:04:45Z\", \"timestamp\": \"2026-11-20T02:04:45Z\", \"upstream\": [\"parcel_fact\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at parcel_fact: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+            "evidence": [
+              {
+                "id": "E-523785fa7cae4fccf7c6",
+                "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The input failed a data quality check at parcel_fact. Changed fields include data_profile. data_profile.rows from 9732 to 9804. Observed error: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+            "evidence": [
+              {
+                "id": "E-523785fa7cae4fccf7c6",
+                "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+              },
+              {
+                "id": "E-c58648f22a0e45667f6d",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+              },
+              {
+                "id": "E-8b2bfcf4dd6b420ff7bb",
+                "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-9fcc498d83b75fcce1f1",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"data quality\", \"component\": \"daily_volume\", \"status\": \"failed\", \"symptom\": \"duplicate keys\", \"time\": \"2026-11-20T02:04:45Z\", \"timestamp\": \"2026-11-20T02:04:45Z\", \"upstream\": [\"parcel_fact\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:18:29.038461Z",
+          "hash": "36a1841c50922ce12c1d615e9fcd07f2a6cf239053174254a47bef0a6e1dbad9"
+        },
+        {
+          "id": "E-c58648f22a0e45667f6d",
+          "source": "get_run_history",
+          "locator": "run_history.json#0",
+          "excerpt": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:18:29.052049Z",
+          "hash": "510a5822757e4bc52436a3dcc79f897b59d7d29c80f57a3ca5968df335443e3d"
+        },
+        {
+          "id": "E-8b2bfcf4dd6b420ff7bb",
+          "source": "get_run_history",
+          "locator": "run_history.json#1",
+          "excerpt": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:18:29.066025Z",
+          "hash": "eaff83aa937753d5e2a94b3eee2e2af8b5237e0ec4b95ad6c1230ce7690def57"
+        },
+        {
+          "id": "E-523785fa7cae4fccf7c6",
+          "source": "read_logs",
+          "locator": "logs/checks.json#0",
+          "excerpt": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:18:29.084874Z",
+          "hash": "41cd6af3ae0d42410af1eb964400454b1f88db549d57b0d75d2f796e84763db6"
+        }
+      ],
+      "remediation": {
+        "type": "data correction",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Isolate the failing input, preserve a recovery copy and reconcile it with the source before reprocessing.",
+        "target": "parcel_fact",
+        "risks": [
+          "Data correction at parcel_fact: A bulk correction can drop valid rows or introduce duplicate keys that distort downstream totals.",
+          "Unverified output from parcel_fact could affect daily_volume."
+        ],
+        "impacted_components": [
+          "parcel_fact",
+          "daily_volume"
+        ],
+        "validation_plan": [
+          "Prerequisite: Review the observed differences at parcel_fact: data_profile.rows from 9732 to 9804. Confirm relevance before treating any prior value as a recovery target.",
+          "Prerequisite: Record the current state of parcel_fact and a recovery copy before any manual trial for parcel_fact.",
+          "Prerequisite: Identify the affected partition and failed quality rule. Preserve the original extract and obtain the authoritative source for that window.",
+          "After human review and approval: Compare a corrected copy with the source by key and rerun the failed rule in isolation.",
+          "Accept only if counts and key sets match the agreed source, null and duplicate checks pass and unaffected records are unchanged.",
+          "After confirming recovery at parcel_fact, verify daily_volume against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at parcel_fact and isolate new output from parcel_fact.",
+          "Quarantine the corrected copy, retain the original partition and compare its keys and counts with the preserved extract.",
+          "Verify the restored state against the saved copy before considering release. Escalate if parcel_fact is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-523785fa7cae4fccf7c6",
+            "E-c58648f22a0e45667f6d",
+            "E-8b2bfcf4dd6b420ff7bb",
+            "E-9fcc498d83b75fcce1f1"
+          ],
+          "reference": "E-523785fa7cae4fccf7c6",
+          "plan_digest": "9b7561c8a5b1d7981f11d62b1c80d897ce7bbdde63c757b6276b1ca04585473f"
+        }
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.062000000034458935,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 4095,
+        "tokens_out": 118,
+        "tool_calls": 6,
+        "duration_sec": 15.938,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "metric_trend:nulls:up",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_threshold:duplicates>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_trend:row_count:down",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "no_change_in_window:release",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "parcel_fact",
+          "target": "daily_volume",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-9fcc498d83b75fcce1f1",
+            "E-8b2bfcf4dd6b420ff7bb"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "daily_volume",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-9fcc498d83b75fcce1f1"
+          ]
+        },
+        {
+          "component": "parcel_fact",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "checked",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-c58648f22a0e45667f6d",
+            "E-8b2bfcf4dd6b420ff7bb",
+            "E-523785fa7cae4fccf7c6"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "kind": "changed",
+          "field": "data_profile.rows",
+          "old": 9732,
+          "new": 9804,
+          "evidence": [
+            "E-c58648f22a0e45667f6d",
+            "E-8b2bfcf4dd6b420ff7bb"
+          ]
+        }
+      ],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "history",
+            "logs"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 190
+        },
+        {
+          "path": "logs/checks.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 256
+        },
+        {
+          "path": "run_history.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 932
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "e882ba86c4cb0031de26d7eaf7f4998d7d3fed1de9a8044d2583a59b5a265f24",
+    "responses_digest": "b38b05be6d3a808e2c98f4fea4f9b06d205b3790d8164e38f8669e6c1928a6bf"
+  },
+  "responses": {
+    "56c0a8fb21391fb806babbfeb06f13c7935d80948465870a4f6e2d56de4d2801": {
+      "answer": {
+        "choice": "quality"
+      },
+      "role": "classify",
+      "inputs": 540,
+      "outputs": 7
+    },
+    "08287ad18440354b79c7c50cc5eeeba025a9d15cf6413a044b1cbd14aecf9503": {
+      "answer": {
+        "choice": "defect"
+      },
+      "role": "hypotheses",
+      "inputs": 845,
+      "outputs": 15
+    },
+    "a3cf831cd94ca3209175cb41bec94a73d976c920d659389fed6a5eaff86404af": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-523785fa7cae4fccf7c6"
+      },
+      "role": "critic",
+      "inputs": 882,
+      "outputs": 31
+    },
+    "c12168785f77c37acfd07e4ad4702aaa485ebcc31daac1d25945be405f290c22": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-523785fa7cae4fccf7c6"
+      },
+      "role": "diagnose",
+      "inputs": 655,
+      "outputs": 29
+    },
+    "089c1669e9dcb5aa397ff63f0731bdb840abf57bc4445c61b50079cb5dcbc8d5": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-523785fa7cae4fccf7c6"
+      },
+      "role": "review_plan",
+      "inputs": 1173,
+      "outputs": 36
+    }
+  },
+  "approval": {
+    "incident_id": "briar-15",
+    "revision": "4b6d4c4a5e5aba8f8d6f69ec9589f19b73294767f45b50beec09ef3dad4b454e",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "MEDIUM",
+    "headline": "daily_volume reported data quality",
+    "cause": "The input failed a data quality check at parcel_fact. Changed fields include data_profile. data_profile.rows from 9732 to 9804. Observed error: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "data correction",
+    "target": "parcel_fact",
+    "before": "data_profile.rows: 9732 -> 9804",
+    "after": "Isolate the failing input, preserve a recovery copy and reconcile it with the source before reprocessing.",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Data correction at parcel_fact: A bulk correction can drop valid rows or introduce duplicate keys that distort downstream totals.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Incorrect results could be published more than once or omitted.",
+        "mitigation": "Compare source and destination keys and repeat the isolated check; require zero extra or missing keys."
+      },
+      {
+        "risk": "Unverified output from parcel_fact could affect daily_volume.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Dependent consumers could receive an unverified result.",
+        "mitigation": "After confirming recovery at parcel_fact, verify daily_volume against the same input window. Require successful completion and no missing or duplicate results."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "daily_volume reported data quality",
+        "parcel_fact -> daily_volume: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at daily_volume before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "parcel_fact -> daily_volume: Dependency and ordered anomalies": [
+        "E-9fcc498d83b75fcce1f1",
+        "E-8b2bfcf4dd6b420ff7bb"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Review the observed differences at parcel_fact: data_profile.rows from 9732 to 9804. Confirm relevance before treating any prior value as a recovery target.",
+      "Prerequisite: Record the current state of parcel_fact and a recovery copy before any manual trial for parcel_fact.",
+      "Prerequisite: Identify the affected partition and failed quality rule. Preserve the original extract and obtain the authoritative source for that window.",
+      "After human review and approval: Compare a corrected copy with the source by key and rerun the failed rule in isolation.",
+      "Accept only if counts and key sets match the agreed source, null and duplicate checks pass and unaffected records are unchanged.",
+      "After confirming recovery at parcel_fact, verify daily_volume against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at parcel_fact and isolate new output from parcel_fact.",
+      "Quarantine the corrected copy, retain the original partition and compare its keys and counts with the preserved extract.",
+      "Verify the restored state against the saved copy before considering release. Escalate if parcel_fact is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for parcel_fact and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at parcel_fact",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "parcel_fact in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "6 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-523785fa7cae4fccf7c6",
+    "counterfactual": null,
+    "evidence": [
+      "E-523785fa7cae4fccf7c6",
+      "E-c58648f22a0e45667f6d",
+      "E-8b2bfcf4dd6b420ff7bb",
+      "E-9fcc498d83b75fcce1f1"
+    ],
+    "claims": [
+      {
+        "text": "daily_volume reported data quality",
+        "evidence": [
+          {
+            "id": "E-9fcc498d83b75fcce1f1",
+            "quote": "{\"category\": \"data quality\", \"component\": \"daily_volume\", \"status\": \"failed\", \"symptom\": \"duplicate keys\", \"time\": \"2026-11-20T02:04:45Z\", \"timestamp\": \"2026-11-20T02:04:45Z\", \"upstream\": [\"parcel_fact\"]}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at parcel_fact: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+        "evidence": [
+          {
+            "id": "E-523785fa7cae4fccf7c6",
+            "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "The input failed a data quality check at parcel_fact. Changed fields include data_profile. data_profile.rows from 9732 to 9804. Observed error: unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.",
+        "evidence": [
+          {
+            "id": "E-523785fa7cae4fccf7c6",
+            "quote": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}"
+          },
+          {
+            "id": "E-c58648f22a0e45667f6d",
+            "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}"
+          },
+          {
+            "id": "E-8b2bfcf4dd6b420ff7bb",
+            "quote": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-523785fa7cae4fccf7c6",
+        "source": "read_logs",
+        "locator": "logs/checks.json#0",
+        "excerpt": "{\"checks\": {\"not_null\": true, \"unique\": false}, \"component\": \"parcel_fact\", \"message\": \"unique_parcel_id returned 72 duplicate keys. Schema digest unchanged.\", \"run_id\": \"a103\", \"source_locator\": \"logs/checks.json#0\", \"status\": \"failed\", \"time\": \"2026-11-20T02:01:00Z\", \"timestamp\": \"2026-11-20T02:01:00+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:18:29.084874Z",
+        "hash": "41cd6af3ae0d42410af1eb964400454b1f88db549d57b0d75d2f796e84763db6"
+      },
+      {
+        "id": "E-c58648f22a0e45667f6d",
+        "source": "get_run_history",
+        "locator": "run_history.json#0",
+        "excerpt": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9732}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique passed\"], \"run_id\": \"a102\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"success\", \"timestamp\": \"2026-11-20T01:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:18:29.052049Z",
+        "hash": "510a5822757e4bc52436a3dcc79f897b59d7d29c80f57a3ca5968df335443e3d"
+      },
+      {
+        "id": "E-8b2bfcf4dd6b420ff7bb",
+        "source": "get_run_history",
+        "locator": "run_history.json#1",
+        "excerpt": "{\"code_version\": \"m.8\", \"component\": \"parcel_fact\", \"config\": {\"mode\": \"incremental\"}, \"data_profile\": {\"distinct_parcel_id\": 9732, \"rows\": 9804}, \"iam\": [\"warehouse.write\"], \"log_templates\": [\"unique check failed\"], \"run_id\": \"a103\", \"schema\": {\"parcel_id\": \"bigint\", \"pieces\": \"integer\"}, \"status\": \"failed\", \"timestamp\": \"2026-11-20T02:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:18:29.066025Z",
+        "hash": "eaff83aa937753d5e2a94b3eee2e2af8b5237e0ec4b95ad6c1230ce7690def57"
+      },
+      {
+        "id": "E-9fcc498d83b75fcce1f1",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"data quality\", \"component\": \"daily_volume\", \"status\": \"failed\", \"symptom\": \"duplicate keys\", \"time\": \"2026-11-20T02:04:45Z\", \"timestamp\": \"2026-11-20T02:04:45Z\", \"upstream\": [\"parcel_fact\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:18:29.038461Z",
+        "hash": "36a1841c50922ce12c1d615e9fcd07f2a6cf239053174254a47bef0a6e1dbad9"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.062000000034458935,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 4095,
+      "tokens_out": 118,
+      "tool_calls": 6,
+      "duration_sec": 15.938,
+      "seed": 42
+    }
+  }
+}

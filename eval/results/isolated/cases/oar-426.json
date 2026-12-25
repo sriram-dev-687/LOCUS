@@ -1,0 +1,1164 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.156,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 1.703
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-35587b04eeb17fb080b7"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.187,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.234,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-882fd39ab1d2b6338688",
+          "E-97fb17fcfbfbb8bcb1d6",
+          "E-7a8e92c4d23daa961730"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.234,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 1.859,
+        "tokens_in": 337,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-35587b04eeb17fb080b7",
+          "E-97fb17fcfbfbb8bcb1d6"
+        ],
+        "reference": "",
+        "choice": "quality",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 1.859,
+        "tokens_in": 337,
+        "tokens_out": 7,
+        "name": "quality",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 1.859,
+        "tokens_in": 337,
+        "tokens_out": 7,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 1.891
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 1.875,
+        "tokens_in": 337,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "metric_trend:nulls:up",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_threshold:duplicates>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_trend:row_count:down",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "no_change_in_window:release",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 3.75,
+        "tokens_in": 815,
+        "tokens_out": 22,
+        "role": "hypotheses",
+        "evidence": [
+          "E-97fb17fcfbfbb8bcb1d6",
+          "E-35587b04eeb17fb080b7"
+        ],
+        "reference": "",
+        "choice": "defect",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 3.75,
+        "tokens_in": 815,
+        "tokens_out": 22,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "defect"
+      },
+      {
+        "step": "checked",
+        "at_sec": 3.75,
+        "tokens_in": 815,
+        "tokens_out": 22,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "An upstream data validation failure blocked the dependent job",
+            "status": "confirmed",
+            "predictions": [
+              "A dated local failure preceded the alert",
+              "A separate lineage record links the failed input to the blocked consumer"
+            ],
+            "evidence": [
+              {
+                "id": "E-97fb17fcfbfbb8bcb1d6",
+                "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+              },
+              {
+                "id": "E-882fd39ab1d2b6338688",
+                "quote": "{\"component\": \"pallet_cost\", \"event_time\": \"2026-10-18T06:00:00Z\", \"event_type\": \"COMPLETE\", \"inputs\": [{\"name\": \"scale_readings\", \"namespace\": \"postgres://demo/ops\"}], \"job\": {\"name\": \"compute_cost\", \"namespace\": \"airflow://demo\"}, \"origin\": \"openlineage\", \"outputs\": [{\"name\": \"pallet_cost\", \"namespace\": \"postgres://demo/ops\"}], \"producer\": \"https://example.invalid/demo/1\", \"run\": {\"runId\": \"[MASKED]\"}, \"schema_url\": \"https://openlineage.[MASKED].json#/definitions/RunEvent\", \"source_locator\": \"logs/lineage.json#0\", \"timestamp\": \"2026-10-18T06:00:00+00:00\", \"upstream\": [\"scale_readings\"]}"
+              },
+              {
+                "id": "E-7a8e92c4d23daa961730",
+                "quote": "{\"component\": \"pallet_cost\", \"message\": \"Materialization blocked by upstream validation.\", \"source_locator\": \"logs/results.jsonl#1\", \"status\": \"failed\", \"table\": \"pallet_cost\", \"time\": \"2026-10-19T06:01:02Z\", \"timestamp\": \"2026-10-19T06:01:02+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent profile change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The data_profile differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 3.75,
+        "tokens_in": 815,
+        "tokens_out": 22,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 3.75,
+        "tokens_in": 815,
+        "tokens_out": 22,
+        "duration_sec": 6.328
+      },
+      {
+        "step": "model",
+        "at_sec": 7.062,
+        "tokens_in": 1704,
+        "tokens_out": 53,
+        "role": "critic",
+        "evidence": [
+          "E-97fb17fcfbfbb8bcb1d6",
+          "E-882fd39ab1d2b6338688",
+          "E-7a8e92c4d23daa961730",
+          "E-35587b04eeb17fb080b7"
+        ],
+        "reference": "E-97fb17fcfbfbb8bcb1d6",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 10.062,
+        "tokens_in": 2370,
+        "tokens_out": 82,
+        "role": "diagnose",
+        "evidence": [
+          "E-97fb17fcfbfbb8bcb1d6",
+          "E-882fd39ab1d2b6338688",
+          "E-7a8e92c4d23daa961730"
+        ],
+        "reference": "E-97fb17fcfbfbb8bcb1d6",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 10.062,
+        "tokens_in": 2370,
+        "tokens_out": 82,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 10.078,
+        "tokens_in": 2370,
+        "tokens_out": 82,
+        "duration_sec": 3.812
+      },
+      {
+        "step": "model",
+        "at_sec": 13.89,
+        "tokens_in": 3491,
+        "tokens_out": 117,
+        "role": "review_plan",
+        "evidence": [
+          "E-97fb17fcfbfbb8bcb1d6",
+          "E-882fd39ab1d2b6338688",
+          "E-7a8e92c4d23daa961730",
+          "E-35587b04eeb17fb080b7"
+        ],
+        "reference": "E-97fb17fcfbfbb8bcb1d6",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 13.89,
+        "tokens_in": 3491,
+        "tokens_out": 117,
+        "verdict": "aligned",
+        "reference": "E-97fb17fcfbfbb8bcb1d6",
+        "evidence": [
+          "E-97fb17fcfbfbb8bcb1d6",
+          "E-882fd39ab1d2b6338688",
+          "E-7a8e92c4d23daa961730",
+          "E-35587b04eeb17fb080b7"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 13.89,
+        "tokens_in": 3491,
+        "tokens_out": 117,
+        "duration_sec": 0.016
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "oar-426",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "pallet_cost reported quality",
+        "where": "scale_readings",
+        "why": "An upstream data validation failure blocked the dependent job at scale_readings. Observed error: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+        "recommended_change": "Isolate the rejected records and recheck the input before releasing dependent results.",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "quality",
+            "score": 1,
+            "evidence": [
+              "E-35587b04eeb17fb080b7"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "quality",
+        "severity": "MEDIUM",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-97fb17fcfbfbb8bcb1d6",
+                "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+              },
+              {
+                "id": "E-35587b04eeb17fb080b7",
+                "quote": "{\"category\": \"quality\", \"component\": \"pallet_cost\", \"message\": \"weights excluded in cost run\", \"status\": \"failed\", \"timestamp\": \"2026-10-19T06:05:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "scale_readings",
+        "grouped_alerts": [
+          "E-35587b04eeb17fb080b7"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "An upstream data validation failure blocked the dependent job",
+            "status": "confirmed",
+            "predictions": [
+              "A dated local failure preceded the alert",
+              "A separate lineage record links the failed input to the blocked consumer"
+            ],
+            "evidence": [
+              {
+                "id": "E-97fb17fcfbfbb8bcb1d6",
+                "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+              },
+              {
+                "id": "E-882fd39ab1d2b6338688",
+                "quote": "{\"component\": \"pallet_cost\", \"event_time\": \"2026-10-18T06:00:00Z\", \"event_type\": \"COMPLETE\", \"inputs\": [{\"name\": \"scale_readings\", \"namespace\": \"postgres://demo/ops\"}], \"job\": {\"name\": \"compute_cost\", \"namespace\": \"airflow://demo\"}, \"origin\": \"openlineage\", \"outputs\": [{\"name\": \"pallet_cost\", \"namespace\": \"postgres://demo/ops\"}], \"producer\": \"https://example.invalid/demo/1\", \"run\": {\"runId\": \"[MASKED]\"}, \"schema_url\": \"https://openlineage.[MASKED].json#/definitions/RunEvent\", \"source_locator\": \"logs/lineage.json#0\", \"timestamp\": \"2026-10-18T06:00:00+00:00\", \"upstream\": [\"scale_readings\"]}"
+              },
+              {
+                "id": "E-7a8e92c4d23daa961730",
+                "quote": "{\"component\": \"pallet_cost\", \"message\": \"Materialization blocked by upstream validation.\", \"source_locator\": \"logs/results.jsonl#1\", \"status\": \"failed\", \"table\": \"pallet_cost\", \"time\": \"2026-10-19T06:01:02Z\", \"timestamp\": \"2026-10-19T06:01:02+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent profile change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The data_profile differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-10-18T06:00:00+00:00",
+            "component": "pallet_cost",
+            "event": "read_logs",
+            "evidence": "E-882fd39ab1d2b6338688"
+          },
+          {
+            "timestamp": "2026-10-19T06:01:01+00:00",
+            "component": "scale_readings",
+            "event": "failed",
+            "evidence": "E-97fb17fcfbfbb8bcb1d6"
+          },
+          {
+            "timestamp": "2026-10-19T06:01:02+00:00",
+            "component": "pallet_cost",
+            "event": "failed",
+            "evidence": "E-7a8e92c4d23daa961730"
+          },
+          {
+            "timestamp": "2026-10-19T06:05:00+00:00",
+            "component": "pallet_cost",
+            "event": "failed",
+            "evidence": "E-35587b04eeb17fb080b7"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "pallet_cost"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "pallet_cost reported quality",
+        "cause": "An upstream data validation failure blocked the dependent job at scale_readings. Observed error: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+        "causal_chain": [
+          {
+            "text": "pallet_cost reported quality",
+            "evidence": [
+              {
+                "id": "E-35587b04eeb17fb080b7",
+                "quote": "{\"category\": \"quality\", \"component\": \"pallet_cost\", \"message\": \"weights excluded in cost run\", \"status\": \"failed\", \"timestamp\": \"2026-10-19T06:05:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at scale_readings: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+            "evidence": [
+              {
+                "id": "E-97fb17fcfbfbb8bcb1d6",
+                "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "An upstream data validation failure blocked the dependent job at scale_readings. Observed error: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+            "evidence": [
+              {
+                "id": "E-97fb17fcfbfbb8bcb1d6",
+                "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+              },
+              {
+                "id": "E-882fd39ab1d2b6338688",
+                "quote": "{\"component\": \"pallet_cost\", \"event_time\": \"2026-10-18T06:00:00Z\", \"event_type\": \"COMPLETE\", \"inputs\": [{\"name\": \"scale_readings\", \"namespace\": \"postgres://demo/ops\"}], \"job\": {\"name\": \"compute_cost\", \"namespace\": \"airflow://demo\"}, \"origin\": \"openlineage\", \"outputs\": [{\"name\": \"pallet_cost\", \"namespace\": \"postgres://demo/ops\"}], \"producer\": \"https://example.invalid/demo/1\", \"run\": {\"runId\": \"[MASKED]\"}, \"schema_url\": \"https://openlineage.[MASKED].json#/definitions/RunEvent\", \"source_locator\": \"logs/lineage.json#0\", \"timestamp\": \"2026-10-18T06:00:00+00:00\", \"upstream\": [\"scale_readings\"]}"
+              },
+              {
+                "id": "E-7a8e92c4d23daa961730",
+                "quote": "{\"component\": \"pallet_cost\", \"message\": \"Materialization blocked by upstream validation.\", \"source_locator\": \"logs/results.jsonl#1\", \"status\": \"failed\", \"table\": \"pallet_cost\", \"time\": \"2026-10-19T06:01:02Z\", \"timestamp\": \"2026-10-19T06:01:02+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "pallet_cost reported quality",
+            "evidence": [
+              {
+                "id": "E-35587b04eeb17fb080b7",
+                "quote": "{\"category\": \"quality\", \"component\": \"pallet_cost\", \"message\": \"weights excluded in cost run\", \"status\": \"failed\", \"timestamp\": \"2026-10-19T06:05:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at scale_readings: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+            "evidence": [
+              {
+                "id": "E-97fb17fcfbfbb8bcb1d6",
+                "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "An upstream data validation failure blocked the dependent job at scale_readings. Observed error: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+            "evidence": [
+              {
+                "id": "E-97fb17fcfbfbb8bcb1d6",
+                "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+              },
+              {
+                "id": "E-882fd39ab1d2b6338688",
+                "quote": "{\"component\": \"pallet_cost\", \"event_time\": \"2026-10-18T06:00:00Z\", \"event_type\": \"COMPLETE\", \"inputs\": [{\"name\": \"scale_readings\", \"namespace\": \"postgres://demo/ops\"}], \"job\": {\"name\": \"compute_cost\", \"namespace\": \"airflow://demo\"}, \"origin\": \"openlineage\", \"outputs\": [{\"name\": \"pallet_cost\", \"namespace\": \"postgres://demo/ops\"}], \"producer\": \"https://example.invalid/demo/1\", \"run\": {\"runId\": \"[MASKED]\"}, \"schema_url\": \"https://openlineage.[MASKED].json#/definitions/RunEvent\", \"source_locator\": \"logs/lineage.json#0\", \"timestamp\": \"2026-10-18T06:00:00+00:00\", \"upstream\": [\"scale_readings\"]}"
+              },
+              {
+                "id": "E-7a8e92c4d23daa961730",
+                "quote": "{\"component\": \"pallet_cost\", \"message\": \"Materialization blocked by upstream validation.\", \"source_locator\": \"logs/results.jsonl#1\", \"status\": \"failed\", \"table\": \"pallet_cost\", \"time\": \"2026-10-19T06:01:02Z\", \"timestamp\": \"2026-10-19T06:01:02+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-35587b04eeb17fb080b7",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"quality\", \"component\": \"pallet_cost\", \"message\": \"weights excluded in cost run\", \"status\": \"failed\", \"timestamp\": \"2026-10-19T06:05:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:23:40.435069Z",
+          "hash": "bc995ef1bbe61597552af122f3e8c0de5128b978ca7d200a1ba1e6d2dd7aa3cb"
+        },
+        {
+          "id": "E-882fd39ab1d2b6338688",
+          "source": "read_logs",
+          "locator": "logs/lineage.json#0",
+          "excerpt": "{\"component\": \"pallet_cost\", \"event_time\": \"2026-10-18T06:00:00Z\", \"event_type\": \"COMPLETE\", \"inputs\": [{\"name\": \"scale_readings\", \"namespace\": \"postgres://demo/ops\"}], \"job\": {\"name\": \"compute_cost\", \"namespace\": \"airflow://demo\"}, \"origin\": \"openlineage\", \"outputs\": [{\"name\": \"pallet_cost\", \"namespace\": \"postgres://demo/ops\"}], \"producer\": \"https://example.invalid/demo/1\", \"run\": {\"runId\": \"[MASKED]\"}, \"schema_url\": \"https://openlineage.[MASKED].json#/definitions/RunEvent\", \"source_locator\": \"logs/lineage.json#0\", \"timestamp\": \"2026-10-18T06:00:00+00:00\", \"upstream\": [\"scale_readings\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:23:40.456203Z",
+          "hash": "7a4363bc72e58bb412a063df999f12e166002d487970a9a6de90c6b8bc760fe3"
+        },
+        {
+          "id": "E-97fb17fcfbfbb8bcb1d6",
+          "source": "read_logs",
+          "locator": "logs/results.jsonl#0",
+          "excerpt": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:23:40.477485Z",
+          "hash": "7849b9cbf9aaa77016d300759adda9e39497ac0710e0b0beb9182fc91a992579"
+        },
+        {
+          "id": "E-7a8e92c4d23daa961730",
+          "source": "read_logs",
+          "locator": "logs/results.jsonl#1",
+          "excerpt": "{\"component\": \"pallet_cost\", \"message\": \"Materialization blocked by upstream validation.\", \"source_locator\": \"logs/results.jsonl#1\", \"status\": \"failed\", \"table\": \"pallet_cost\", \"time\": \"2026-10-19T06:01:02Z\", \"timestamp\": \"2026-10-19T06:01:02+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:23:40.490139Z",
+          "hash": "f7525f1bbce0f2ae88da055821af43a88d5ccd099830bf2f7ccbfa720c75521d"
+        }
+      ],
+      "remediation": {
+        "type": "data correction",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Isolate the rejected records and recheck the input before releasing dependent results.",
+        "target": "scale_readings",
+        "risks": [
+          "Data correction at scale_readings: A bulk correction can drop valid rows or introduce duplicate keys that distort downstream totals.",
+          "Unverified output from scale_readings could affect pallet_cost."
+        ],
+        "impacted_components": [
+          "scale_readings",
+          "pallet_cost"
+        ],
+        "validation_plan": [
+          "Prerequisite: Record the current state of scale_readings and a recovery copy before any manual trial for scale_readings.",
+          "Prerequisite: Identify the affected partition and failed quality rule. Preserve the original extract and obtain the authoritative source for that window.",
+          "After human review and approval: Compare a corrected copy with the source by key and rerun the failed rule in isolation.",
+          "Accept only if counts and key sets match the agreed source, null and duplicate checks pass and unaffected records are unchanged.",
+          "After confirming recovery at scale_readings, verify pallet_cost against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at scale_readings and isolate new output from scale_readings.",
+          "Quarantine the corrected copy, retain the original partition and compare its keys and counts with the preserved extract.",
+          "Verify the restored state against the saved copy before considering release. Escalate if scale_readings is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-97fb17fcfbfbb8bcb1d6",
+            "E-882fd39ab1d2b6338688",
+            "E-7a8e92c4d23daa961730",
+            "E-35587b04eeb17fb080b7"
+          ],
+          "reference": "E-97fb17fcfbfbb8bcb1d6",
+          "plan_digest": "3ab395f77ff80190a2aafac057aade43d09af40a45ddb6d8fd9f8e063f998f71"
+        }
+      },
+      "security": {
+        "masked_items": 2,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.061999999976251274,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 3491,
+        "tokens_out": 117,
+        "tool_calls": 6,
+        "duration_sec": 13.906,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "metric_trend:nulls:up",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_threshold:duplicates>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_trend:row_count:down",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "no_change_in_window:release",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "scale_readings",
+          "target": "pallet_cost",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-882fd39ab1d2b6338688",
+            "E-97fb17fcfbfbb8bcb1d6",
+            "E-7a8e92c4d23daa961730"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "pallet_cost",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-882fd39ab1d2b6338688",
+            "E-7a8e92c4d23daa961730",
+            "E-35587b04eeb17fb080b7"
+          ]
+        },
+        {
+          "component": "scale_readings",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-97fb17fcfbfbb8bcb1d6"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "lineage",
+            "logs"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 164
+        },
+        {
+          "path": "logs/lineage.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 560
+        },
+        {
+          "path": "logs/results.jsonl",
+          "type": "jsonl",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 291
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "b21e828e324dfe54d4e2dd3c40af3eae70fcb901bfead0f9682452a41c961b23",
+    "responses_digest": "a0ea8457d8247cb1e7d4b2a12dab53360d26154c67930b757f7daa61d50578e7"
+  },
+  "responses": {
+    "ce0bc7e23031bd6a55cd47cc420218480b1120071c78572b1118cb877e2e9fe1": {
+      "answer": {
+        "choice": "quality"
+      },
+      "role": "classify",
+      "inputs": 337,
+      "outputs": 7
+    },
+    "1eb4d13a8fa196c4b4a4d4ab6e2caa796d7119faa88f447d0154c7046d0520aa": {
+      "answer": {
+        "choice": "defect"
+      },
+      "role": "hypotheses",
+      "inputs": 478,
+      "outputs": 15
+    },
+    "a649e95f2c089cacd57f03b37678ac2c701fe7fbd23ee4fa77a3e3b71513abec": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-97fb17fcfbfbb8bcb1d6"
+      },
+      "role": "critic",
+      "inputs": 889,
+      "outputs": 31
+    },
+    "39cf1a3bbbff01767df52b34a3088bb62debc41d8a42d5e2bd062b00eba6a30f": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-97fb17fcfbfbb8bcb1d6"
+      },
+      "role": "diagnose",
+      "inputs": 666,
+      "outputs": 29
+    },
+    "c528ca6b6e57285291ad00d755e2b690beefd65a087015f36913e200c95cb2ad": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-97fb17fcfbfbb8bcb1d6"
+      },
+      "role": "review_plan",
+      "inputs": 1121,
+      "outputs": 35
+    }
+  },
+  "approval": {
+    "incident_id": "oar-426",
+    "revision": "89f6d1d8d05b310ab411fa5056962ea2ce92a9416bea65559cc5f562c0a9b9e8",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "MEDIUM",
+    "headline": "pallet_cost reported quality",
+    "cause": "An upstream data validation failure blocked the dependent job at scale_readings. Observed error: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "data correction",
+    "target": "scale_readings",
+    "before": "An upstream data validation failure blocked the dependent job at scale_readings. Observed error: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+    "after": "Isolate the rejected records and recheck the input before releasing dependent results.",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Data correction at scale_readings: A bulk correction can drop valid rows or introduce duplicate keys that distort downstream totals.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Incorrect results could be published more than once or omitted.",
+        "mitigation": "Compare source and destination keys and repeat the isolated check; require zero extra or missing keys."
+      },
+      {
+        "risk": "Unverified output from scale_readings could affect pallet_cost.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Dependent consumers could receive an unverified result.",
+        "mitigation": "After confirming recovery at scale_readings, verify pallet_cost against the same input window. Require successful completion and no missing or duplicate results."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "pallet_cost reported quality",
+        "scale_readings -> pallet_cost: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at pallet_cost before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "scale_readings -> pallet_cost: Dependency and ordered anomalies": [
+        "E-882fd39ab1d2b6338688",
+        "E-97fb17fcfbfbb8bcb1d6",
+        "E-7a8e92c4d23daa961730"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Record the current state of scale_readings and a recovery copy before any manual trial for scale_readings.",
+      "Prerequisite: Identify the affected partition and failed quality rule. Preserve the original extract and obtain the authoritative source for that window.",
+      "After human review and approval: Compare a corrected copy with the source by key and rerun the failed rule in isolation.",
+      "Accept only if counts and key sets match the agreed source, null and duplicate checks pass and unaffected records are unchanged.",
+      "After confirming recovery at scale_readings, verify pallet_cost against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at scale_readings and isolate new output from scale_readings.",
+      "Quarantine the corrected copy, retain the original partition and compare its keys and counts with the preserved extract.",
+      "Verify the restored state against the saved copy before considering release. Escalate if scale_readings is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for scale_readings and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at scale_readings",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "scale_readings in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "5 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-97fb17fcfbfbb8bcb1d6",
+    "counterfactual": null,
+    "evidence": [
+      "E-97fb17fcfbfbb8bcb1d6",
+      "E-882fd39ab1d2b6338688",
+      "E-7a8e92c4d23daa961730",
+      "E-35587b04eeb17fb080b7"
+    ],
+    "claims": [
+      {
+        "text": "pallet_cost reported quality",
+        "evidence": [
+          {
+            "id": "E-35587b04eeb17fb080b7",
+            "quote": "{\"category\": \"quality\", \"component\": \"pallet_cost\", \"message\": \"weights excluded in cost run\", \"status\": \"failed\", \"timestamp\": \"2026-10-19T06:05:00Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at scale_readings: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+        "evidence": [
+          {
+            "id": "E-97fb17fcfbfbb8bcb1d6",
+            "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "An upstream data validation failure blocked the dependent job at scale_readings. Observed error: gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7",
+        "evidence": [
+          {
+            "id": "E-97fb17fcfbfbb8bcb1d6",
+            "quote": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}"
+          },
+          {
+            "id": "E-882fd39ab1d2b6338688",
+            "quote": "{\"component\": \"pallet_cost\", \"event_time\": \"2026-10-18T06:00:00Z\", \"event_type\": \"COMPLETE\", \"inputs\": [{\"name\": \"scale_readings\", \"namespace\": \"postgres://demo/ops\"}], \"job\": {\"name\": \"compute_cost\", \"namespace\": \"airflow://demo\"}, \"origin\": \"openlineage\", \"outputs\": [{\"name\": \"pallet_cost\", \"namespace\": \"postgres://demo/ops\"}], \"producer\": \"https://example.invalid/demo/1\", \"run\": {\"runId\": \"[MASKED]\"}, \"schema_url\": \"https://openlineage.[MASKED].json#/definitions/RunEvent\", \"source_locator\": \"logs/lineage.json#0\", \"timestamp\": \"2026-10-18T06:00:00+00:00\", \"upstream\": [\"scale_readings\"]}"
+          },
+          {
+            "id": "E-7a8e92c4d23daa961730",
+            "quote": "{\"component\": \"pallet_cost\", \"message\": \"Materialization blocked by upstream validation.\", \"source_locator\": \"logs/results.jsonl#1\", \"status\": \"failed\", \"table\": \"pallet_cost\", \"time\": \"2026-10-19T06:01:02Z\", \"timestamp\": \"2026-10-19T06:01:02+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-97fb17fcfbfbb8bcb1d6",
+        "source": "read_logs",
+        "locator": "logs/results.jsonl#0",
+        "excerpt": "{\"component\": \"scale_readings\", \"message\": \"gross_kg >= 0 failed on 9 of 8081 records, min = -12.3kg, all scale L-7\", \"source_locator\": \"logs/results.jsonl#0\", \"status\": \"failed\", \"table\": \"scale_readings\", \"time\": \"2026-10-19T06:01:01Z\", \"timestamp\": \"2026-10-19T06:01:01+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:23:40.477485Z",
+        "hash": "7849b9cbf9aaa77016d300759adda9e39497ac0710e0b0beb9182fc91a992579"
+      },
+      {
+        "id": "E-882fd39ab1d2b6338688",
+        "source": "read_logs",
+        "locator": "logs/lineage.json#0",
+        "excerpt": "{\"component\": \"pallet_cost\", \"event_time\": \"2026-10-18T06:00:00Z\", \"event_type\": \"COMPLETE\", \"inputs\": [{\"name\": \"scale_readings\", \"namespace\": \"postgres://demo/ops\"}], \"job\": {\"name\": \"compute_cost\", \"namespace\": \"airflow://demo\"}, \"origin\": \"openlineage\", \"outputs\": [{\"name\": \"pallet_cost\", \"namespace\": \"postgres://demo/ops\"}], \"producer\": \"https://example.invalid/demo/1\", \"run\": {\"runId\": \"[MASKED]\"}, \"schema_url\": \"https://openlineage.[MASKED].json#/definitions/RunEvent\", \"source_locator\": \"logs/lineage.json#0\", \"timestamp\": \"2026-10-18T06:00:00+00:00\", \"upstream\": [\"scale_readings\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:23:40.456203Z",
+        "hash": "7a4363bc72e58bb412a063df999f12e166002d487970a9a6de90c6b8bc760fe3"
+      },
+      {
+        "id": "E-7a8e92c4d23daa961730",
+        "source": "read_logs",
+        "locator": "logs/results.jsonl#1",
+        "excerpt": "{\"component\": \"pallet_cost\", \"message\": \"Materialization blocked by upstream validation.\", \"source_locator\": \"logs/results.jsonl#1\", \"status\": \"failed\", \"table\": \"pallet_cost\", \"time\": \"2026-10-19T06:01:02Z\", \"timestamp\": \"2026-10-19T06:01:02+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:23:40.490139Z",
+        "hash": "f7525f1bbce0f2ae88da055821af43a88d5ccd099830bf2f7ccbfa720c75521d"
+      },
+      {
+        "id": "E-35587b04eeb17fb080b7",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"quality\", \"component\": \"pallet_cost\", \"message\": \"weights excluded in cost run\", \"status\": \"failed\", \"timestamp\": \"2026-10-19T06:05:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:23:40.435069Z",
+        "hash": "bc995ef1bbe61597552af122f3e8c0de5128b978ca7d200a1ba1e6d2dd7aa3cb"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.061999999976251274,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 3491,
+      "tokens_out": 117,
+      "tool_calls": 6,
+      "duration_sec": 13.906,
+      "seed": 42
+    }
+  }
+}

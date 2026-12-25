@@ -1,0 +1,1325 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.204,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 14.968
+      },
+      {
+        "step": "read",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-2cbd1c15be4cc9768e3f"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "duration_sec": 0.062
+      },
+      {
+        "step": "read",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 15.172,
+        "tokens_in": 508,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-2cbd1c15be4cc9768e3f",
+          "E-a1a7a5d7899198c29c87",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "reference": "",
+        "choice": "auth",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 15.172,
+        "tokens_in": 508,
+        "tokens_out": 7,
+        "name": "auth",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 15.172,
+        "tokens_in": 508,
+        "tokens_out": 7,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "GET /claims HTTP 401 invalid_token: \"[MASKED]\" token expired at 2026-10-30T23:59:59Z",
+            "actor=[MASKED] Authorization: \"[MASKED]\", HTTP 401 invalid_token expired"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 4.141
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 15.172,
+        "tokens_in": 508,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "status_code:401|403",
+            "outcome": true,
+            "evidence": [
+              "E-a1a7a5d7899198c29c87",
+              "E-f90c731cfb73c818a69b"
+            ]
+          },
+          {
+            "predicate": "config_key_changed:binding",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:dns|expired|permission|denied",
+            "outcome": true,
+            "evidence": [
+              "E-a1a7a5d7899198c29c87",
+              "E-f90c731cfb73c818a69b"
+            ]
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 16.797,
+        "tokens_in": 1157,
+        "tokens_out": 17,
+        "role": "hypotheses",
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-2cbd1c15be4cc9768e3f",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "reference": "",
+        "choice": "defect",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 16.797,
+        "tokens_in": 1157,
+        "tokens_out": 17,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "defect"
+      },
+      {
+        "step": "model",
+        "at_sec": 19.313,
+        "tokens_in": 1717,
+        "tokens_out": 40,
+        "role": "compare",
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-2cbd1c15be4cc9768e3f",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "reference": "",
+        "choice": "equal",
+        "version": "v4"
+      },
+      {
+        "step": "checked",
+        "at_sec": 19.313,
+        "tokens_in": 1717,
+        "tokens_out": 40,
+        "hypotheses": [
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent access change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The iam differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "observed_comparison",
+            "claim": "Test whether claims_portal.status_code = claims_portal.status_code",
+            "status": "inconclusive",
+            "predictions": [
+              "Observed 401 versus 401. Verify matching units and scope before inferring a cause."
+            ],
+            "evidence": [
+              {
+                "id": "E-a1a7a5d7899198c29c87",
+                "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+              },
+              {
+                "id": "E-f90c731cfb73c818a69b",
+                "quote": "{\"component\": \"claims_portal\", \"level\": \"error\", \"message\": \"actor=[MASKED] Authorization: \\\"[MASKED]\\\", HTTP 401 invalid_token expired\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#1\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:32+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 19.313,
+        "tokens_in": 1717,
+        "tokens_out": 40,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 19.313,
+        "tokens_in": 1717,
+        "tokens_out": 40,
+        "duration_sec": 1.984
+      },
+      {
+        "step": "model",
+        "at_sec": 21.297,
+        "tokens_in": 2255,
+        "tokens_out": 48,
+        "role": "investigate",
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-2cbd1c15be4cc9768e3f",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "reference": "",
+        "choice": "Application logs",
+        "version": "v4"
+      },
+      {
+        "step": "loop",
+        "at_sec": 21.297,
+        "tokens_in": 2255,
+        "tokens_out": 48,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, Paired successful and failed runs, get_run_history, list_changes"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 21.297,
+        "tokens_in": 2255,
+        "tokens_out": 48,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 21.297,
+        "tokens_in": 2255,
+        "tokens_out": 48,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "GET /claims HTTP 401 invalid_token: \"[MASKED]\" token expired at 2026-10-30T23:59:59Z",
+            "actor=[MASKED] Authorization: \"[MASKED]\", HTTP 401 invalid_token expired"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 1,
+        "duration_sec": 2.563
+      },
+      {
+        "step": "model",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "role": "explore",
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-2cbd1c15be4cc9768e3f",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "reference": "",
+        "choice": "search_logs-2",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "tool": "search_logs",
+        "args": {
+          "needle": "claims_portal"
+        },
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "gap": "A fully confirmed hypothesis, Paired successful and failed runs, get_run_history, list_changes",
+        "query": "search_logs-2",
+        "outcome": "already seen",
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-f90c731cfb73c818a69b"
+        ]
+      },
+      {
+        "step": "checked",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "hypotheses": [
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent access change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The iam differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "observed_comparison",
+            "claim": "Test whether claims_portal.status_code = claims_portal.status_code",
+            "status": "inconclusive",
+            "predictions": [
+              "Observed 401 versus 401. Verify matching units and scope before inferring a cause."
+            ],
+            "evidence": [
+              {
+                "id": "E-a1a7a5d7899198c29c87",
+                "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+              },
+              {
+                "id": "E-f90c731cfb73c818a69b",
+                "quote": "{\"component\": \"claims_portal\", \"level\": \"error\", \"message\": \"actor=[MASKED] Authorization: \\\"[MASKED]\\\", HTTP 401 invalid_token expired\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#1\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:32+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "loop",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, Paired successful and failed runs, get_run_history, list_changes"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 23.86,
+        "tokens_in": 2995,
+        "tokens_out": 65,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "GET /claims HTTP 401 invalid_token: \"[MASKED]\" token expired at 2026-10-30T23:59:59Z",
+            "actor=[MASKED] Authorization: \"[MASKED]\", HTTP 401 invalid_token expired"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 2,
+        "duration_sec": 3.094
+      },
+      {
+        "step": "model",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "role": "explore",
+        "evidence": [
+          "E-a1a7a5d7899198c29c87",
+          "E-2cbd1c15be4cc9768e3f",
+          "E-f90c731cfb73c818a69b"
+        ],
+        "reference": "",
+        "choice": "list_changes-4",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "tool": "list_changes",
+        "args": {
+          "window": "(datetime.datetime(2026, 10, 30, 12, 2, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 10, 31, 0, 2, tzinfo=datetime.timezone.utc))"
+        },
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "gap": "A fully confirmed hypothesis, Paired successful and failed runs, get_run_history, list_changes",
+        "query": "list_changes-4",
+        "outcome": "no data",
+        "evidence": []
+      },
+      {
+        "step": "checked",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "hypotheses": [
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent access change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The iam differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "observed_comparison",
+            "claim": "Test whether claims_portal.status_code = claims_portal.status_code",
+            "status": "inconclusive",
+            "predictions": [
+              "Observed 401 versus 401. Verify matching units and scope before inferring a cause."
+            ],
+            "evidence": [
+              {
+                "id": "E-a1a7a5d7899198c29c87",
+                "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+              },
+              {
+                "id": "E-f90c731cfb73c818a69b",
+                "quote": "{\"component\": \"claims_portal\", \"level\": \"error\", \"message\": \"actor=[MASKED] Authorization: \\\"[MASKED]\\\", HTTP 401 invalid_token expired\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#1\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:32+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "verifier",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 26.954,
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "duration_sec": 0.015
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "jetty-58",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "claims_portal reported authentication",
+        "where": "claims_portal",
+        "why": "Cause unresolved",
+        "recommended_change": "Ask the owner to review missing evidence before changing anything",
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "auth",
+            "score": 6,
+            "evidence": [
+              "E-2cbd1c15be4cc9768e3f"
+            ]
+          },
+          {
+            "class": "api",
+            "score": 2,
+            "evidence": [
+              "E-a1a7a5d7899198c29c87",
+              "E-f90c731cfb73c818a69b"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "auth",
+        "severity": "LOW",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 0. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-a1a7a5d7899198c29c87",
+                "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+              },
+              {
+                "id": "E-2cbd1c15be4cc9768e3f",
+                "quote": "{\"category\": \"authentication\", \"component\": \"claims_portal\", \"error_type\": \"invalid_token\", \"message\": \"claims lookup rejected\", \"status\": \"failed\", \"timestamp\": \"2026-10-31T00:02:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "claims_portal",
+        "grouped_alerts": [
+          "E-2cbd1c15be4cc9768e3f"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent access change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The iam differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "observed_comparison",
+            "claim": "Test whether claims_portal.status_code = claims_portal.status_code",
+            "status": "inconclusive",
+            "predictions": [
+              "Observed 401 versus 401. Verify matching units and scope before inferring a cause."
+            ],
+            "evidence": [
+              {
+                "id": "E-a1a7a5d7899198c29c87",
+                "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+              },
+              {
+                "id": "E-f90c731cfb73c818a69b",
+                "quote": "{\"component\": \"claims_portal\", \"level\": \"error\", \"message\": \"actor=[MASKED] Authorization: \\\"[MASKED]\\\", HTTP 401 invalid_token expired\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#1\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:32+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-10-31T00:00:02+00:00",
+            "component": "claims_portal",
+            "event": "error",
+            "evidence": "E-a1a7a5d7899198c29c87"
+          },
+          {
+            "timestamp": "2026-10-31T00:00:32+00:00",
+            "component": "claims_portal",
+            "event": "error",
+            "evidence": "E-f90c731cfb73c818a69b"
+          },
+          {
+            "timestamp": "2026-10-31T00:02:00+00:00",
+            "component": "claims_portal",
+            "event": "failed",
+            "evidence": "E-2cbd1c15be4cc9768e3f"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": []
+        },
+        "loops": [
+          "A fully confirmed hypothesis, Paired successful and failed runs, get_run_history, list_changes",
+          "A fully confirmed hypothesis, Paired successful and failed runs, get_run_history, list_changes"
+        ],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "claims_portal reported authentication",
+        "cause": "Cause unresolved",
+        "causal_chain": [
+          {
+            "text": "claims_portal reported authentication",
+            "evidence": [
+              {
+                "id": "E-2cbd1c15be4cc9768e3f",
+                "quote": "{\"category\": \"authentication\", \"component\": \"claims_portal\", \"error_type\": \"invalid_token\", \"message\": \"claims lookup rejected\", \"status\": \"failed\", \"timestamp\": \"2026-10-31T00:02:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at claims_portal: GET /claims HTTP 401 invalid_token: '[MASKED]' token expired at 2026-10-30T23:59:59Z",
+            "evidence": [
+              {
+                "id": "E-a1a7a5d7899198c29c87",
+                "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        },
+        "missing_evidence": [
+          "A fully confirmed hypothesis",
+          "Paired successful and failed runs",
+          "get_run_history",
+          "list_changes"
+        ],
+        "next_best_checks": [
+          "Check application logs first",
+          "Collect or verify A fully confirmed hypothesis",
+          "Collect or verify Paired successful and failed runs",
+          "Collect or verify get_run_history",
+          "Collect or verify list_changes"
+        ],
+        "claims": [
+          {
+            "text": "claims_portal reported authentication",
+            "evidence": [
+              {
+                "id": "E-2cbd1c15be4cc9768e3f",
+                "quote": "{\"category\": \"authentication\", \"component\": \"claims_portal\", \"error_type\": \"invalid_token\", \"message\": \"claims lookup rejected\", \"status\": \"failed\", \"timestamp\": \"2026-10-31T00:02:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at claims_portal: GET /claims HTTP 401 invalid_token: '[MASKED]' token expired at 2026-10-30T23:59:59Z",
+            "evidence": [
+              {
+                "id": "E-a1a7a5d7899198c29c87",
+                "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-2cbd1c15be4cc9768e3f",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"authentication\", \"component\": \"claims_portal\", \"error_type\": \"invalid_token\", \"message\": \"claims lookup rejected\", \"status\": \"failed\", \"timestamp\": \"2026-10-31T00:02:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:13.335328Z",
+          "hash": "5a0b45a1d0839a85a42196eeafd76f40e7210655abace0cf9d73e079dc5b40e3"
+        },
+        {
+          "id": "E-a1a7a5d7899198c29c87",
+          "source": "read_logs",
+          "locator": "logs/access.jsonl#0",
+          "excerpt": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:13.372680Z",
+          "hash": "e115e8ea55667a257281d8dc828929a0c3d07d13e0849bac521ff7cf81f62954"
+        },
+        {
+          "id": "E-f90c731cfb73c818a69b",
+          "source": "read_logs",
+          "locator": "logs/access.jsonl#1",
+          "excerpt": "{\"component\": \"claims_portal\", \"level\": \"error\", \"message\": \"actor=[MASKED] Authorization: \\\"[MASKED]\\\", HTTP 401 invalid_token expired\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#1\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:32+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:13.393508Z",
+          "hash": "12945038751bd5efcc53b580e9ac90dfca86dca6fe1b0d6681bdc28e0f813225"
+        }
+      ],
+      "remediation": {
+        "type": "escalate",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Ask the owner to review missing evidence before changing anything",
+        "target": "claims_portal",
+        "risks": [
+          "Intervening at claims_portal before owner review could compound the incident."
+        ],
+        "impacted_components": [
+          "claims_portal"
+        ],
+        "validation_plan": [
+          "Prerequisite: Ask the owner to distinguish name resolution, identity validity and effective access using the failed connection records.",
+          "Accept recovery only if a subsequent observation at claims_portal shows successful work, expected output and no recurrence of the symptom."
+        ],
+        "rollback": [
+          "No change proposed. Preserve the evidence at claims_portal. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+        ]
+      },
+      "security": {
+        "masked_items": 6,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.061999999976251274,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 3711,
+        "tokens_out": 82,
+        "tool_calls": 8,
+        "duration_sec": 26.969,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "status_code:401|403",
+          "outcome": true,
+          "evidence": [
+            "E-a1a7a5d7899198c29c87",
+            "E-f90c731cfb73c818a69b"
+          ]
+        },
+        {
+          "predicate": "config_key_changed:binding",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:dns|expired|permission|denied",
+          "outcome": true,
+          "evidence": [
+            "E-a1a7a5d7899198c29c87",
+            "E-f90c731cfb73c818a69b"
+          ]
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.015
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [],
+      "coverage": [
+        {
+          "component": "claims_portal",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-a1a7a5d7899198c29c87",
+            "E-f90c731cfb73c818a69b",
+            "E-2cbd1c15be4cc9768e3f"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [],
+          "critic": false,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [
+            "A fully confirmed hypothesis",
+            "Paired successful and failed runs",
+            "get_run_history",
+            "list_changes"
+          ],
+          "next": "Collect missing sources and verify the temporal path"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 200
+        },
+        {
+          "path": "logs/access.jsonl",
+          "type": "jsonl",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 502
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "e0fdf699ea73c16e0498cbefeb734d27ddd155997bdb90f1cd3aabd42e220d76",
+    "responses_digest": "aad9c1a6d60f2d5adaa86b1ac59d9e65ccc8d479b08eb09881472666bcffd504"
+  },
+  "responses": {
+    "fb2fa81bd652eadfff74ff5435a47b8810b98b8302ff4094f2458dee6e5f568e": {
+      "answer": {
+        "choice": "auth"
+      },
+      "role": "classify",
+      "inputs": 508,
+      "outputs": 7
+    },
+    "00a0c26c4f0745f282474e0931f0d4b4c417ecc4415eba2fd6b59442794e61af": {
+      "answer": {
+        "choice": "defect"
+      },
+      "role": "hypotheses",
+      "inputs": 649,
+      "outputs": 10
+    },
+    "dbdbc3a437dd1be2cf75c612676ef5a398de6578669b8e6a53686debb98c4269": {
+      "answer": {
+        "choice": "equal",
+        "left": "0.status_code",
+        "right": "2.status_code"
+      },
+      "role": "compare",
+      "inputs": 560,
+      "outputs": 23
+    },
+    "b65866a7818bc5bff52909ba20a961663da379dcf1db02de71381439ba626204": {
+      "answer": {
+        "choice": "Application logs"
+      },
+      "role": "investigate",
+      "inputs": 538,
+      "outputs": 8
+    },
+    "36b967d468d97fcdbdcc14abb57dd84eb19440d64767314b68949835cadc17a7": {
+      "answer": {
+        "choice": "search_logs-2"
+      },
+      "role": "explore",
+      "inputs": 740,
+      "outputs": 17
+    },
+    "aee23d789d508ff9c11d2358cb4936bf1581e5f520d0d569fdfd865a38d92cbd": {
+      "answer": {
+        "choice": "list_changes-4"
+      },
+      "role": "explore",
+      "inputs": 716,
+      "outputs": 17
+    }
+  },
+  "approval": {
+    "incident_id": "jetty-58",
+    "revision": "f58af7733353a6cf6f8696c1cf8686a045a8aac6b4e78a76563398a572d9748b",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "evidence_required",
+    "severity": "LOW",
+    "headline": "claims_portal reported authentication",
+    "cause": "Cause unresolved",
+    "diagnosis_support": {
+      "value": 0.12,
+      "band": "LOW"
+    },
+    "action": "escalate",
+    "target": "claims_portal",
+    "before": "Cause unresolved",
+    "after": "Ask the owner to review missing evidence before changing anything",
+    "preview_kind": "No change proposed",
+    "risks": [
+      {
+        "risk": "Intervening at claims_portal before owner review could compound the incident.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Ask the owner to distinguish name resolution, identity validity and effective access using the failed connection records."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "claims_portal reported authentication"
+      ],
+      "potential": [],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {},
+    "validation": [
+      "Prerequisite: Ask the owner to distinguish name resolution, identity validity and effective access using the failed connection records.",
+      "Accept recovery only if a subsequent observation at claims_portal shows successful work, expected output and no recurrence of the symptom."
+    ],
+    "rollback": [
+      "No change proposed. Preserve the evidence at claims_portal. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+    ],
+    "assumptions": [
+      "A fully confirmed hypothesis",
+      "Paired successful and failed runs",
+      "get_run_history",
+      "list_changes",
+      "Check application logs first",
+      "Collect or verify A fully confirmed hypothesis",
+      "Collect or verify Paired successful and failed runs",
+      "Collect or verify get_run_history",
+      "Collect or verify list_changes"
+    ],
+    "alternatives": [
+      {
+        "option": "Collect evidence before intervention",
+        "tradeoff": "Delays action but avoids changing an unverified target."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "review",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "claims_portal in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "not run",
+        "detail": "No change submitted for model review."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "2 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "no change",
+        "detail": "Preserve current state."
+      }
+    ],
+    "review": "No change submitted for model review.",
+    "review_reference": "",
+    "counterfactual": null,
+    "evidence": [
+      "E-2cbd1c15be4cc9768e3f",
+      "E-a1a7a5d7899198c29c87"
+    ],
+    "claims": [
+      {
+        "text": "claims_portal reported authentication",
+        "evidence": [
+          {
+            "id": "E-2cbd1c15be4cc9768e3f",
+            "quote": "{\"category\": \"authentication\", \"component\": \"claims_portal\", \"error_type\": \"invalid_token\", \"message\": \"claims lookup rejected\", \"status\": \"failed\", \"timestamp\": \"2026-10-31T00:02:00Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at claims_portal: GET /claims HTTP 401 invalid_token: '[MASKED]' token expired at 2026-10-30T23:59:59Z",
+        "evidence": [
+          {
+            "id": "E-a1a7a5d7899198c29c87",
+            "quote": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-2cbd1c15be4cc9768e3f",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"authentication\", \"component\": \"claims_portal\", \"error_type\": \"invalid_token\", \"message\": \"claims lookup rejected\", \"status\": \"failed\", \"timestamp\": \"2026-10-31T00:02:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:22:13.335328Z",
+        "hash": "5a0b45a1d0839a85a42196eeafd76f40e7210655abace0cf9d73e079dc5b40e3"
+      },
+      {
+        "id": "E-a1a7a5d7899198c29c87",
+        "source": "read_logs",
+        "locator": "logs/access.jsonl#0",
+        "excerpt": "{\"authorization\": \"[MASKED]\", \"component\": \"claims_portal\", \"email\": \"[MASKED]\", \"level\": \"error\", \"message\": \"GET /claims HTTP 401 invalid_token: \\\"[MASKED]\\\" token expired at 2026-10-30T23:59:59Z\", \"phone\": \"[MASKED]\", \"service\": \"claims_portal\", \"source_locator\": \"logs/access.jsonl#0\", \"status\": \"error\", \"status_code\": 401, \"timestamp\": \"2026-10-31T00:00:02+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:22:13.372680Z",
+        "hash": "e115e8ea55667a257281d8dc828929a0c3d07d13e0849bac521ff7cf81f62954"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.061999999976251274,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 3711,
+      "tokens_out": 82,
+      "tool_calls": 8,
+      "duration_sec": 26.969,
+      "seed": 42
+    }
+  }
+}

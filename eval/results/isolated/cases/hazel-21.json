@@ -1,0 +1,1267 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 18.235
+      },
+      {
+        "step": "read",
+        "at_sec": 0.313,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-6479ae2c212189b34c2f"
+        ],
+        "duration_sec": 0.063
+      },
+      {
+        "step": "read",
+        "at_sec": 0.313,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.328,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [
+          "E-3f46db5f436a81fc6449",
+          "E-b50aca3d11515173ae19"
+        ],
+        "duration_sec": 0.015
+      },
+      {
+        "step": "read",
+        "at_sec": 0.344,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [
+          "E-efecccb1f0add10cdf69"
+        ],
+        "duration_sec": 0.016
+      },
+      {
+        "step": "read",
+        "at_sec": 0.375,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-e8f4c5cfbc73e6ef7a78"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.375,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.453,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_files",
+        "args": {},
+        "evidence": [
+          "E-dc1c51a257cf7472c88a"
+        ],
+        "duration_sec": 0.078
+      },
+      {
+        "step": "model",
+        "at_sec": 18.485,
+        "tokens_in": 577,
+        "tokens_out": 10,
+        "role": "classify",
+        "evidence": [
+          "E-6479ae2c212189b34c2f",
+          "E-b50aca3d11515173ae19",
+          "E-efecccb1f0add10cdf69",
+          "E-e8f4c5cfbc73e6ef7a78"
+        ],
+        "reference": "",
+        "choice": "contract",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 18.485,
+        "tokens_in": 577,
+        "tokens_out": 10,
+        "name": "contract",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 18.485,
+        "tokens_in": 577,
+        "tokens_out": 10,
+        "diff": {
+          "config": [
+            {
+              "contract": "3.1.0"
+            },
+            {
+              "contract": "3.1.0"
+            }
+          ],
+          "schema": [
+            {
+              "depot": "string",
+              "parcel_id": "string"
+            },
+            {
+              "depot": "string",
+              "label_id": "string"
+            }
+          ],
+          "code_version": [
+            "v3",
+            "v4"
+          ],
+          "iam": [
+            [
+              "produce"
+            ],
+            [
+              "produce"
+            ]
+          ],
+          "data_profile": [
+            {
+              "rows": 833
+            },
+            {
+              "rows": 833
+            }
+          ],
+          "log_templates": [
+            [
+              "validated"
+            ],
+            [
+              "Required field missing"
+            ]
+          ]
+        },
+        "templates": {
+          "sf-46": [
+            "ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot."
+          ]
+        },
+        "new_log_templates": [
+          "Required field missing"
+        ],
+        "iteration": 0,
+        "duration_sec": 2.359
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 18.485,
+        "tokens_in": 577,
+        "tokens_out": 10,
+        "results": [
+          {
+            "predicate": "contract_breaking:*",
+            "outcome": true,
+            "evidence": [
+              "E-3f46db5f436a81fc6449",
+              "E-b50aca3d11515173ae19",
+              "E-04eabcf9a5be7005bec8"
+            ]
+          },
+          {
+            "predicate": "schema_field_changed:*",
+            "outcome": true,
+            "evidence": [
+              "E-3f46db5f436a81fc6449",
+              "E-b50aca3d11515173ae19"
+            ]
+          },
+          {
+            "predicate": "metric_threshold:rejected_rows>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:incompatible|cast|type mismatch",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 20.828,
+        "tokens_in": 1442,
+        "tokens_out": 24,
+        "role": "hypotheses",
+        "evidence": [
+          "E-b50aca3d11515173ae19",
+          "E-6479ae2c212189b34c2f",
+          "E-e8f4c5cfbc73e6ef7a78",
+          "E-3f46db5f436a81fc6449",
+          "E-efecccb1f0add10cdf69"
+        ],
+        "reference": "",
+        "choice": "change",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 20.828,
+        "tokens_in": 1442,
+        "tokens_out": 24,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "change"
+      },
+      {
+        "step": "checked",
+        "at_sec": 20.828,
+        "tokens_in": 1442,
+        "tokens_out": 24,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent schema change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The schema differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-efecccb1f0add10cdf69",
+                "quote": "{\"component\": \"scan_feed\", \"kind\": \"schema\", \"message\": \"Standardize label_id across exporters\", \"target\": \"scans.avsc\", \"timestamp\": \"2026-06-12T01:55:00Z\"}"
+              },
+              {
+                "id": "E-3f46db5f436a81fc6449",
+                "quote": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b50aca3d11515173ae19",
+                "quote": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-3f46db5f436a81fc6449",
+                "quote": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b50aca3d11515173ae19",
+                "quote": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-3f46db5f436a81fc6449",
+                "quote": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b50aca3d11515173ae19",
+                "quote": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 20.828,
+        "tokens_in": 1442,
+        "tokens_out": 24,
+        "ids": [
+          "source"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 20.844,
+        "tokens_in": 1442,
+        "tokens_out": 24,
+        "duration_sec": 3.297
+      },
+      {
+        "step": "model",
+        "at_sec": 24.125,
+        "tokens_in": 2261,
+        "tokens_out": 55,
+        "role": "critic",
+        "evidence": [
+          "E-efecccb1f0add10cdf69",
+          "E-3f46db5f436a81fc6449",
+          "E-b50aca3d11515173ae19",
+          "E-e8f4c5cfbc73e6ef7a78"
+        ],
+        "reference": "E-b50aca3d11515173ae19",
+        "choice": "refute",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 24.125,
+        "tokens_in": 2261,
+        "tokens_out": 55,
+        "passed": true,
+        "confidence": 0.35
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 24.141,
+        "tokens_in": 2261,
+        "tokens_out": 55,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 24.141,
+        "tokens_in": 2261,
+        "tokens_out": 55,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "hazel-21",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "scan_gate reported data contract",
+        "where": "scan_feed",
+        "why": "Cause unresolved",
+        "recommended_change": "Ask the owner to review missing evidence before changing anything",
+        "confidence": {
+          "value": 0.35,
+          "band": "LOW"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "contract",
+            "score": 6,
+            "evidence": [
+              "E-6479ae2c212189b34c2f",
+              "E-efecccb1f0add10cdf69",
+              "E-3f46db5f436a81fc6449",
+              "E-b50aca3d11515173ae19"
+            ]
+          },
+          {
+            "class": "application",
+            "score": 3,
+            "evidence": [
+              "E-3f46db5f436a81fc6449",
+              "E-b50aca3d11515173ae19"
+            ]
+          },
+          {
+            "class": "sql",
+            "score": 3,
+            "evidence": [
+              "E-3f46db5f436a81fc6449",
+              "E-b50aca3d11515173ae19"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "contract",
+        "severity": "MEDIUM",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-3f46db5f436a81fc6449",
+                "quote": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b50aca3d11515173ae19",
+                "quote": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}"
+              },
+              {
+                "id": "E-6479ae2c212189b34c2f",
+                "quote": "{\"category\": \"data contract\", \"component\": \"scan_gate\", \"status\": \"failed\", \"symptom\": \"missing required field\", \"timestamp\": \"2026-06-12T02:05:00Z\", \"upstream\": [\"scan_feed\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "scan_feed",
+        "grouped_alerts": [
+          "E-6479ae2c212189b34c2f"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent schema change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The schema differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-efecccb1f0add10cdf69",
+                "quote": "{\"component\": \"scan_feed\", \"kind\": \"schema\", \"message\": \"Standardize label_id across exporters\", \"target\": \"scans.avsc\", \"timestamp\": \"2026-06-12T01:55:00Z\"}"
+              },
+              {
+                "id": "E-3f46db5f436a81fc6449",
+                "quote": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b50aca3d11515173ae19",
+                "quote": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-3f46db5f436a81fc6449",
+                "quote": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b50aca3d11515173ae19",
+                "quote": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-3f46db5f436a81fc6449",
+                "quote": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}"
+              },
+              {
+                "id": "E-b50aca3d11515173ae19",
+                "quote": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-06-12T01:00:00+00:00",
+            "component": "scan_feed",
+            "event": "success",
+            "evidence": "E-3f46db5f436a81fc6449"
+          },
+          {
+            "timestamp": "2026-06-12T01:55:00+00:00",
+            "component": "scan_feed",
+            "event": "list_changes",
+            "evidence": "E-efecccb1f0add10cdf69"
+          },
+          {
+            "timestamp": "2026-06-12T02:00:00+00:00",
+            "component": "scan_feed",
+            "event": "failed",
+            "evidence": "E-b50aca3d11515173ae19"
+          },
+          {
+            "timestamp": "2026-06-12T02:00:11+00:00",
+            "component": "scan_feed",
+            "event": "failed",
+            "evidence": "E-e8f4c5cfbc73e6ef7a78"
+          },
+          {
+            "timestamp": "2026-06-12T02:05:00+00:00",
+            "component": "scan_gate",
+            "event": "failed",
+            "evidence": "E-6479ae2c212189b34c2f"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "scan_gate"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": [
+          "Required field missing"
+        ]
+      },
+      "root_cause": {
+        "symptom": "scan_gate reported data contract",
+        "cause": "Cause unresolved",
+        "causal_chain": [
+          {
+            "text": "scan_gate reported data contract",
+            "evidence": [
+              {
+                "id": "E-6479ae2c212189b34c2f",
+                "quote": "{\"category\": \"data contract\", \"component\": \"scan_gate\", \"status\": \"failed\", \"symptom\": \"missing required field\", \"timestamp\": \"2026-06-12T02:05:00Z\", \"upstream\": [\"scan_feed\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at scan_feed: ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.",
+            "evidence": [
+              {
+                "id": "E-e8f4c5cfbc73e6ef7a78",
+                "quote": "{\"component\": \"scan_feed\", \"message\": \"ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.\", \"run_id\": \"sf-46\", \"source_locator\": \"logs/validation.json#0\", \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:11+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.35,
+          "band": "LOW"
+        },
+        "missing_evidence": [
+          "Independent critic confirmation"
+        ],
+        "next_best_checks": [
+          "Collect or verify Independent critic confirmation"
+        ],
+        "claims": [
+          {
+            "text": "scan_gate reported data contract",
+            "evidence": [
+              {
+                "id": "E-6479ae2c212189b34c2f",
+                "quote": "{\"category\": \"data contract\", \"component\": \"scan_gate\", \"status\": \"failed\", \"symptom\": \"missing required field\", \"timestamp\": \"2026-06-12T02:05:00Z\", \"upstream\": [\"scan_feed\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at scan_feed: ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.",
+            "evidence": [
+              {
+                "id": "E-e8f4c5cfbc73e6ef7a78",
+                "quote": "{\"component\": \"scan_feed\", \"message\": \"ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.\", \"run_id\": \"sf-46\", \"source_locator\": \"logs/validation.json#0\", \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:11+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-6479ae2c212189b34c2f",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"data contract\", \"component\": \"scan_gate\", \"status\": \"failed\", \"symptom\": \"missing required field\", \"timestamp\": \"2026-06-12T02:05:00Z\", \"upstream\": [\"scan_feed\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.002276Z",
+          "hash": "11565e54eb9e46f39a8df9b48238f17bef5e1cee2dda7c77211347c9888cc87a"
+        },
+        {
+          "id": "E-3f46db5f436a81fc6449",
+          "source": "get_run_history",
+          "locator": "run_history.json#0",
+          "excerpt": "{\"code_version\": \"v3\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"validated\"], \"run_id\": \"sf-45\", \"schema\": {\"depot\": \"string\", \"parcel_id\": \"string\"}, \"status\": \"success\", \"timestamp\": \"2026-06-12T01:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.007933Z",
+          "hash": "7a55bf6c7c8e3988346f0066c4916e1498b70e0caac457cc32a8303d10a4e349"
+        },
+        {
+          "id": "E-b50aca3d11515173ae19",
+          "source": "get_run_history",
+          "locator": "run_history.json#1",
+          "excerpt": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.024128Z",
+          "hash": "ee20fecf2397b2952b556e2435318daaaec6a78dc094fb65dfe5c858720d4540"
+        },
+        {
+          "id": "E-efecccb1f0add10cdf69",
+          "source": "list_changes",
+          "locator": "change_history.json#0",
+          "excerpt": "{\"component\": \"scan_feed\", \"kind\": \"schema\", \"message\": \"Standardize label_id across exporters\", \"target\": \"scans.avsc\", \"timestamp\": \"2026-06-12T01:55:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.039468Z",
+          "hash": "e8a9163b20d7f91a2d657b968679a829fb729f04457d4b86f83aaa88239bee12"
+        },
+        {
+          "id": "E-e8f4c5cfbc73e6ef7a78",
+          "source": "read_logs",
+          "locator": "logs/validation.json#0",
+          "excerpt": "{\"component\": \"scan_feed\", \"message\": \"ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.\", \"run_id\": \"sf-46\", \"source_locator\": \"logs/validation.json#0\", \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:11+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.069647Z",
+          "hash": "dcf01a50c5d2296df8af6908449f0ebaa4bb45515421dd9c3ece0a41efcb2bd2"
+        },
+        {
+          "id": "E-dc1c51a257cf7472c88a",
+          "source": "list_repo_files",
+          "locator": "config/current/scans.odcs.yaml",
+          "excerpt": "apiVersion: v3.0.2\nkind: DataContract\nid: [MASKED]\nname: scan-events\nversion: 3.1.0\nstatus: active\nschema:\n  - name: scan_feed\n    logicalType: object\n    properties:\n      - name: parcel_id\n        logicalType: string\n        required: true\n        primaryKey: true\n      - name: depot\n        logicalType: string\n        required: true\n",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.141515Z",
+          "hash": "67af100a44e511b1f44fc4f4577806e9592da1209b4fb12a56d316a8a6361395"
+        },
+        {
+          "id": "E-9359aff47a8232f81247",
+          "source": "contracts",
+          "locator": "contract-diff#0",
+          "excerpt": "{\"change\": \"added\", \"evidence\": [\"E-3f46db5f436a81fc6449\", \"E-b50aca3d11515173ae19\"], \"path\": \"scan_feed.label_id\", \"severity\": \"compatible\", \"source\": \"builtin_diff\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.148515Z",
+          "hash": "fd0b397f4cb888749853ef9d94641eb74a6584d12890479b580b998c047fe6a5"
+        },
+        {
+          "id": "E-04eabcf9a5be7005bec8",
+          "source": "contracts",
+          "locator": "contract-diff#1",
+          "excerpt": "{\"change\": \"removed\", \"evidence\": [\"E-[MASKED]\", \"E-[MASKED]\"], \"path\": \"scan_feed.parcel_id\", \"severity\": \"breaking\", \"source\": \"builtin_diff\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:48.165478Z",
+          "hash": "46969e09d573b3f05778ff5d705bedf66dc2fe19c8d8d9a276e43eadc53a1f59"
+        }
+      ],
+      "remediation": {
+        "type": "escalate",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Ask the owner to review missing evidence before changing anything",
+        "target": "scans.avsc",
+        "risks": [
+          "Intervening at scan_feed before owner review could compound the incident.",
+          "Unverified output from scan_feed could affect scan_gate."
+        ],
+        "impacted_components": [
+          "scan_feed",
+          "scan_gate"
+        ],
+        "validation_plan": [
+          "Prerequisite: Review the observed differences at scan_feed: schema.label_id, schema.parcel_id, code_version from v3 to v4. Confirm relevance before treating any prior value as a recovery target.",
+          "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+          "Accept recovery only if a subsequent observation at scan_feed shows successful work, expected output and no recurrence of the symptom.",
+          "After confirming recovery at scan_feed, verify scan_gate against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "No change proposed. Preserve the evidence at scan_feed. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+        ]
+      },
+      "security": {
+        "masked_items": 3,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.18800000002374873,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 2261,
+        "tokens_out": 55,
+        "tool_calls": 7,
+        "duration_sec": 24.141,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "contract_breaking:*",
+          "outcome": true,
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-b50aca3d11515173ae19",
+            "E-04eabcf9a5be7005bec8"
+          ]
+        },
+        {
+          "predicate": "schema_field_changed:*",
+          "outcome": true,
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-b50aca3d11515173ae19"
+          ]
+        },
+        {
+          "predicate": "metric_threshold:rejected_rows>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:incompatible|cast|type mismatch",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [
+            "E-9359aff47a8232f81247",
+            "E-04eabcf9a5be7005bec8"
+          ],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [
+        {
+          "path": "scan_feed.label_id",
+          "change": "added",
+          "severity": "compatible",
+          "source": "builtin_diff",
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-b50aca3d11515173ae19",
+            "E-9359aff47a8232f81247"
+          ]
+        },
+        {
+          "path": "scan_feed.parcel_id",
+          "change": "removed",
+          "severity": "breaking",
+          "source": "builtin_diff",
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-b50aca3d11515173ae19",
+            "E-04eabcf9a5be7005bec8"
+          ]
+        }
+      ],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "scan_feed",
+          "target": "scan_gate",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-6479ae2c212189b34c2f",
+            "E-b50aca3d11515173ae19"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "scan_feed",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "checked",
+            "get_metrics": "no data",
+            "list_changes": "checked",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-efecccb1f0add10cdf69",
+            "E-b50aca3d11515173ae19",
+            "E-e8f4c5cfbc73e6ef7a78"
+          ]
+        },
+        {
+          "component": "scan_gate",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-6479ae2c212189b34c2f"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "kind": "changed",
+          "field": "schema.label_id",
+          "old": null,
+          "new": "string",
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-b50aca3d11515173ae19"
+          ]
+        },
+        {
+          "kind": "changed",
+          "field": "schema.parcel_id",
+          "old": "string",
+          "new": null,
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-b50aca3d11515173ae19"
+          ]
+        },
+        {
+          "kind": "changed",
+          "field": "code_version",
+          "old": "v3",
+          "new": "v4",
+          "evidence": [
+            "E-3f46db5f436a81fc6449",
+            "E-b50aca3d11515173ae19"
+          ]
+        }
+      ],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "config",
+            "history"
+          ],
+          "critic": false,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [
+            "Independent critic confirmation"
+          ],
+          "next": "Collect missing sources and verify the temporal path"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 199
+        },
+        {
+          "path": "change_history.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 188
+        },
+        {
+          "path": "config/current/scans.odcs.yaml",
+          "type": "yaml",
+          "records": 1,
+          "status": "snapshot",
+          "bytes": 366
+        },
+        {
+          "path": "logs/validation.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 260
+        },
+        {
+          "path": "run_history.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 832
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "3f96e4d080f9a06f6e42a1484bede016a23930e56b2e358ef658b56f47c66719",
+    "responses_digest": "a5d5cc96e847d3b139e737fc54fbf663038952049c8d19ab41047c527aca011a"
+  },
+  "responses": {
+    "49ed066743a75ea3ba7985fd8b99b653c67c8c612ac977bb902e3200e5734a1b": {
+      "answer": {
+        "choice": "contract"
+      },
+      "role": "classify",
+      "inputs": 577,
+      "outputs": 10
+    },
+    "de2ef428980df557eabc9a1f5b49642ce4f2619469f175da23d33faf81b40d95": {
+      "answer": {
+        "choice": "change"
+      },
+      "role": "hypotheses",
+      "inputs": 865,
+      "outputs": 14
+    },
+    "7c66b06485575559d60dffe6a809b714b107efe4113c9ca3ce4cf415c2162fd5": {
+      "answer": {
+        "choice": "refute",
+        "reference": "E-b50aca3d11515173ae19"
+      },
+      "role": "critic",
+      "inputs": 819,
+      "outputs": 31
+    }
+  },
+  "approval": {
+    "incident_id": "hazel-21",
+    "revision": "70567b60f7518c08758566963286694a01a8c1198992a9aba118196bf6aa9514",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "evidence_required",
+    "severity": "MEDIUM",
+    "headline": "scan_gate reported data contract",
+    "cause": "Cause unresolved",
+    "diagnosis_support": {
+      "value": 0.35,
+      "band": "LOW"
+    },
+    "action": "escalate",
+    "target": "scans.avsc",
+    "before": "Cause unresolved",
+    "after": "Ask the owner to review missing evidence before changing anything",
+    "preview_kind": "No change proposed",
+    "risks": [
+      {
+        "risk": "Intervening at scan_feed before owner review could compound the incident.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Review the observed differences at scan_feed: schema.label_id, schema.parcel_id, code_version from v3 to v4. Confirm relevance before treating any prior value as a recovery target."
+      },
+      {
+        "risk": "Unverified output from scan_feed could affect scan_gate.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Review the observed differences at scan_feed: schema.label_id, schema.parcel_id, code_version from v3 to v4. Confirm relevance before treating any prior value as a recovery target."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "scan_gate reported data contract",
+        "scan_feed -> scan_gate: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at scan_gate before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "scan_feed -> scan_gate: Dependency and ordered anomalies": [
+        "E-6479ae2c212189b34c2f",
+        "E-b50aca3d11515173ae19"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Review the observed differences at scan_feed: schema.label_id, schema.parcel_id, code_version from v3 to v4. Confirm relevance before treating any prior value as a recovery target.",
+      "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+      "Accept recovery only if a subsequent observation at scan_feed shows successful work, expected output and no recurrence of the symptom.",
+      "After confirming recovery at scan_feed, verify scan_gate against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "No change proposed. Preserve the evidence at scan_feed. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+    ],
+    "assumptions": [
+      "Independent critic confirmation",
+      "Collect or verify Independent critic confirmation"
+    ],
+    "alternatives": [
+      {
+        "option": "Collect evidence before intervention",
+        "tradeoff": "Delays action but avoids changing an unverified target."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "review",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "unverified",
+        "detail": "Confirm the target before proposing a change."
+      },
+      {
+        "label": "Plan review",
+        "status": "not run",
+        "detail": "No change submitted for model review."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "4 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "no change",
+        "detail": "Preserve current state."
+      }
+    ],
+    "review": "No change submitted for model review.",
+    "review_reference": "",
+    "counterfactual": null,
+    "evidence": [
+      "E-6479ae2c212189b34c2f",
+      "E-e8f4c5cfbc73e6ef7a78"
+    ],
+    "claims": [
+      {
+        "text": "scan_gate reported data contract",
+        "evidence": [
+          {
+            "id": "E-6479ae2c212189b34c2f",
+            "quote": "{\"category\": \"data contract\", \"component\": \"scan_gate\", \"status\": \"failed\", \"symptom\": \"missing required field\", \"timestamp\": \"2026-06-12T02:05:00Z\", \"upstream\": [\"scan_feed\"]}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at scan_feed: ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.",
+        "evidence": [
+          {
+            "id": "E-e8f4c5cfbc73e6ef7a78",
+            "quote": "{\"component\": \"scan_feed\", \"message\": \"ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.\", \"run_id\": \"sf-46\", \"source_locator\": \"logs/validation.json#0\", \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:11+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-6479ae2c212189b34c2f",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"data contract\", \"component\": \"scan_gate\", \"status\": \"failed\", \"symptom\": \"missing required field\", \"timestamp\": \"2026-06-12T02:05:00Z\", \"upstream\": [\"scan_feed\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:48.002276Z",
+        "hash": "11565e54eb9e46f39a8df9b48238f17bef5e1cee2dda7c77211347c9888cc87a"
+      },
+      {
+        "id": "E-e8f4c5cfbc73e6ef7a78",
+        "source": "read_logs",
+        "locator": "logs/validation.json#0",
+        "excerpt": "{\"component\": \"scan_feed\", \"message\": \"ODCS scan-events 3.1.0 rejected part-0002.parquet. Required field parcel_id missing. Available: label_id, depot.\", \"run_id\": \"sf-46\", \"source_locator\": \"logs/validation.json#0\", \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:11+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:48.069647Z",
+        "hash": "dcf01a50c5d2296df8af6908449f0ebaa4bb45515421dd9c3ece0a41efcb2bd2"
+      },
+      {
+        "id": "E-b50aca3d11515173ae19",
+        "source": "get_run_history",
+        "locator": "run_history.json#1",
+        "excerpt": "{\"code_version\": \"v4\", \"component\": \"scan_feed\", \"config\": {\"contract\": \"3.1.0\"}, \"data_profile\": {\"rows\": 833}, \"iam\": [\"produce\"], \"log_templates\": [\"Required field missing\"], \"run_id\": \"sf-46\", \"schema\": {\"depot\": \"string\", \"label_id\": \"string\"}, \"status\": \"failed\", \"timestamp\": \"2026-06-12T02:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:48.024128Z",
+        "hash": "ee20fecf2397b2952b556e2435318daaaec6a78dc094fb65dfe5c858720d4540"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.18800000002374873,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 2261,
+      "tokens_out": 55,
+      "tool_calls": 7,
+      "duration_sec": 24.141,
+      "seed": 42
+    }
+  }
+}

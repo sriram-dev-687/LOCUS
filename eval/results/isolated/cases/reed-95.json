@@ -1,0 +1,1347 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.141,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 3.5
+      },
+      {
+        "step": "read",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-194a4a9e72f254502eaf"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [
+          "E-10bc5dc2aba915691674",
+          "E-ccda8d0af15a8a6d48ea"
+        ],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.219,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-ba2333f5fcbd15c528a2",
+          "E-00ce0e7b6122077450c5"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "read",
+        "at_sec": 0.219,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 3.641,
+        "tokens_in": 327,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-194a4a9e72f254502eaf",
+          "E-00ce0e7b6122077450c5"
+        ],
+        "reference": "",
+        "choice": "pipeline",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 3.641,
+        "tokens_in": 327,
+        "tokens_out": 7,
+        "name": "pipeline",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 3.641,
+        "tokens_in": 327,
+        "tokens_out": 7,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "sensor timeout awaiting east gate"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 1.937
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 3.641,
+        "tokens_in": 327,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "time_order:success<failed",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_threshold:retries>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 5.578,
+        "tokens_in": 916,
+        "tokens_out": 21,
+        "role": "hypotheses",
+        "evidence": [
+          "E-00ce0e7b6122077450c5",
+          "E-194a4a9e72f254502eaf",
+          "E-10bc5dc2aba915691674"
+        ],
+        "reference": "",
+        "choice": "dependency",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 5.578,
+        "tokens_in": 916,
+        "tokens_out": 21,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "dependency"
+      },
+      {
+        "step": "checked",
+        "at_sec": 5.578,
+        "tokens_in": 916,
+        "tokens_out": 21,
+        "hypotheses": [
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 5.578,
+        "tokens_in": 916,
+        "tokens_out": 21,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 5.578,
+        "tokens_in": 916,
+        "tokens_out": 21,
+        "duration_sec": 1.516
+      },
+      {
+        "step": "model",
+        "at_sec": 7.094,
+        "tokens_in": 1400,
+        "tokens_out": 29,
+        "role": "investigate",
+        "evidence": [
+          "E-00ce0e7b6122077450c5",
+          "E-194a4a9e72f254502eaf",
+          "E-10bc5dc2aba915691674"
+        ],
+        "reference": "",
+        "choice": "Dependency graph",
+        "version": "v4"
+      },
+      {
+        "step": "loop",
+        "at_sec": 7.094,
+        "tokens_in": 1400,
+        "tokens_out": 29,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, Evidence distinguishing competing upstream failures, Paired successful and failed runs, get_run_history, list_changes"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 7.094,
+        "tokens_in": 1400,
+        "tokens_out": 29,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 7.094,
+        "tokens_in": 1400,
+        "tokens_out": 29,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "sensor timeout awaiting east gate"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 1,
+        "duration_sec": 2.531
+      },
+      {
+        "step": "model",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "role": "explore",
+        "evidence": [
+          "E-00ce0e7b6122077450c5",
+          "E-194a4a9e72f254502eaf",
+          "E-10bc5dc2aba915691674"
+        ],
+        "reference": "",
+        "choice": "search_logs-3",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "tool": "search_logs",
+        "args": {
+          "needle": "yard_join"
+        },
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "gap": "A fully confirmed hypothesis, Evidence distinguishing competing upstream failures, Paired successful and failed runs, get_run_history, list_changes",
+        "query": "search_logs-3",
+        "outcome": "no data",
+        "evidence": []
+      },
+      {
+        "step": "checked",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "hypotheses": [
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "duration_sec": 0.016
+      },
+      {
+        "step": "loop",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, Evidence distinguishing competing upstream failures, Paired successful and failed runs, get_run_history, list_changes"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 9.625,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 9.641,
+        "tokens_in": 2127,
+        "tokens_out": 46,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "sensor timeout awaiting east gate"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 2,
+        "duration_sec": 2.89
+      },
+      {
+        "step": "model",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "role": "explore",
+        "evidence": [
+          "E-00ce0e7b6122077450c5",
+          "E-194a4a9e72f254502eaf",
+          "E-10bc5dc2aba915691674"
+        ],
+        "reference": "",
+        "choice": "list_changes-5",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "tool": "list_changes",
+        "args": {
+          "window": "(datetime.datetime(2026, 10, 2, 11, 11, 20, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 10, 2, 23, 11, 20, tzinfo=datetime.timezone.utc))"
+        },
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "gap": "A fully confirmed hypothesis, Evidence distinguishing competing upstream failures, Paired successful and failed runs, get_run_history, list_changes",
+        "query": "list_changes-5",
+        "outcome": "no data",
+        "evidence": []
+      },
+      {
+        "step": "checked",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "hypotheses": [
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "verifier",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "duration_sec": 0.0
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 12.531,
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "duration_sec": 0.016
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "reed-95",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "yard_join reported pipeline",
+        "where": "door_in",
+        "why": "Cause unresolved",
+        "recommended_change": "Ask the owner to review missing evidence before changing anything",
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "pipeline",
+            "score": 1,
+            "evidence": [
+              "E-194a4a9e72f254502eaf"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "pipeline",
+        "severity": "HIGH",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: breached. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-00ce0e7b6122077450c5",
+                "quote": "{\"component\": \"door_in\", \"message\": \"sensor timeout awaiting east gate\", \"source_locator\": \"logs/workers.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}"
+              },
+              {
+                "id": "E-10bc5dc2aba915691674",
+                "quote": "{\"anomaly\": true, \"component\": \"door_in\", \"delay_minutes\": 60, \"sla_breached\": true, \"status\": \"breached\", \"time\": \"2026-10-02T23:10:00Z\", \"timestamp\": \"2026-10-02T23:10:00Z\"}"
+              },
+              {
+                "id": "E-194a4a9e72f254502eaf",
+                "quote": "{\"category\": \"pipeline\", \"component\": \"yard_join\", \"message\": \"one or more required markers not found\", \"signal\": \"missing partition\", \"status\": \"failed\", \"timestamp\": \"2026-10-02T23:11:20Z\", \"upstream\": [\"door_in\", \"door_out\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "door_in",
+        "grouped_alerts": [
+          "E-194a4a9e72f254502eaf"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-10-02T23:08:00+00:00",
+            "component": "door_in",
+            "event": "failed",
+            "evidence": "E-00ce0e7b6122077450c5"
+          },
+          {
+            "timestamp": "2026-10-02T23:08:00+00:00",
+            "component": "door_out",
+            "event": "failed",
+            "evidence": "E-ba2333f5fcbd15c528a2"
+          },
+          {
+            "timestamp": "2026-10-02T23:10:00+00:00",
+            "component": "door_in",
+            "event": "breached",
+            "evidence": "E-10bc5dc2aba915691674"
+          },
+          {
+            "timestamp": "2026-10-02T23:10:00+00:00",
+            "component": "door_out",
+            "event": "breached",
+            "evidence": "E-ccda8d0af15a8a6d48ea"
+          },
+          {
+            "timestamp": "2026-10-02T23:11:20+00:00",
+            "component": "yard_join",
+            "event": "failed",
+            "evidence": "E-194a4a9e72f254502eaf"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "yard_join"
+          ]
+        },
+        "loops": [
+          "A fully confirmed hypothesis, Evidence distinguishing competing upstream failures, Paired successful and failed runs, get_run_history, list_changes",
+          "A fully confirmed hypothesis, Evidence distinguishing competing upstream failures, Paired successful and failed runs, get_run_history, list_changes"
+        ],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "yard_join reported pipeline",
+        "cause": "Cause unresolved",
+        "causal_chain": [
+          {
+            "text": "yard_join reported pipeline",
+            "evidence": [
+              {
+                "id": "E-194a4a9e72f254502eaf",
+                "quote": "{\"category\": \"pipeline\", \"component\": \"yard_join\", \"message\": \"one or more required markers not found\", \"signal\": \"missing partition\", \"status\": \"failed\", \"timestamp\": \"2026-10-02T23:11:20Z\", \"upstream\": [\"door_in\", \"door_out\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Multiple upstream failures; no unique cause established",
+            "evidence": [
+              {
+                "id": "E-00ce0e7b6122077450c5",
+                "quote": "{\"component\": \"door_in\", \"message\": \"sensor timeout awaiting east gate\", \"source_locator\": \"logs/workers.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}"
+              },
+              {
+                "id": "E-ba2333f5fcbd15c528a2",
+                "quote": "{\"component\": \"door_out\", \"message\": \"sensor timeout awaiting west gate\", \"source_locator\": \"logs/workers.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.12,
+          "band": "LOW"
+        },
+        "missing_evidence": [
+          "A fully confirmed hypothesis",
+          "Evidence distinguishing competing upstream failures",
+          "Paired successful and failed runs",
+          "get_run_history",
+          "list_changes"
+        ],
+        "next_best_checks": [
+          "Check dependency graph first",
+          "Collect or verify A fully confirmed hypothesis",
+          "Collect or verify Evidence distinguishing competing upstream failures",
+          "Collect or verify Paired successful and failed runs",
+          "Collect or verify get_run_history",
+          "Collect or verify list_changes"
+        ],
+        "claims": [
+          {
+            "text": "yard_join reported pipeline",
+            "evidence": [
+              {
+                "id": "E-194a4a9e72f254502eaf",
+                "quote": "{\"category\": \"pipeline\", \"component\": \"yard_join\", \"message\": \"one or more required markers not found\", \"signal\": \"missing partition\", \"status\": \"failed\", \"timestamp\": \"2026-10-02T23:11:20Z\", \"upstream\": [\"door_in\", \"door_out\"]}"
+              }
+            ]
+          },
+          {
+            "text": "Multiple upstream failures; no unique cause established",
+            "evidence": [
+              {
+                "id": "E-00ce0e7b6122077450c5",
+                "quote": "{\"component\": \"door_in\", \"message\": \"sensor timeout awaiting east gate\", \"source_locator\": \"logs/workers.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}"
+              },
+              {
+                "id": "E-ba2333f5fcbd15c528a2",
+                "quote": "{\"component\": \"door_out\", \"message\": \"sensor timeout awaiting west gate\", \"source_locator\": \"logs/workers.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-194a4a9e72f254502eaf",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"pipeline\", \"component\": \"yard_join\", \"message\": \"one or more required markers not found\", \"signal\": \"missing partition\", \"status\": \"failed\", \"timestamp\": \"2026-10-02T23:11:20Z\", \"upstream\": [\"door_in\", \"door_out\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:03.916184Z",
+          "hash": "2ac56d923462d05ba43bfe5d6a656547f3af1da97af0546ffefed1c5100a33bd"
+        },
+        {
+          "id": "E-10bc5dc2aba915691674",
+          "source": "get_metrics",
+          "locator": "metrics.json#0",
+          "excerpt": "{\"anomaly\": true, \"component\": \"door_in\", \"delay_minutes\": 60, \"sla_breached\": true, \"status\": \"breached\", \"time\": \"2026-10-02T23:10:00Z\", \"timestamp\": \"2026-10-02T23:10:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:03.918187Z",
+          "hash": "88f699a46a0b8836f87a694eca48d1ecc4a61d79a4ab00d103682daa2555f7b6"
+        },
+        {
+          "id": "E-ccda8d0af15a8a6d48ea",
+          "source": "get_metrics",
+          "locator": "metrics.json#1",
+          "excerpt": "{\"anomaly\": true, \"component\": \"door_out\", \"delay_minutes\": 60, \"sla_breached\": true, \"status\": \"breached\", \"time\": \"2026-10-02T23:10:00Z\", \"timestamp\": \"2026-10-02T23:10:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:03.920693Z",
+          "hash": "e4458cde1fe1b052bffdb537196c22b18572644b383b146236660e2a600c87a0"
+        },
+        {
+          "id": "E-ba2333f5fcbd15c528a2",
+          "source": "read_logs",
+          "locator": "logs/workers.jsonl#0",
+          "excerpt": "{\"component\": \"door_out\", \"message\": \"sensor timeout awaiting west gate\", \"source_locator\": \"logs/workers.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:03.933930Z",
+          "hash": "ba36f3d20dced3eb6b9b4cf8094028dcb70b127e4228e06a9bf1020ad71c847d"
+        },
+        {
+          "id": "E-00ce0e7b6122077450c5",
+          "source": "read_logs",
+          "locator": "logs/workers.jsonl#1",
+          "excerpt": "{\"component\": \"door_in\", \"message\": \"sensor timeout awaiting east gate\", \"source_locator\": \"logs/workers.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:25:03.946969Z",
+          "hash": "fc9bda1207a850c1dd99fbe349870637fd129615bb49146efa89131f4a740e56"
+        }
+      ],
+      "remediation": {
+        "type": "escalate",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Ask the owner to review missing evidence before changing anything",
+        "target": "door_in",
+        "risks": [
+          "Intervening at door_in before owner review could compound the incident.",
+          "Unverified output from door_in could affect yard_join."
+        ],
+        "impacted_components": [
+          "door_in",
+          "yard_join"
+        ],
+        "validation_plan": [
+          "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+          "Accept recovery only if a subsequent observation at door_in shows successful work, expected output and no recurrence of the symptom.",
+          "After confirming recovery at door_in, verify yard_join against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "No change proposed. Preserve the evidence at door_in. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+        ]
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.06300000002374873,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 2830,
+        "tokens_out": 63,
+        "tool_calls": 8,
+        "duration_sec": 12.547,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "time_order:success<failed",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_threshold:retries>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.015
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "door_in",
+          "target": "yard_join",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-194a4a9e72f254502eaf",
+            "E-00ce0e7b6122077450c5"
+          ]
+        },
+        {
+          "source": "door_out",
+          "target": "yard_join",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-194a4a9e72f254502eaf",
+            "E-ba2333f5fcbd15c528a2"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "door_in",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "checked",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-00ce0e7b6122077450c5",
+            "E-10bc5dc2aba915691674"
+          ]
+        },
+        {
+          "component": "door_out",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "checked",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-ba2333f5fcbd15c528a2",
+            "E-ccda8d0af15a8a6d48ea"
+          ]
+        },
+        {
+          "component": "yard_join",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-194a4a9e72f254502eaf"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [],
+          "critic": false,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [
+            "A fully confirmed hypothesis",
+            "Evidence distinguishing competing upstream failures",
+            "Paired successful and failed runs",
+            "get_run_history",
+            "list_changes"
+          ],
+          "next": "Collect missing sources and verify the temporal path"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 257
+        },
+        {
+          "path": "logs/workers.jsonl",
+          "type": "jsonl",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 237
+        },
+        {
+          "path": "metrics.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 250
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "91f09d62267875ec517450a7fa182806d4a5c2e5dea405762f45b22fc5f8f473",
+    "responses_digest": "90ed46d98979f8ec5ba58a611c59664ad1efdcf2ee3acd6a4370034d840224d6"
+  },
+  "responses": {
+    "f43c2f9993befb36b2d8ae5c72cad92c3b422845d2257658c611ae34d3c84ea5": {
+      "answer": {
+        "choice": "pipeline"
+      },
+      "role": "classify",
+      "inputs": 327,
+      "outputs": 7
+    },
+    "f7710438649e9cdb48031c1236342be974f47ba248b2340e8b8f48c49469daa7": {
+      "answer": {
+        "choice": "dependency"
+      },
+      "role": "hypotheses",
+      "inputs": 589,
+      "outputs": 14
+    },
+    "83f51d23c9d1df75c66ffca23893804106ad28c6435e7e917180939b2857da25": {
+      "answer": {
+        "choice": "Dependency graph"
+      },
+      "role": "investigate",
+      "inputs": 484,
+      "outputs": 8
+    },
+    "74282b936b71ee19ed0d22d448611ad7e34501957205aafa44b63275bbab0dcf": {
+      "answer": {
+        "choice": "search_logs-3"
+      },
+      "role": "explore",
+      "inputs": 727,
+      "outputs": 17
+    },
+    "68de272b612244577830915be61850e8559f7e248580432674efec6a3218146c": {
+      "answer": {
+        "choice": "list_changes-5"
+      },
+      "role": "explore",
+      "inputs": 703,
+      "outputs": 17
+    }
+  },
+  "approval": {
+    "incident_id": "reed-95",
+    "revision": "5a34db0d516a62bcf9d27f1a295b5dcd4ebdbfa9983ec5916d1f3ebe1c277f5d",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "evidence_required",
+    "severity": "HIGH",
+    "headline": "yard_join reported pipeline",
+    "cause": "Cause unresolved",
+    "diagnosis_support": {
+      "value": 0.12,
+      "band": "LOW"
+    },
+    "action": "escalate",
+    "target": "door_in",
+    "before": "Cause unresolved",
+    "after": "Ask the owner to review missing evidence before changing anything",
+    "preview_kind": "No change proposed",
+    "risks": [
+      {
+        "risk": "Intervening at door_in before owner review could compound the incident.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause."
+      },
+      {
+        "risk": "Unverified output from door_in could affect yard_join.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "An unnecessary intervention could disturb current service.",
+        "mitigation": "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "yard_join reported pipeline",
+        "door_in -> yard_join: Dependency and ordered anomalies",
+        "door_out -> yard_join: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at yard_join before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "door_in -> yard_join: Dependency and ordered anomalies": [
+        "E-194a4a9e72f254502eaf",
+        "E-00ce0e7b6122077450c5"
+      ],
+      "door_out -> yard_join: Dependency and ordered anomalies": [
+        "E-194a4a9e72f254502eaf",
+        "E-ba2333f5fcbd15c528a2"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Compare the first failing observation with the last healthy run and obtain independent evidence for the suspected cause.",
+      "Accept recovery only if a subsequent observation at door_in shows successful work, expected output and no recurrence of the symptom.",
+      "After confirming recovery at door_in, verify yard_join against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "No change proposed. Preserve the evidence at door_in. If the symptom recurs or checks remain inconclusive, escalate to the owner without retrying."
+    ],
+    "assumptions": [
+      "A fully confirmed hypothesis",
+      "Evidence distinguishing competing upstream failures",
+      "Paired successful and failed runs",
+      "get_run_history",
+      "list_changes",
+      "Check dependency graph first",
+      "Collect or verify A fully confirmed hypothesis",
+      "Collect or verify Evidence distinguishing competing upstream failures",
+      "Collect or verify Paired successful and failed runs",
+      "Collect or verify get_run_history",
+      "Collect or verify list_changes"
+    ],
+    "alternatives": [
+      {
+        "option": "Collect evidence before intervention",
+        "tradeoff": "Delays action but avoids changing an unverified target."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "review",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "door_in in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "not run",
+        "detail": "No change submitted for model review."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "3 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "no change",
+        "detail": "Preserve current state."
+      }
+    ],
+    "review": "No change submitted for model review.",
+    "review_reference": "",
+    "counterfactual": null,
+    "evidence": [
+      "E-194a4a9e72f254502eaf",
+      "E-00ce0e7b6122077450c5",
+      "E-ba2333f5fcbd15c528a2"
+    ],
+    "claims": [
+      {
+        "text": "yard_join reported pipeline",
+        "evidence": [
+          {
+            "id": "E-194a4a9e72f254502eaf",
+            "quote": "{\"category\": \"pipeline\", \"component\": \"yard_join\", \"message\": \"one or more required markers not found\", \"signal\": \"missing partition\", \"status\": \"failed\", \"timestamp\": \"2026-10-02T23:11:20Z\", \"upstream\": [\"door_in\", \"door_out\"]}"
+          }
+        ]
+      },
+      {
+        "text": "Multiple upstream failures; no unique cause established",
+        "evidence": [
+          {
+            "id": "E-00ce0e7b6122077450c5",
+            "quote": "{\"component\": \"door_in\", \"message\": \"sensor timeout awaiting east gate\", \"source_locator\": \"logs/workers.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}"
+          },
+          {
+            "id": "E-ba2333f5fcbd15c528a2",
+            "quote": "{\"component\": \"door_out\", \"message\": \"sensor timeout awaiting west gate\", \"source_locator\": \"logs/workers.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-194a4a9e72f254502eaf",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"pipeline\", \"component\": \"yard_join\", \"message\": \"one or more required markers not found\", \"signal\": \"missing partition\", \"status\": \"failed\", \"timestamp\": \"2026-10-02T23:11:20Z\", \"upstream\": [\"door_in\", \"door_out\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:25:03.916184Z",
+        "hash": "2ac56d923462d05ba43bfe5d6a656547f3af1da97af0546ffefed1c5100a33bd"
+      },
+      {
+        "id": "E-00ce0e7b6122077450c5",
+        "source": "read_logs",
+        "locator": "logs/workers.jsonl#1",
+        "excerpt": "{\"component\": \"door_in\", \"message\": \"sensor timeout awaiting east gate\", \"source_locator\": \"logs/workers.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:25:03.946969Z",
+        "hash": "fc9bda1207a850c1dd99fbe349870637fd129615bb49146efa89131f4a740e56"
+      },
+      {
+        "id": "E-ba2333f5fcbd15c528a2",
+        "source": "read_logs",
+        "locator": "logs/workers.jsonl#0",
+        "excerpt": "{\"component\": \"door_out\", \"message\": \"sensor timeout awaiting west gate\", \"source_locator\": \"logs/workers.jsonl#0\", \"status\": \"failed\", \"time\": \"2026-10-02T23:08:00Z\", \"timestamp\": \"2026-10-02T23:08:00+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:25:03.933930Z",
+        "hash": "ba36f3d20dced3eb6b9b4cf8094028dcb70b127e4228e06a9bf1020ad71c847d"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.06300000002374873,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 2830,
+      "tokens_out": 63,
+      "tool_calls": 8,
+      "duration_sec": 12.547,
+      "seed": 42
+    }
+  }
+}

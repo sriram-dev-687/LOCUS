@@ -1,0 +1,1158 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.188,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 16.484
+      },
+      {
+        "step": "read",
+        "at_sec": 0.25,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-e470186cabfe527a9b68"
+        ],
+        "duration_sec": 0.062
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [
+          "E-2c35c60946190add7c5e"
+        ],
+        "duration_sec": 0.016
+      },
+      {
+        "step": "read",
+        "at_sec": 0.266,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.282,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [
+          "E-d5d78477b6c78a15c9b3"
+        ],
+        "duration_sec": 0.016
+      },
+      {
+        "step": "read",
+        "at_sec": 0.438,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-d27a6b694a39b6011174",
+          "E-d388abdec340bb373b5d",
+          "E-3c8360ba63c2f2a07f02",
+          "E-f788c512d8863c8dc3d3"
+        ],
+        "duration_sec": 0.156
+      },
+      {
+        "step": "read",
+        "at_sec": 0.438,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 16.672,
+        "tokens_in": 414,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-e470186cabfe527a9b68",
+          "E-2c35c60946190add7c5e",
+          "E-d5d78477b6c78a15c9b3"
+        ],
+        "reference": "",
+        "choice": "pipeline",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 16.672,
+        "tokens_in": 414,
+        "tokens_out": 7,
+        "name": "pipeline",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 16.672,
+        "tokens_in": 414,
+        "tokens_out": 7,
+        "diff": {},
+        "templates": {},
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 2.016
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 16.672,
+        "tokens_in": 414,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "time_order:success<failed",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "metric_threshold:retries>0",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 18.688,
+        "tokens_in": 969,
+        "tokens_out": 21,
+        "role": "hypotheses",
+        "evidence": [
+          "E-2c35c60946190add7c5e",
+          "E-e470186cabfe527a9b68",
+          "E-d5d78477b6c78a15c9b3"
+        ],
+        "reference": "",
+        "choice": "change",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 18.688,
+        "tokens_in": 969,
+        "tokens_out": 21,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "change"
+      },
+      {
+        "step": "checked",
+        "at_sec": 18.688,
+        "tokens_in": 969,
+        "tokens_out": 21,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The schedule was paused and no runs were active at the SLA breach",
+            "status": "confirmed",
+            "predictions": [
+              "A matching change preceded the failure",
+              "A separate observation shows the failure mechanism"
+            ],
+            "evidence": [
+              {
+                "id": "E-d5d78477b6c78a15c9b3",
+                "quote": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}"
+              },
+              {
+                "id": "E-2c35c60946190add7c5e",
+                "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-d5d78477b6c78a15c9b3",
+                "quote": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 18.688,
+        "tokens_in": 969,
+        "tokens_out": 21,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 18.688,
+        "tokens_in": 969,
+        "tokens_out": 21,
+        "duration_sec": 5.719
+      },
+      {
+        "step": "model",
+        "at_sec": 21.75,
+        "tokens_in": 1524,
+        "tokens_out": 55,
+        "role": "critic",
+        "evidence": [
+          "E-d5d78477b6c78a15c9b3",
+          "E-2c35c60946190add7c5e",
+          "E-e470186cabfe527a9b68"
+        ],
+        "reference": "E-2c35c60946190add7c5e",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 24.407,
+        "tokens_in": 1848,
+        "tokens_out": 87,
+        "role": "diagnose",
+        "evidence": [
+          "E-d5d78477b6c78a15c9b3",
+          "E-2c35c60946190add7c5e"
+        ],
+        "reference": "E-2c35c60946190add7c5e",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 24.407,
+        "tokens_in": 1848,
+        "tokens_out": 87,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 24.407,
+        "tokens_in": 1848,
+        "tokens_out": 87,
+        "duration_sec": 3.64
+      },
+      {
+        "step": "model",
+        "at_sec": 28.047,
+        "tokens_in": 2652,
+        "tokens_out": 126,
+        "role": "review_plan",
+        "evidence": [
+          "E-d5d78477b6c78a15c9b3",
+          "E-2c35c60946190add7c5e",
+          "E-e470186cabfe527a9b68"
+        ],
+        "reference": "E-d5d78477b6c78a15c9b3",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 28.047,
+        "tokens_in": 2652,
+        "tokens_out": 126,
+        "verdict": "aligned",
+        "reference": "E-d5d78477b6c78a15c9b3",
+        "evidence": [
+          "E-d5d78477b6c78a15c9b3",
+          "E-2c35c60946190add7c5e",
+          "E-e470186cabfe527a9b68"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 28.047,
+        "tokens_in": 2652,
+        "tokens_out": 126,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "larch-118",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "picklist reported pipeline",
+        "where": "stock_hourly",
+        "why": "The schedule was paused and no runs were active at the SLA breach at stock_hourly",
+        "recommended_change": "Check the backfill status and review resuming the schedule.",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "pipeline",
+            "score": 5,
+            "evidence": [
+              "E-e470186cabfe527a9b68",
+              "E-d5d78477b6c78a15c9b3"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "pipeline",
+        "severity": "HIGH",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: breached. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-2c35c60946190add7c5e",
+                "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+              },
+              {
+                "id": "E-e470186cabfe527a9b68",
+                "quote": "{\"category\": \"pipeline\", \"component\": \"picklist\", \"message\": \"Préparation · 06 UTC and 07 UTC batches absent\", \"status\": \"firing\", \"symptom\": \"stale data\", \"timestamp\": \"2026-03-31T09:10:40+02:00\", \"upstream\": [\"stock_hourly\"]}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "stock_hourly",
+        "grouped_alerts": [
+          "E-e470186cabfe527a9b68"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The schedule was paused and no runs were active at the SLA breach",
+            "status": "confirmed",
+            "predictions": [
+              "A matching change preceded the failure",
+              "A separate observation shows the failure mechanism"
+            ],
+            "evidence": [
+              {
+                "id": "E-d5d78477b6c78a15c9b3",
+                "quote": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}"
+              },
+              {
+                "id": "E-2c35c60946190add7c5e",
+                "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent pipeline configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-d5d78477b6c78a15c9b3",
+                "quote": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-03-31T05:11:21+00:00",
+            "component": "stock_hourly",
+            "event": "list_changes",
+            "evidence": "E-d5d78477b6c78a15c9b3"
+          },
+          {
+            "timestamp": "2026-03-31T07:00:12+00:00",
+            "component": "stock_hourly",
+            "event": "breached",
+            "evidence": "E-2c35c60946190add7c5e"
+          },
+          {
+            "timestamp": "2026-03-31T07:10:40+00:00",
+            "component": "picklist",
+            "event": "firing",
+            "evidence": "E-e470186cabfe527a9b68"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": [
+            "picklist"
+          ]
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "picklist reported pipeline",
+        "cause": "The schedule was paused and no runs were active at the SLA breach at stock_hourly",
+        "causal_chain": [
+          {
+            "text": "picklist reported pipeline",
+            "evidence": [
+              {
+                "id": "E-e470186cabfe527a9b68",
+                "quote": "{\"category\": \"pipeline\", \"component\": \"picklist\", \"message\": \"Préparation · 06 UTC and 07 UTC batches absent\", \"status\": \"firing\", \"symptom\": \"stale data\", \"timestamp\": \"2026-03-31T09:10:40+02:00\", \"upstream\": [\"stock_hourly\"]}"
+              }
+            ]
+          },
+          {
+            "text": "First observed problem at stock_hourly",
+            "evidence": [
+              {
+                "id": "E-2c35c60946190add7c5e",
+                "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "The schedule was paused and no runs were active at the SLA breach at stock_hourly",
+            "evidence": [
+              {
+                "id": "E-d5d78477b6c78a15c9b3",
+                "quote": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}"
+              },
+              {
+                "id": "E-2c35c60946190add7c5e",
+                "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "picklist reported pipeline",
+            "evidence": [
+              {
+                "id": "E-e470186cabfe527a9b68",
+                "quote": "{\"category\": \"pipeline\", \"component\": \"picklist\", \"message\": \"Préparation · 06 UTC and 07 UTC batches absent\", \"status\": \"firing\", \"symptom\": \"stale data\", \"timestamp\": \"2026-03-31T09:10:40+02:00\", \"upstream\": [\"stock_hourly\"]}"
+              }
+            ]
+          },
+          {
+            "text": "First observed problem at stock_hourly",
+            "evidence": [
+              {
+                "id": "E-2c35c60946190add7c5e",
+                "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "The schedule was paused and no runs were active at the SLA breach at stock_hourly",
+            "evidence": [
+              {
+                "id": "E-d5d78477b6c78a15c9b3",
+                "quote": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}"
+              },
+              {
+                "id": "E-2c35c60946190add7c5e",
+                "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-e470186cabfe527a9b68",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"pipeline\", \"component\": \"picklist\", \"message\": \"Préparation · 06 UTC and 07 UTC batches absent\", \"status\": \"firing\", \"symptom\": \"stale data\", \"timestamp\": \"2026-03-31T09:10:40+02:00\", \"upstream\": [\"stock_hourly\"]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:44.149458Z",
+          "hash": "02fcf54351a89d85cfe584dbdc27a678ec1d14b26375520ebcdd2b2ca2270098"
+        },
+        {
+          "id": "E-2c35c60946190add7c5e",
+          "source": "get_metrics",
+          "locator": "metrics.json#0",
+          "excerpt": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:44.152877Z",
+          "hash": "4268087ae5fa24c423abbd8afaf063dd9cb2c4ac4616b320f5c4ebf6790326df"
+        },
+        {
+          "id": "E-d5d78477b6c78a15c9b3",
+          "source": "list_changes",
+          "locator": "change_history.json#0",
+          "excerpt": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:44.178948Z",
+          "hash": "1fb8897d69aca330654656dde5dc505b680adc4817241fce6b8a9f217e644336"
+        },
+        {
+          "id": "E-d27a6b694a39b6011174",
+          "source": "read_logs",
+          "locator": "[MASKED]/scheduler.log#L1",
+          "excerpt": "{\"component\": \"DagRun\", \"exception_type\": null, \"frames\": [], \"level\": \"info\", \"message\": \"skipping stock_hourly: paused=True\", \"raw_timestamp\": \"[MASKED]:00:00,004\", \"source_locator\": \"[MASKED].log#L1\", \"status\": \"info\", \"timestamp\": null}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:44.219095Z",
+          "hash": "297f345eaf936306f7154510f5d8f068d2daa8f46aaf629b1ba1e127771c7994"
+        },
+        {
+          "id": "E-d388abdec340bb373b5d",
+          "source": "read_logs",
+          "locator": "[MASKED]/scheduler.log#L2",
+          "excerpt": "{\"component\": \"Scheduler\", \"exception_type\": null, \"frames\": [], \"level\": \"info\", \"message\": \"heartbeats ok\", \"raw_timestamp\": \"[MASKED]:00:00,104\", \"source_locator\": \"[MASKED].log#L2\", \"status\": \"info\", \"timestamp\": null}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:44.255948Z",
+          "hash": "a6f82043cdb5bf947d1c4cbdab5ddb98ce4600c5d0b99a29f1532d687e4c265d"
+        },
+        {
+          "id": "E-3c8360ba63c2f2a07f02",
+          "source": "read_logs",
+          "locator": "[MASKED]/scheduler.log#L3",
+          "excerpt": "{\"component\": \"DagRun\", \"exception_type\": null, \"frames\": [], \"level\": \"info\", \"message\": \"skipping stock_hourly: paused=True\", \"raw_timestamp\": \"[MASKED]:00:00,011\", \"source_locator\": \"[MASKED].log#L3\", \"status\": \"info\", \"timestamp\": null}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:44.284841Z",
+          "hash": "a1bdf24660bf820f1d287ac87c1101ac5fedacbc1b52003c27be4e0f1224f137"
+        },
+        {
+          "id": "E-f788c512d8863c8dc3d3",
+          "source": "read_logs",
+          "locator": "[MASKED]/scheduler.log#L4",
+          "excerpt": "{\"component\": \"Task\", \"exception_type\": null, \"frames\": [], \"level\": \"warning\", \"message\": \"picklist waiting for stock_hourly\", \"raw_timestamp\": \"[MASKED]:00:01,900\", \"source_locator\": \"[MASKED].log#L4\", \"status\": \"warning\", \"timestamp\": null}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:22:44.325562Z",
+          "hash": "5845a027fbba89b6ffc4db21cd165d821a61b59fddeb2365d790d58282c28f86"
+        }
+      ],
+      "remediation": {
+        "type": "config change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Check the backfill status and review resuming the schedule.",
+        "target": "stock_hourly",
+        "risks": [
+          "Config change at stock_hourly: An overlapping backfill can duplicate partitions or advance the schedule past missing input.",
+          "Unverified output from stock_hourly could affect picklist."
+        ],
+        "impacted_components": [
+          "stock_hourly",
+          "picklist"
+        ],
+        "validation_plan": [
+          "Prerequisite: Record the current state of stock_hourly and a recovery copy before any manual trial for stock_hourly.",
+          "Prerequisite: Identify the affected schedule window, upstream readiness, active backfills and the last completed partition.",
+          "After human review and approval: Simulate the proposed schedule and task dependencies for that window without publishing output.",
+          "Accept only if every expected partition completes exactly once, in dependency order, with no gaps or overlapping backfills.",
+          "After confirming recovery at stock_hourly, verify picklist against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at stock_hourly and isolate new output from stock_hourly.",
+          "Restore the saved schedule, task dependencies and matching progress marker. Reconcile completed partitions before considering another backfill.",
+          "Verify the restored state against the saved copy before considering release. Escalate if stock_hourly is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-d5d78477b6c78a15c9b3",
+            "E-2c35c60946190add7c5e",
+            "E-e470186cabfe527a9b68"
+          ],
+          "reference": "E-d5d78477b6c78a15c9b3",
+          "plan_digest": "ef8dfb64c016e616e845f9104ea5070c8b4757c314a2929935ee626d5eab649f"
+        }
+      },
+      "security": {
+        "masked_items": 13,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.2190000000409782,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 2652,
+        "tokens_out": 126,
+        "tool_calls": 6,
+        "duration_sec": 28.047,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "time_order:success<failed",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "metric_threshold:retries>0",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:upstream|scheduler|task failed|not complete",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "stock_hourly",
+          "target": "picklist",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-e470186cabfe527a9b68",
+            "E-2c35c60946190add7c5e"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "picklist",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-e470186cabfe527a9b68"
+          ]
+        },
+        {
+          "component": "stock_hourly",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "checked",
+            "list_changes": "checked",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-d5d78477b6c78a15c9b3",
+            "E-2c35c60946190add7c5e"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "config",
+            "metrics"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 254
+        },
+        {
+          "path": "change_history.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 219
+        },
+        {
+          "path": "[MASKED].log",
+          "type": "log",
+          "records": 4,
+          "status": "indexed",
+          "bytes": 271
+        },
+        {
+          "path": "metrics.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 159
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "297034825b87ba166bfb049906f7c8ad21d766a9820b5c58684b0b05f4e515d2",
+    "responses_digest": "ac9e1cc6e1db0b2c4fc33721bf29c4b0b87370fba6ee4c41369c667d060a95bb"
+  },
+  "responses": {
+    "2a1a6c0e7170fd39c5f708f7f88bf7a88c81eefe11a985c2085f6e3a3b3cb3a4": {
+      "answer": {
+        "choice": "pipeline"
+      },
+      "role": "classify",
+      "inputs": 414,
+      "outputs": 7
+    },
+    "6e29cbded158f00e596370ea9b0373e23c21f051e5de9337dc69cca73127b3f8": {
+      "answer": {
+        "choice": "change"
+      },
+      "role": "hypotheses",
+      "inputs": 555,
+      "outputs": 14
+    },
+    "5332772fa2aa9011d69290cd68ca3e1b0d595aff110ab7d9c8f31d3195a06382": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-2c35c60946190add7c5e"
+      },
+      "role": "critic",
+      "inputs": 555,
+      "outputs": 34
+    },
+    "b50c77269e869cbaa080cac181f6d502bbdf9e54ae6c3da665b5ecbd388f9fff": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-2c35c60946190add7c5e"
+      },
+      "role": "diagnose",
+      "inputs": 324,
+      "outputs": 32
+    },
+    "44b3088321c703d7576b80d25abaa9296599b55de94da46e8387921f3b479307": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-d5d78477b6c78a15c9b3"
+      },
+      "role": "review_plan",
+      "inputs": 804,
+      "outputs": 39
+    }
+  },
+  "approval": {
+    "incident_id": "larch-118",
+    "revision": "74ebed4329dc925650d4b790c30bde8af05a213e716895b0774815e6650daa8b",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "HIGH",
+    "headline": "picklist reported pipeline",
+    "cause": "The schedule was paused and no runs were active at the SLA breach at stock_hourly",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "config change",
+    "target": "stock_hourly",
+    "before": "The schedule was paused and no runs were active at the SLA breach at stock_hourly",
+    "after": "Check the backfill status and review resuming the schedule.",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Config change at stock_hourly: An overlapping backfill can duplicate partitions or advance the schedule past missing input.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Incorrect results could be published more than once or omitted.",
+        "mitigation": "Compare source and destination keys and repeat the isolated check; require zero extra or missing keys."
+      },
+      {
+        "risk": "Unverified output from stock_hourly could affect picklist.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Dependent consumers could receive an unverified result.",
+        "mitigation": "After confirming recovery at stock_hourly, verify picklist against the same input window. Require successful completion and no missing or duplicate results."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "picklist reported pipeline",
+        "stock_hourly -> picklist: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at picklist before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "stock_hourly -> picklist: Dependency and ordered anomalies": [
+        "E-e470186cabfe527a9b68",
+        "E-2c35c60946190add7c5e"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Record the current state of stock_hourly and a recovery copy before any manual trial for stock_hourly.",
+      "Prerequisite: Identify the affected schedule window, upstream readiness, active backfills and the last completed partition.",
+      "After human review and approval: Simulate the proposed schedule and task dependencies for that window without publishing output.",
+      "Accept only if every expected partition completes exactly once, in dependency order, with no gaps or overlapping backfills.",
+      "After confirming recovery at stock_hourly, verify picklist against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at stock_hourly and isolate new output from stock_hourly.",
+      "Restore the saved schedule, task dependencies and matching progress marker. Reconcile completed partitions before considering another backfill.",
+      "Verify the restored state against the saved copy before considering release. Escalate if stock_hourly is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for stock_hourly and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at stock_hourly",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "stock_hourly in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "5 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-d5d78477b6c78a15c9b3",
+    "counterfactual": null,
+    "evidence": [
+      "E-d5d78477b6c78a15c9b3",
+      "E-2c35c60946190add7c5e",
+      "E-e470186cabfe527a9b68"
+    ],
+    "claims": [
+      {
+        "text": "picklist reported pipeline",
+        "evidence": [
+          {
+            "id": "E-e470186cabfe527a9b68",
+            "quote": "{\"category\": \"pipeline\", \"component\": \"picklist\", \"message\": \"Préparation · 06 UTC and 07 UTC batches absent\", \"status\": \"firing\", \"symptom\": \"stale data\", \"timestamp\": \"2026-03-31T09:10:40+02:00\", \"upstream\": [\"stock_hourly\"]}"
+          }
+        ]
+      },
+      {
+        "text": "First observed problem at stock_hourly",
+        "evidence": [
+          {
+            "id": "E-2c35c60946190add7c5e",
+            "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "The schedule was paused and no runs were active at the SLA breach at stock_hourly",
+        "evidence": [
+          {
+            "id": "E-d5d78477b6c78a15c9b3",
+            "quote": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}"
+          },
+          {
+            "id": "E-2c35c60946190add7c5e",
+            "quote": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-d5d78477b6c78a15c9b3",
+        "source": "list_changes",
+        "locator": "change_history.json#0",
+        "excerpt": "{\"component\": \"stock_hourly\", \"kind\": \"schedule\", \"message\": \"Pause through backfill. Resume hook manual.\", \"target\": \"[MASKED]\", \"timestamp\": \"2026-03-31T05:11:21Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:22:44.178948Z",
+        "hash": "1fb8897d69aca330654656dde5dc505b680adc4817241fce6b8a9f217e644336"
+      },
+      {
+        "id": "E-2c35c60946190add7c5e",
+        "source": "get_metrics",
+        "locator": "metrics.json#0",
+        "excerpt": "{\"active_runs\": 0, \"anomaly\": true, \"component\": \"stock_hourly\", \"delay_minutes\": 120, \"sla_breached\": true, \"status\": \"breached\", \"timestamp\": \"2026-03-31T07:00:12Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:22:44.152877Z",
+        "hash": "4268087ae5fa24c423abbd8afaf063dd9cb2c4ac4616b320f5c4ebf6790326df"
+      },
+      {
+        "id": "E-e470186cabfe527a9b68",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"pipeline\", \"component\": \"picklist\", \"message\": \"Préparation · 06 UTC and 07 UTC batches absent\", \"status\": \"firing\", \"symptom\": \"stale data\", \"timestamp\": \"2026-03-31T09:10:40+02:00\", \"upstream\": [\"stock_hourly\"]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:22:44.149458Z",
+        "hash": "02fcf54351a89d85cfe584dbdc27a678ec1d14b26375520ebcdd2b2ca2270098"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.2190000000409782,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 2652,
+      "tokens_out": 126,
+      "tool_calls": 6,
+      "duration_sec": 28.047,
+      "seed": 42
+    }
+  }
+}

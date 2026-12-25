@@ -1,0 +1,1711 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.297,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 2.11
+      },
+      {
+        "step": "read",
+        "at_sec": 0.344,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-f3c6e649f16ce88a8629"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.344,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.36,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [
+          "E-346c7bdd4a7597124b36",
+          "E-dd87767b4833140d7f5d"
+        ],
+        "duration_sec": 0.016
+      },
+      {
+        "step": "read",
+        "at_sec": 0.36,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.422,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-cfced5d04cfcf80c604e",
+          "E-bf870ef798adb9a606b8",
+          "E-641658a410a4aebad403"
+        ],
+        "duration_sec": 0.062
+      },
+      {
+        "step": "read",
+        "at_sec": 0.469,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [
+          "E-665d6803596b181f91ae"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.5,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_files",
+        "args": {},
+        "evidence": [
+          "E-b23042e3f3f35b2cc8e1"
+        ],
+        "duration_sec": 0.031
+      },
+      {
+        "step": "model",
+        "at_sec": 2.391,
+        "tokens_in": 674,
+        "tokens_out": 7,
+        "role": "classify",
+        "evidence": [
+          "E-f3c6e649f16ce88a8629",
+          "E-dd87767b4833140d7f5d",
+          "E-665d6803596b181f91ae",
+          "E-cfced5d04cfcf80c604e"
+        ],
+        "reference": "",
+        "choice": "sql",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 2.391,
+        "tokens_in": 674,
+        "tokens_out": 7,
+        "name": "sql",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 2.407,
+        "tokens_in": 674,
+        "tokens_out": 7,
+        "diff": {
+          "config": [
+            {
+              "warehouse": "nano"
+            },
+            {
+              "warehouse": "nano"
+            }
+          ],
+          "schema": [
+            {
+              "depot": "text",
+              "pieces": "bigint"
+            },
+            {
+              "depot": "text",
+              "pieces": "bigint"
+            }
+          ],
+          "code_version": [
+            "21ef321",
+            "ab407e1"
+          ],
+          "iam": [
+            [
+              "select"
+            ],
+            [
+              "select"
+            ]
+          ],
+          "data_profile": [
+            {},
+            {}
+          ],
+          "log_templates": [
+            [
+              "view refreshed"
+            ],
+            [
+              "column reference is ambiguous"
+            ]
+          ]
+        },
+        "templates": {
+          "b22": [
+            "SQLSTATE 42702: column reference \"depot\" is ambiguous at character 8"
+          ]
+        },
+        "new_log_templates": [
+          "column reference is ambiguous"
+        ],
+        "iteration": 0,
+        "duration_sec": 2.609
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 2.407,
+        "tokens_in": 674,
+        "tokens_out": 7,
+        "results": [
+          {
+            "predicate": "log_matches:syntax|unrecognized name|ambiguous|parse error",
+            "outcome": true,
+            "evidence": [
+              "E-cfced5d04cfcf80c604e"
+            ]
+          },
+          {
+            "predicate": "metric_threshold:fan_out>1",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_first_seen_after:join",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 5.016,
+        "tokens_in": 1847,
+        "tokens_out": 21,
+        "role": "hypotheses",
+        "evidence": [
+          "E-dd87767b4833140d7f5d",
+          "E-f3c6e649f16ce88a8629",
+          "E-641658a410a4aebad403",
+          "E-bf870ef798adb9a606b8",
+          "E-cfced5d04cfcf80c604e",
+          "E-346c7bdd4a7597124b36",
+          "E-665d6803596b181f91ae"
+        ],
+        "reference": "",
+        "choice": "change",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 5.016,
+        "tokens_in": 1847,
+        "tokens_out": 21,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "change"
+      },
+      {
+        "step": "checked",
+        "at_sec": 5.016,
+        "tokens_in": 1847,
+        "tokens_out": 21,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent query change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Supported: The code_version differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 5.016,
+        "tokens_in": 1847,
+        "tokens_out": 21,
+        "ids": [
+          "source"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 5.016,
+        "tokens_in": 1847,
+        "tokens_out": 21,
+        "duration_sec": 14.406
+      },
+      {
+        "step": "model",
+        "at_sec": 19.422,
+        "tokens_in": 2895,
+        "tokens_out": 29,
+        "role": "investigate",
+        "evidence": [
+          "E-dd87767b4833140d7f5d",
+          "E-f3c6e649f16ce88a8629",
+          "E-641658a410a4aebad403",
+          "E-bf870ef798adb9a606b8",
+          "E-cfced5d04cfcf80c604e",
+          "E-346c7bdd4a7597124b36",
+          "E-665d6803596b181f91ae"
+        ],
+        "reference": "",
+        "choice": "Change history",
+        "version": "v4"
+      },
+      {
+        "step": "loop",
+        "at_sec": 19.422,
+        "tokens_in": 2895,
+        "tokens_out": 29,
+        "to": "INVESTIGATE",
+        "reason": "A fully confirmed hypothesis, list_changes"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 19.422,
+        "tokens_in": 2895,
+        "tokens_out": 29,
+        "passed": true,
+        "confidence": 0.12
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 19.422,
+        "tokens_in": 2895,
+        "tokens_out": 29,
+        "diff": {
+          "config": [
+            {
+              "warehouse": "nano"
+            },
+            {
+              "warehouse": "nano"
+            }
+          ],
+          "schema": [
+            {
+              "depot": "text",
+              "pieces": "bigint"
+            },
+            {
+              "depot": "text",
+              "pieces": "bigint"
+            }
+          ],
+          "code_version": [
+            "21ef321",
+            "ab407e1"
+          ],
+          "iam": [
+            [
+              "select"
+            ],
+            [
+              "select"
+            ]
+          ],
+          "data_profile": [
+            {},
+            {}
+          ],
+          "log_templates": [
+            [
+              "view refreshed"
+            ],
+            [
+              "column reference is ambiguous"
+            ]
+          ]
+        },
+        "templates": {
+          "b22": [
+            "SQLSTATE 42702: column reference \"depot\" is ambiguous at character 8"
+          ]
+        },
+        "new_log_templates": [
+          "column reference is ambiguous"
+        ],
+        "iteration": 1,
+        "duration_sec": 2.75
+      },
+      {
+        "step": "model",
+        "at_sec": 22.157,
+        "tokens_in": 4321,
+        "tokens_out": 46,
+        "role": "explore",
+        "evidence": [
+          "E-dd87767b4833140d7f5d",
+          "E-f3c6e649f16ce88a8629",
+          "E-641658a410a4aebad403",
+          "E-bf870ef798adb9a606b8",
+          "E-cfced5d04cfcf80c604e",
+          "E-346c7bdd4a7597124b36",
+          "E-665d6803596b181f91ae"
+        ],
+        "reference": "",
+        "choice": "list_changes-7",
+        "version": "v4"
+      },
+      {
+        "step": "read",
+        "at_sec": 22.157,
+        "tokens_in": 4321,
+        "tokens_out": 46,
+        "tool": "list_changes",
+        "args": {
+          "window": "(datetime.datetime(2026, 8, 3, 14, 7, 15, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 8, 4, 2, 7, 15, tzinfo=datetime.timezone.utc))"
+        },
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "exploration",
+        "at_sec": 22.157,
+        "tokens_in": 4321,
+        "tokens_out": 46,
+        "gap": "A fully confirmed hypothesis, list_changes",
+        "query": "list_changes-7",
+        "outcome": "no data",
+        "evidence": []
+      },
+      {
+        "step": "checked",
+        "at_sec": 22.157,
+        "tokens_in": 4321,
+        "tokens_out": 46,
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent query change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The code_version differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-665d6803596b181f91ae",
+                "quote": "{\"component\": \"bay_totals\", \"diff\": \"-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"kind\": \"sql\", \"message\": \"Include regional breakdown\", \"sha\": \"ab407e1\", \"target\": \"models/bay_totals.sql\", \"timestamp\": \"2026-08-04T01:40:00Z\"}"
+              },
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 22.157,
+        "tokens_in": 4321,
+        "tokens_out": 46,
+        "ids": [
+          "source"
+        ]
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 22.172,
+        "tokens_in": 4321,
+        "tokens_out": 46,
+        "duration_sec": 6.469
+      },
+      {
+        "step": "model",
+        "at_sec": 25.641,
+        "tokens_in": 5506,
+        "tokens_out": 80,
+        "role": "critic",
+        "evidence": [
+          "E-665d6803596b181f91ae",
+          "E-346c7bdd4a7597124b36",
+          "E-dd87767b4833140d7f5d",
+          "E-cfced5d04cfcf80c604e"
+        ],
+        "reference": "E-dd87767b4833140d7f5d",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 28.625,
+        "tokens_in": 6299,
+        "tokens_out": 113,
+        "role": "diagnose",
+        "evidence": [
+          "E-665d6803596b181f91ae",
+          "E-346c7bdd4a7597124b36",
+          "E-dd87767b4833140d7f5d",
+          "E-cfced5d04cfcf80c604e"
+        ],
+        "reference": "E-665d6803596b181f91ae",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 28.625,
+        "tokens_in": 6299,
+        "tokens_out": 113,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 28.641,
+        "tokens_in": 6299,
+        "tokens_out": 113,
+        "duration_sec": 3.937
+      },
+      {
+        "step": "model",
+        "at_sec": 32.578,
+        "tokens_in": 7606,
+        "tokens_out": 152,
+        "role": "review_plan",
+        "evidence": [
+          "E-665d6803596b181f91ae",
+          "E-346c7bdd4a7597124b36",
+          "E-dd87767b4833140d7f5d",
+          "E-cfced5d04cfcf80c604e",
+          "E-f3c6e649f16ce88a8629"
+        ],
+        "reference": "E-665d6803596b181f91ae",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 32.578,
+        "tokens_in": 7606,
+        "tokens_out": 152,
+        "verdict": "aligned",
+        "reference": "E-665d6803596b181f91ae",
+        "evidence": [
+          "E-665d6803596b181f91ae",
+          "E-346c7bdd4a7597124b36",
+          "E-dd87767b4833140d7f5d",
+          "E-cfced5d04cfcf80c604e",
+          "E-f3c6e649f16ce88a8629"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 32.578,
+        "tokens_in": 7606,
+        "tokens_out": 152,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "azur-6",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "capacity_view reported sql",
+        "where": "bay_totals",
+        "why": "A recent query change introduced a regression at bay_totals. Changed fields include code_version. code_version from 21ef321 to ab407e1. Observed error: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+        "recommended_change": "Revert the affected transformation to its last passing revision at models/bay_totals.sql",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "sql",
+            "score": 6,
+            "evidence": [
+              "E-f3c6e649f16ce88a8629",
+              "E-665d6803596b181f91ae",
+              "E-346c7bdd4a7597124b36",
+              "E-dd87767b4833140d7f5d"
+            ]
+          },
+          {
+            "class": "application",
+            "score": 3,
+            "evidence": [
+              "E-346c7bdd4a7597124b36",
+              "E-dd87767b4833140d7f5d"
+            ]
+          },
+          {
+            "class": "contract",
+            "score": 1,
+            "evidence": [
+              "E-cfced5d04cfcf80c604e"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "sql",
+        "severity": "MEDIUM",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 1. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              },
+              {
+                "id": "E-f3c6e649f16ce88a8629",
+                "quote": "{\"category\": \"sql\", \"component\": \"capacity_view\", \"sql\": \"SELECT region, SUM(pieces) AS total FROM bay_totals GROUP BY region\", \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:07:15Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "bay_totals",
+        "grouped_alerts": [
+          "E-f3c6e649f16ce88a8629"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "change",
+            "claim": "A recent query change introduced a regression",
+            "status": "confirmed",
+            "predictions": [
+              "A relevant change precedes the first failure",
+              "The code_version differs from the last success"
+            ],
+            "evidence": [
+              {
+                "id": "E-665d6803596b181f91ae",
+                "quote": "{\"component\": \"bay_totals\", \"diff\": \"-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"kind\": \"sql\", \"message\": \"Include regional breakdown\", \"sha\": \"ab407e1\", \"target\": \"models/bay_totals.sql\", \"timestamp\": \"2026-08-04T01:40:00Z\"}"
+              },
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Supported: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "rejected",
+            "predictions": [
+              "Contradicted: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": [
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-08-04T01:00:00+00:00",
+            "component": "bay_totals",
+            "event": "success",
+            "evidence": "E-346c7bdd4a7597124b36"
+          },
+          {
+            "timestamp": "2026-08-04T01:40:00+00:00",
+            "component": "bay_totals",
+            "event": "list_repo_commits",
+            "evidence": "E-665d6803596b181f91ae"
+          },
+          {
+            "timestamp": "2026-08-04T01:55:00+00:00",
+            "component": "depot_dim",
+            "event": "healthy",
+            "evidence": "E-641658a410a4aebad403"
+          },
+          {
+            "timestamp": "2026-08-04T01:58:44+00:00",
+            "component": "parcel_stage",
+            "event": "success",
+            "evidence": "E-bf870ef798adb9a606b8"
+          },
+          {
+            "timestamp": "2026-08-04T02:00:00+00:00",
+            "component": "bay_totals",
+            "event": "failed",
+            "evidence": "E-dd87767b4833140d7f5d"
+          },
+          {
+            "timestamp": "2026-08-04T02:00:01+00:00",
+            "component": "bay_totals",
+            "event": "error",
+            "evidence": "E-cfced5d04cfcf80c604e"
+          },
+          {
+            "timestamp": "2026-08-04T02:07:15+00:00",
+            "component": "capacity_view",
+            "event": "failed",
+            "evidence": "E-f3c6e649f16ce88a8629"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [
+            "depot_dim",
+            "parcel_stage",
+            "raw_scans"
+          ],
+          "downstream": [
+            "capacity_view"
+          ]
+        },
+        "loops": [
+          "A fully confirmed hypothesis, list_changes"
+        ],
+        "similar_past_incidents": [],
+        "new_log_templates": [
+          "column reference is ambiguous"
+        ]
+      },
+      "root_cause": {
+        "symptom": "capacity_view reported sql",
+        "cause": "A recent query change introduced a regression at bay_totals. Changed fields include code_version. code_version from 21ef321 to ab407e1. Observed error: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+        "causal_chain": [
+          {
+            "text": "capacity_view reported sql",
+            "evidence": [
+              {
+                "id": "E-f3c6e649f16ce88a8629",
+                "quote": "{\"category\": \"sql\", \"component\": \"capacity_view\", \"sql\": \"SELECT region, SUM(pieces) AS total FROM bay_totals GROUP BY region\", \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:07:15Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at bay_totals: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+            "evidence": [
+              {
+                "id": "E-cfced5d04cfcf80c604e",
+                "quote": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent query change introduced a regression at bay_totals. Changed fields include code_version. code_version from 21ef321 to ab407e1. Observed error: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+            "evidence": [
+              {
+                "id": "E-665d6803596b181f91ae",
+                "quote": "{\"component\": \"bay_totals\", \"diff\": \"-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"kind\": \"sql\", \"message\": \"Include regional breakdown\", \"sha\": \"ab407e1\", \"target\": \"models/bay_totals.sql\", \"timestamp\": \"2026-08-04T01:40:00Z\"}"
+              },
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              },
+              {
+                "id": "E-cfced5d04cfcf80c604e",
+                "quote": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "capacity_view reported sql",
+            "evidence": [
+              {
+                "id": "E-f3c6e649f16ce88a8629",
+                "quote": "{\"category\": \"sql\", \"component\": \"capacity_view\", \"sql\": \"SELECT region, SUM(pieces) AS total FROM bay_totals GROUP BY region\", \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:07:15Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at bay_totals: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+            "evidence": [
+              {
+                "id": "E-cfced5d04cfcf80c604e",
+                "quote": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "A recent query change introduced a regression at bay_totals. Changed fields include code_version. code_version from 21ef321 to ab407e1. Observed error: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+            "evidence": [
+              {
+                "id": "E-665d6803596b181f91ae",
+                "quote": "{\"component\": \"bay_totals\", \"diff\": \"-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"kind\": \"sql\", \"message\": \"Include regional breakdown\", \"sha\": \"ab407e1\", \"target\": \"models/bay_totals.sql\", \"timestamp\": \"2026-08-04T01:40:00Z\"}"
+              },
+              {
+                "id": "E-346c7bdd4a7597124b36",
+                "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+              },
+              {
+                "id": "E-dd87767b4833140d7f5d",
+                "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+              },
+              {
+                "id": "E-cfced5d04cfcf80c604e",
+                "quote": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-f3c6e649f16ce88a8629",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"sql\", \"component\": \"capacity_view\", \"sql\": \"SELECT region, SUM(pieces) AS total FROM bay_totals GROUP BY region\", \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:07:15Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.253949Z",
+          "hash": "86b0e867845040863e18d09d0b967ec69807d62c8d54c5089adf1468ff32f318"
+        },
+        {
+          "id": "E-346c7bdd4a7597124b36",
+          "source": "get_run_history",
+          "locator": "run_history.json#0",
+          "excerpt": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.264948Z",
+          "hash": "e11021fe9254638976209445a9983f9d716a0b7daef93c25e3118e76a5c74286"
+        },
+        {
+          "id": "E-dd87767b4833140d7f5d",
+          "source": "get_run_history",
+          "locator": "run_history.json#1",
+          "excerpt": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.277075Z",
+          "hash": "3092db8aa6af5642328c9fe7501c7b42e13b7b6569825a32f14587ea5ffa2bfb"
+        },
+        {
+          "id": "E-cfced5d04cfcf80c604e",
+          "source": "read_logs",
+          "locator": "logs/warehouse.jsonl#0",
+          "excerpt": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.318824Z",
+          "hash": "46dd2e521452f9ab4f54e9f1c19af600b231f1adb16004eb17fdd9fca49c643a"
+        },
+        {
+          "id": "E-bf870ef798adb9a606b8",
+          "source": "read_logs",
+          "locator": "logs/warehouse.jsonl#1",
+          "excerpt": "{\"component\": \"parcel_stage\", \"source_locator\": \"logs/warehouse.jsonl#1\", \"sql\": \"WITH clean AS (SELECT depot, units FROM raw_scans WHERE rejected = FALSE) SELECT * FROM clean\", \"status\": \"success\", \"timestamp\": \"2026-08-04T01:58:44+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.338957Z",
+          "hash": "c21c608bbaf4fa3349afcda730403e58657b2e5305ad5853a7aa44bd96dd1b66"
+        },
+        {
+          "id": "E-641658a410a4aebad403",
+          "source": "read_logs",
+          "locator": "logs/warehouse.jsonl#2",
+          "excerpt": "{\"component\": \"depot_dim\", \"rows\": 92, \"source_locator\": \"logs/warehouse.jsonl#2\", \"status\": \"healthy\", \"timestamp\": \"2026-08-04T01:55:00+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.341960Z",
+          "hash": "831099d42ecf42a147edd16f3b143795cb7b38189c43e49602f9f0cbea11a4d1"
+        },
+        {
+          "id": "E-665d6803596b181f91ae",
+          "source": "list_repo_commits",
+          "locator": "repo/commits.json#0",
+          "excerpt": "{\"component\": \"bay_totals\", \"diff\": \"-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"kind\": \"sql\", \"message\": \"Include regional breakdown\", \"sha\": \"ab407e1\", \"target\": \"models/bay_totals.sql\", \"timestamp\": \"2026-08-04T01:40:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.380569Z",
+          "hash": "02aded7c63c003a87add48b921e932e03d6b54ffcd24bb4d173c84d78eba1181"
+        },
+        {
+          "id": "E-b23042e3f3f35b2cc8e1",
+          "source": "list_repo_files",
+          "locator": "repo/ab407e1/models/bay_totals.sql",
+          "excerpt": "SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region;\n",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:17:40.407987Z",
+          "hash": "ac0d92b9e74624a851f848aaf76d1336354d62803c372f1cfc47d44d13466e7e"
+        }
+      ],
+      "remediation": {
+        "type": "code change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Revert the affected transformation to its last passing revision at models/bay_totals.sql",
+        "target": "models/bay_totals.sql",
+        "risks": [
+          "Code change at models/bay_totals.sql: A query can parse successfully while a changed join multiplies rows or alters aggregate totals.",
+          "Unverified output from bay_totals could affect capacity_view."
+        ],
+        "impacted_components": [
+          "bay_totals",
+          "capacity_view"
+        ],
+        "validation_plan": [
+          "Prerequisite: Review the observed differences at bay_totals: code_version from 21ef321 to ab407e1. Confirm relevance before treating any prior value as a recovery target.",
+          "Prerequisite: Record the current state of models/bay_totals.sql and a recovery copy before any manual trial for bay_totals.",
+          "Prerequisite: Preserve the query revision and identify expected output columns, key grain and reference totals for the same frozen input.",
+          "After human review and approval: Parse the proposed SQL and compare its isolated result with the reference, including unmatched and repeated join keys.",
+          "Accept only if projected fields, row counts, key multiplicities and aggregates match the expected result with no unexplained differences.",
+          "After confirming recovery at bay_totals, verify capacity_view against the same input window. Require successful completion and no missing or duplicate results."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at models/bay_totals.sql and isolate new output from bay_totals.",
+          "Restore the saved query revision and isolate trial results. Verify the previous output reference before any consumer reads it.",
+          "Verify the restored state against the saved copy before considering release. Escalate if bay_totals is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-665d6803596b181f91ae",
+            "E-346c7bdd4a7597124b36",
+            "E-dd87767b4833140d7f5d",
+            "E-cfced5d04cfcf80c604e",
+            "E-f3c6e649f16ce88a8629"
+          ],
+          "reference": "E-665d6803596b181f91ae",
+          "plan_digest": "a0f4f502a2df61c67469f37a77d1330be30ef5de8b004efd3d362061821905be"
+        }
+      },
+      "security": {
+        "masked_items": 0,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.18699999997625127,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 7606,
+        "tokens_out": 152,
+        "tool_calls": 8,
+        "duration_sec": 32.578,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "log_matches:syntax|unrecognized name|ambiguous|parse error",
+          "outcome": true,
+          "evidence": [
+            "E-cfced5d04cfcf80c604e"
+          ]
+        },
+        {
+          "predicate": "metric_threshold:fan_out>1",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_first_seen_after:join",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "partial",
+          "warnings": [
+            "Incomplete SQL lineage for bay_totals"
+          ],
+          "evidence": [],
+          "seconds": 0.032
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [
+        {
+          "source": "bay_totals",
+          "target": "capacity_view",
+          "proven": true,
+          "reason": "Dependency and ordered anomalies",
+          "evidence": [
+            "E-f3c6e649f16ce88a8629",
+            "E-dd87767b4833140d7f5d"
+          ]
+        },
+        {
+          "source": "depot_dim",
+          "target": "bay_totals",
+          "proven": false,
+          "reason": "depot_dim reported success. The dependency is recorded, but no upstream failure is established.",
+          "evidence": [
+            "E-cfced5d04cfcf80c604e",
+            "E-dd87767b4833140d7f5d",
+            "E-641658a410a4aebad403"
+          ]
+        },
+        {
+          "source": "parcel_stage",
+          "target": "bay_totals",
+          "proven": false,
+          "reason": "parcel_stage reported success. The dependency is recorded, but no upstream failure is established.",
+          "evidence": [
+            "E-cfced5d04cfcf80c604e",
+            "E-dd87767b4833140d7f5d",
+            "E-bf870ef798adb9a606b8"
+          ]
+        },
+        {
+          "source": "raw_scans",
+          "target": "parcel_stage",
+          "proven": false,
+          "reason": "The dependency is recorded, but no dated failure at raw_scans was established.",
+          "evidence": [
+            "E-bf870ef798adb9a606b8"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "component": "bay_totals",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "checked",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "checked"
+          },
+          "evidence": [
+            "E-346c7bdd4a7597124b36",
+            "E-665d6803596b181f91ae",
+            "E-dd87767b4833140d7f5d",
+            "E-cfced5d04cfcf80c604e"
+          ]
+        },
+        {
+          "component": "capacity_view",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-f3c6e649f16ce88a8629"
+          ]
+        },
+        {
+          "component": "depot_dim",
+          "status": "checked",
+          "reason": "Successful execution recorded; output correctness is a separate check",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-641658a410a4aebad403"
+          ]
+        },
+        {
+          "component": "parcel_stage",
+          "status": "checked",
+          "reason": "Successful execution recorded; output correctness is a separate check",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-bf870ef798adb9a606b8"
+          ]
+        },
+        {
+          "component": "raw_scans",
+          "status": "no data",
+          "reason": "No upstream observation supplied",
+          "sources": {
+            "list_alerts": "no data",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "no data",
+            "list_repo_commits": "no data"
+          },
+          "evidence": []
+        }
+      ],
+      "facts": [
+        {
+          "kind": "changed",
+          "field": "code_version",
+          "old": "21ef321",
+          "new": "ab407e1",
+          "evidence": [
+            "E-346c7bdd4a7597124b36",
+            "E-dd87767b4833140d7f5d"
+          ]
+        }
+      ],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "code",
+            "history"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 197
+        },
+        {
+          "path": "logs/warehouse.jsonl",
+          "type": "jsonl",
+          "records": 3,
+          "status": "indexed",
+          "bytes": 594
+        },
+        {
+          "path": "[MASKED].sql",
+          "type": "sql",
+          "records": 1,
+          "status": "snapshot",
+          "bytes": 135
+        },
+        {
+          "path": "repo/commits.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 428
+        },
+        {
+          "path": "run_history.json",
+          "type": "json",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 795
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "66b0bd3046d09b2bbb70a1f2091da8680c6f43aada31008e084bc5ee2821a523",
+    "responses_digest": "2acba64c2560fedc8fd983d1f3cfb2f77cfa8059fa074faff0ea3205fdb6d5cc"
+  },
+  "responses": {
+    "dc5789777ac3f600a4ac069062f3875b94b00d85c524ce10a9446fe73620f820": {
+      "answer": {
+        "choice": "sql"
+      },
+      "role": "classify",
+      "inputs": 674,
+      "outputs": 7
+    },
+    "1b5157a9b1ec0863c46b6d63e8572a97c55e2b77851db3d1730ab62ca3779809": {
+      "answer": {
+        "choice": "change"
+      },
+      "role": "hypotheses",
+      "inputs": 1173,
+      "outputs": 14
+    },
+    "703ecf7f8b8a3677123009d68a553818d5d3bbfeb62230b9a2e5b2c8e53b2ad5": {
+      "answer": {
+        "choice": "Change history"
+      },
+      "role": "investigate",
+      "inputs": 1048,
+      "outputs": 8
+    },
+    "4f199dfab5ce493ca8116eabfadd7ce81101c7e445e466a3d527aa23a4da7e97": {
+      "answer": {
+        "choice": "list_changes-7"
+      },
+      "role": "explore",
+      "inputs": 1426,
+      "outputs": 17
+    },
+    "c1a3ebbcae44802ad592f0b1657c004ee61d0441fb01f984b6b00386e722a65d": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-dd87767b4833140d7f5d"
+      },
+      "role": "critic",
+      "inputs": 1185,
+      "outputs": 34
+    },
+    "3d865ee1010b6941408add1a0f9a6e463eb5e0e07b0a88f1c10baac417539b03": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-665d6803596b181f91ae"
+      },
+      "role": "diagnose",
+      "inputs": 793,
+      "outputs": 33
+    },
+    "040c8ace9288620c61396be7b515e6faedb09e89e1faa1124493a48e53bf20ca": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-665d6803596b181f91ae"
+      },
+      "role": "review_plan",
+      "inputs": 1307,
+      "outputs": 39
+    }
+  },
+  "approval": {
+    "incident_id": "azur-6",
+    "revision": "1af8207c78d139505c280cc9d6c60b4a29dfca5f345729def1512b501f0ab704",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "MEDIUM",
+    "headline": "capacity_view reported sql",
+    "cause": "A recent query change introduced a regression at bay_totals. Changed fields include code_version. code_version from 21ef321 to ab407e1. Observed error: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "code change",
+    "target": "models/bay_totals.sql",
+    "before": "code_version: 21ef321 -> ab407e1",
+    "after": "Revert the affected transformation to its last passing revision at models/bay_totals.sql",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Code change at models/bay_totals.sql: A query can parse successfully while a changed join multiplies rows or alters aggregate totals.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Recovery at models/bay_totals.sql could fail or introduce a regression.",
+        "mitigation": "Prerequisite: Review the observed differences at bay_totals: code_version from 21ef321 to ab407e1. Confirm relevance before treating any prior value as a recovery target."
+      },
+      {
+        "risk": "Unverified output from bay_totals could affect capacity_view.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Dependent consumers could receive an unverified result.",
+        "mitigation": "After confirming recovery at bay_totals, verify capacity_view against the same input window. Require successful completion and no missing or duplicate results."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "capacity_view reported sql",
+        "bay_totals -> capacity_view: Dependency and ordered anomalies"
+      ],
+      "potential": [
+        "Verify downstream output at capacity_view before relying on it."
+      ],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {
+      "bay_totals -> capacity_view: Dependency and ordered anomalies": [
+        "E-f3c6e649f16ce88a8629",
+        "E-dd87767b4833140d7f5d"
+      ]
+    },
+    "validation": [
+      "Prerequisite: Review the observed differences at bay_totals: code_version from 21ef321 to ab407e1. Confirm relevance before treating any prior value as a recovery target.",
+      "Prerequisite: Record the current state of models/bay_totals.sql and a recovery copy before any manual trial for bay_totals.",
+      "Prerequisite: Preserve the query revision and identify expected output columns, key grain and reference totals for the same frozen input.",
+      "After human review and approval: Parse the proposed SQL and compare its isolated result with the reference, including unmatched and repeated join keys.",
+      "Accept only if projected fields, row counts, key multiplicities and aggregates match the expected result with no unexplained differences.",
+      "After confirming recovery at bay_totals, verify capacity_view against the same input window. Require successful completion and no missing or duplicate results."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at models/bay_totals.sql and isolate new output from bay_totals.",
+      "Restore the saved query revision and isolate trial results. Verify the previous output reference before any consumer reads it.",
+      "Verify the restored state against the saved copy before considering release. Escalate if bay_totals is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for models/bay_totals.sql and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at bay_totals",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "models/bay_totals.sql in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "6 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-665d6803596b181f91ae",
+    "counterfactual": null,
+    "evidence": [
+      "E-665d6803596b181f91ae",
+      "E-346c7bdd4a7597124b36",
+      "E-dd87767b4833140d7f5d",
+      "E-cfced5d04cfcf80c604e",
+      "E-f3c6e649f16ce88a8629"
+    ],
+    "claims": [
+      {
+        "text": "capacity_view reported sql",
+        "evidence": [
+          {
+            "id": "E-f3c6e649f16ce88a8629",
+            "quote": "{\"category\": \"sql\", \"component\": \"capacity_view\", \"sql\": \"SELECT region, SUM(pieces) AS total FROM bay_totals GROUP BY region\", \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:07:15Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at bay_totals: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+        "evidence": [
+          {
+            "id": "E-cfced5d04cfcf80c604e",
+            "quote": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "A recent query change introduced a regression at bay_totals. Changed fields include code_version. code_version from 21ef321 to ab407e1. Observed error: SQLSTATE 42702: column reference 'depot' is ambiguous at character 8",
+        "evidence": [
+          {
+            "id": "E-665d6803596b181f91ae",
+            "quote": "{\"component\": \"bay_totals\", \"diff\": \"-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"kind\": \"sql\", \"message\": \"Include regional breakdown\", \"sha\": \"ab407e1\", \"target\": \"models/bay_totals.sql\", \"timestamp\": \"2026-08-04T01:40:00Z\"}"
+          },
+          {
+            "id": "E-346c7bdd4a7597124b36",
+            "quote": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}"
+          },
+          {
+            "id": "E-dd87767b4833140d7f5d",
+            "quote": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}"
+          },
+          {
+            "id": "E-cfced5d04cfcf80c604e",
+            "quote": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-665d6803596b181f91ae",
+        "source": "list_repo_commits",
+        "locator": "repo/commits.json#0",
+        "excerpt": "{\"component\": \"bay_totals\", \"diff\": \"-SELECT depot, SUM(units) AS pieces FROM parcel_stage GROUP BY depot\\n+SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"kind\": \"sql\", \"message\": \"Include regional breakdown\", \"sha\": \"ab407e1\", \"target\": \"models/bay_totals.sql\", \"timestamp\": \"2026-08-04T01:40:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:40.380569Z",
+        "hash": "02aded7c63c003a87add48b921e932e03d6b54ffcd24bb4d173c84d78eba1181"
+      },
+      {
+        "id": "E-346c7bdd4a7597124b36",
+        "source": "get_run_history",
+        "locator": "run_history.json#0",
+        "excerpt": "{\"code_version\": \"21ef321\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"view refreshed\"], \"run_id\": \"b21\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"success\", \"timestamp\": \"2026-08-04T01:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:40.264948Z",
+        "hash": "e11021fe9254638976209445a9983f9d716a0b7daef93c25e3118e76a5c74286"
+      },
+      {
+        "id": "E-dd87767b4833140d7f5d",
+        "source": "get_run_history",
+        "locator": "run_history.json#1",
+        "excerpt": "{\"code_version\": \"ab407e1\", \"component\": \"bay_totals\", \"config\": {\"warehouse\": \"nano\"}, \"data_profile\": {}, \"iam\": [\"select\"], \"log_templates\": [\"column reference is ambiguous\"], \"run_id\": \"b22\", \"schema\": {\"depot\": \"text\", \"pieces\": \"bigint\"}, \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:00:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:40.277075Z",
+        "hash": "3092db8aa6af5642328c9fe7501c7b42e13b7b6569825a32f14587ea5ffa2bfb"
+      },
+      {
+        "id": "E-cfced5d04cfcf80c604e",
+        "source": "read_logs",
+        "locator": "logs/warehouse.jsonl#0",
+        "excerpt": "{\"component\": \"bay_totals\", \"message\": \"SQLSTATE 42702: column reference \\\"depot\\\" is ambiguous at character 8\", \"run_id\": \"b22\", \"source_locator\": \"logs/warehouse.jsonl#0\", \"sql\": \"SELECT depot, d.region, SUM(s.units) AS pieces FROM parcel_stage AS s JOIN depot_dim AS d ON d.depot=s.depot GROUP BY depot, d.region\", \"status\": \"error\", \"timestamp\": \"2026-08-04T02:00:01+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:40.318824Z",
+        "hash": "46dd2e521452f9ab4f54e9f1c19af600b231f1adb16004eb17fdd9fca49c643a"
+      },
+      {
+        "id": "E-f3c6e649f16ce88a8629",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"sql\", \"component\": \"capacity_view\", \"sql\": \"SELECT region, SUM(pieces) AS total FROM bay_totals GROUP BY region\", \"status\": \"failed\", \"timestamp\": \"2026-08-04T02:07:15Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:17:40.253949Z",
+        "hash": "86b0e867845040863e18d09d0b967ec69807d62c8d54c5089adf1468ff32f318"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.18699999997625127,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 7606,
+      "tokens_out": 152,
+      "tool_calls": 8,
+      "duration_sec": 32.578,
+      "seed": 42
+    }
+  }
+}

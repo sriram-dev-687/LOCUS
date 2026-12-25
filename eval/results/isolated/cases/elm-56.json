@@ -1,0 +1,1260 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.235,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 14.718
+      },
+      {
+        "step": "read",
+        "at_sec": 0.281,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-a5c282610be1a5f22d9c"
+        ],
+        "duration_sec": 0.046
+      },
+      {
+        "step": "read",
+        "at_sec": 0.281,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.281,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.281,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.344,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-a6a676abb36691830aaa",
+          "E-652b6c05bffa114d5cac",
+          "E-bbc44be3535b9caffb25"
+        ],
+        "duration_sec": 0.063
+      },
+      {
+        "step": "read",
+        "at_sec": 0.406,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [
+          "E-6439eec29209b7fdd9d0"
+        ],
+        "duration_sec": 0.062
+      },
+      {
+        "step": "read",
+        "at_sec": 0.453,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_files",
+        "args": {},
+        "evidence": [
+          "E-468fdbebf4435586af6e"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "model",
+        "at_sec": 14.953,
+        "tokens_in": 707,
+        "tokens_out": 10,
+        "role": "classify",
+        "evidence": [
+          "E-a5c282610be1a5f22d9c",
+          "E-652b6c05bffa114d5cac",
+          "E-6439eec29209b7fdd9d0",
+          "E-bbc44be3535b9caffb25"
+        ],
+        "reference": "",
+        "choice": "application",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 14.953,
+        "tokens_in": 707,
+        "tokens_out": 10,
+        "name": "application",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 14.953,
+        "tokens_in": 707,
+        "tokens_out": 10,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "<PERSON> loop failed",
+            "java.lang.[MASKED]: Index 3 out of bounds for length 3"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 2.266
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 14.953,
+        "tokens_in": 707,
+        "tokens_out": 10,
+        "results": [
+          {
+            "predicate": "exception_type:*",
+            "outcome": true,
+            "evidence": [
+              "E-bbc44be3535b9caffb25"
+            ]
+          },
+          {
+            "predicate": "code_references:*",
+            "outcome": true,
+            "evidence": [
+              "E-bbc44be3535b9caffb25",
+              "E-468fdbebf4435586af6e",
+              "E-4e3dfa8de14fbcd7a980",
+              "E-7e495373f0725c2c6f66",
+              "E-6439eec29209b7fdd9d0"
+            ]
+          },
+          {
+            "predicate": "log_matches:traceback|exception",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 17.219,
+        "tokens_in": 1556,
+        "tokens_out": 25,
+        "role": "hypotheses",
+        "evidence": [
+          "E-652b6c05bffa114d5cac",
+          "E-a5c282610be1a5f22d9c",
+          "E-bbc44be3535b9caffb25",
+          "E-6439eec29209b7fdd9d0"
+        ],
+        "reference": "",
+        "choice": "defect",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 17.219,
+        "tokens_in": 1556,
+        "tokens_out": 25,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "defect"
+      },
+      {
+        "step": "checked",
+        "at_sec": 17.219,
+        "tokens_in": 1556,
+        "tokens_out": 25,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The exception occurred in a function modified by the preceding commit",
+            "status": "confirmed",
+            "predictions": [
+              "A matching change preceded the failure",
+              "A separate observation shows the failure mechanism"
+            ],
+            "evidence": [
+              {
+                "id": "E-6439eec29209b7fdd9d0",
+                "quote": "{\"component\": \"sort_plan\", \"diff\": \"--- a/demo/Planner.java\\n+++ b/demo/Planner.java\\n@@ -5,2 +5,2 @@\\n-    for (int i=0; i<stops.size(); ++i) {\\n+    for (int i=0; i<=stops.size(); ++i) {\\n       System.out.println(stops.get(i));\", \"kind\": \"code\", \"message\": \"include terminal stop\", \"sha\": \"993ac1e\", \"target\": \"demo/Planner.java\", \"timestamp\": \"2026-07-06T19:31:00Z\"}"
+              },
+              {
+                "id": "E-bbc44be3535b9caffb25",
+                "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent release change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The code_version differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 17.219,
+        "tokens_in": 1556,
+        "tokens_out": 25,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 17.219,
+        "tokens_in": 1556,
+        "tokens_out": 25,
+        "duration_sec": 6.781
+      },
+      {
+        "step": "model",
+        "at_sec": 20.578,
+        "tokens_in": 2573,
+        "tokens_out": 58,
+        "role": "critic",
+        "evidence": [
+          "E-6439eec29209b7fdd9d0",
+          "E-bbc44be3535b9caffb25",
+          "E-468fdbebf4435586af6e",
+          "E-4e3dfa8de14fbcd7a980",
+          "E-7e495373f0725c2c6f66",
+          "E-a5c282610be1a5f22d9c",
+          "E-652b6c05bffa114d5cac"
+        ],
+        "reference": "E-6439eec29209b7fdd9d0",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 24.0,
+        "tokens_in": 3325,
+        "tokens_out": 89,
+        "role": "diagnose",
+        "evidence": [
+          "E-6439eec29209b7fdd9d0",
+          "E-bbc44be3535b9caffb25",
+          "E-468fdbebf4435586af6e",
+          "E-4e3dfa8de14fbcd7a980",
+          "E-7e495373f0725c2c6f66"
+        ],
+        "reference": "E-6439eec29209b7fdd9d0",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 24.0,
+        "tokens_in": 3325,
+        "tokens_out": 89,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 24.0,
+        "tokens_in": 3325,
+        "tokens_out": 89,
+        "duration_sec": 4.719
+      },
+      {
+        "step": "model",
+        "at_sec": 28.703,
+        "tokens_in": 4645,
+        "tokens_out": 124,
+        "role": "review_plan",
+        "evidence": [
+          "E-bbc44be3535b9caffb25",
+          "E-468fdbebf4435586af6e",
+          "E-4e3dfa8de14fbcd7a980",
+          "E-7e495373f0725c2c6f66",
+          "E-6439eec29209b7fdd9d0",
+          "E-a5c282610be1a5f22d9c"
+        ],
+        "reference": "E-bbc44be3535b9caffb25",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 28.703,
+        "tokens_in": 4645,
+        "tokens_out": 124,
+        "verdict": "aligned",
+        "reference": "E-bbc44be3535b9caffb25",
+        "evidence": [
+          "E-bbc44be3535b9caffb25",
+          "E-468fdbebf4435586af6e",
+          "E-4e3dfa8de14fbcd7a980",
+          "E-7e495373f0725c2c6f66",
+          "E-6439eec29209b7fdd9d0",
+          "E-a5c282610be1a5f22d9c"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 28.719,
+        "tokens_in": 4645,
+        "tokens_out": 124,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "elm-56",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "sort_plan reported application exception",
+        "where": "sort_plan",
+        "why": "The exception occurred in a function modified by the preceding commit at sort_plan. Observed error: java.lang.[MASKED]: Index 3 out of bounds for length 3. Changed code in route: for (int i=0; i<=stops.size(); ++i) {",
+        "recommended_change": "PROPOSED - NOT APPLIED\n--- a/repo/993ac1e/demo/Planner.java\n+++ b/repo/993ac1e/demo/Planner.java\n@@ -3,5 +3,5 @@\n class Planner {\n   void route(List<String> stops) {\n-    for (int i=0; i<=stops.size(); ++i) {\n+    for (int i=0; i<stops.size(); ++i) {\n       System.out.println(stops.get(i));\n     }",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "application",
+            "score": 6,
+            "evidence": [
+              "E-a5c282610be1a5f22d9c",
+              "E-6439eec29209b7fdd9d0"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "application",
+        "severity": "LOW",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 0. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-652b6c05bffa114d5cac",
+                "quote": "{\"component\": \"sort_plan\", \"exception_type\": null, \"frames\": [], \"level\": \"error\", \"message\": \"<PERSON> loop failed\", \"source_locator\": \"logs/jvm.log#L2\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+              },
+              {
+                "id": "E-a5c282610be1a5f22d9c",
+                "quote": "{\"category\": \"application exception\", \"component\": \"sort_plan\", \"error_type\": \"[MASKED]\", \"status\": \"failed\", \"time\": \"2026-07-06T19:42:04Z\", \"timestamp\": \"2026-07-06T19:42:04Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "sort_plan",
+        "grouped_alerts": [
+          "E-a5c282610be1a5f22d9c"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The exception occurred in a function modified by the preceding commit",
+            "status": "confirmed",
+            "predictions": [
+              "A matching change preceded the failure",
+              "A separate observation shows the failure mechanism"
+            ],
+            "evidence": [
+              {
+                "id": "E-6439eec29209b7fdd9d0",
+                "quote": "{\"component\": \"sort_plan\", \"diff\": \"--- a/demo/Planner.java\\n+++ b/demo/Planner.java\\n@@ -5,2 +5,2 @@\\n-    for (int i=0; i<stops.size(); ++i) {\\n+    for (int i=0; i<=stops.size(); ++i) {\\n       System.out.println(stops.get(i));\", \"kind\": \"code\", \"message\": \"include terminal stop\", \"sha\": \"993ac1e\", \"target\": \"demo/Planner.java\", \"timestamp\": \"2026-07-06T19:31:00Z\"}"
+              },
+              {
+                "id": "E-bbc44be3535b9caffb25",
+                "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent release change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The code_version differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-07-06T19:31:00+00:00",
+            "component": "sort_plan",
+            "event": "list_repo_commits",
+            "evidence": "E-6439eec29209b7fdd9d0"
+          },
+          {
+            "timestamp": "2026-07-06T19:40:01+00:00",
+            "component": "sort_plan",
+            "event": "error",
+            "evidence": "E-652b6c05bffa114d5cac"
+          },
+          {
+            "timestamp": "2026-07-06T19:40:01+00:00",
+            "component": "sort_plan",
+            "event": "error",
+            "evidence": "E-bbc44be3535b9caffb25"
+          },
+          {
+            "timestamp": "2026-07-06T19:42:04+00:00",
+            "component": "sort_plan",
+            "event": "failed",
+            "evidence": "E-a5c282610be1a5f22d9c"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": []
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "sort_plan reported application exception",
+        "cause": "The exception occurred in a function modified by the preceding commit at sort_plan. Observed error: java.lang.[MASKED]: Index 3 out of bounds for length 3. Changed code in route: for (int i=0; i<=stops.size(); ++i) {",
+        "causal_chain": [
+          {
+            "text": "sort_plan reported application exception",
+            "evidence": [
+              {
+                "id": "E-a5c282610be1a5f22d9c",
+                "quote": "{\"category\": \"application exception\", \"component\": \"sort_plan\", \"error_type\": \"[MASKED]\", \"status\": \"failed\", \"time\": \"2026-07-06T19:42:04Z\", \"timestamp\": \"2026-07-06T19:42:04Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at sort_plan: java.lang.[MASKED]: Index 3 out of bounds for length 3",
+            "evidence": [
+              {
+                "id": "E-bbc44be3535b9caffb25",
+                "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The exception occurred in a function modified by the preceding commit at sort_plan. Observed error: java.lang.[MASKED]: Index 3 out of bounds for length 3. Changed code in route: for (int i=0; i<=stops.size(); ++i) {",
+            "evidence": [
+              {
+                "id": "E-6439eec29209b7fdd9d0",
+                "quote": "{\"component\": \"sort_plan\", \"diff\": \"--- a/demo/Planner.java\\n+++ b/demo/Planner.java\\n@@ -5,2 +5,2 @@\\n-    for (int i=0; i<stops.size(); ++i) {\\n+    for (int i=0; i<=stops.size(); ++i) {\\n       System.out.println(stops.get(i));\", \"kind\": \"code\", \"message\": \"include terminal stop\", \"sha\": \"993ac1e\", \"target\": \"demo/Planner.java\", \"timestamp\": \"2026-07-06T19:31:00Z\"}"
+              },
+              {
+                "id": "E-bbc44be3535b9caffb25",
+                "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+              },
+              {
+                "id": "E-468fdbebf4435586af6e",
+                "quote": "package demo;\nimport java.util.List;\nclass Planner {\n  void route(List<String> stops) {\n    for (int i=0; i<=stops.size(); ++i) {\n      System.out.println(stops.get(i));\n    }\n  }\n}\n"
+              },
+              {
+                "id": "E-4e3dfa8de14fbcd7a980",
+                "quote": "{\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}"
+              },
+              {
+                "id": "E-7e495373f0725c2c6f66",
+                "quote": "{\"function\": \"route\", \"range\": [4, 8]}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "sort_plan reported application exception",
+            "evidence": [
+              {
+                "id": "E-a5c282610be1a5f22d9c",
+                "quote": "{\"category\": \"application exception\", \"component\": \"sort_plan\", \"error_type\": \"[MASKED]\", \"status\": \"failed\", \"time\": \"2026-07-06T19:42:04Z\", \"timestamp\": \"2026-07-06T19:42:04Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at sort_plan: java.lang.[MASKED]: Index 3 out of bounds for length 3",
+            "evidence": [
+              {
+                "id": "E-bbc44be3535b9caffb25",
+                "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The exception occurred in a function modified by the preceding commit at sort_plan. Observed error: java.lang.[MASKED]: Index 3 out of bounds for length 3. Changed code in route: for (int i=0; i<=stops.size(); ++i) {",
+            "evidence": [
+              {
+                "id": "E-6439eec29209b7fdd9d0",
+                "quote": "{\"component\": \"sort_plan\", \"diff\": \"--- a/demo/Planner.java\\n+++ b/demo/Planner.java\\n@@ -5,2 +5,2 @@\\n-    for (int i=0; i<stops.size(); ++i) {\\n+    for (int i=0; i<=stops.size(); ++i) {\\n       System.out.println(stops.get(i));\", \"kind\": \"code\", \"message\": \"include terminal stop\", \"sha\": \"993ac1e\", \"target\": \"demo/Planner.java\", \"timestamp\": \"2026-07-06T19:31:00Z\"}"
+              },
+              {
+                "id": "E-bbc44be3535b9caffb25",
+                "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+              },
+              {
+                "id": "E-468fdbebf4435586af6e",
+                "quote": "package demo;\nimport java.util.List;\nclass Planner {\n  void route(List<String> stops) {\n    for (int i=0; i<=stops.size(); ++i) {\n      System.out.println(stops.get(i));\n    }\n  }\n}\n"
+              },
+              {
+                "id": "E-4e3dfa8de14fbcd7a980",
+                "quote": "{\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}"
+              },
+              {
+                "id": "E-7e495373f0725c2c6f66",
+                "quote": "{\"function\": \"route\", \"range\": [4, 8]}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-a5c282610be1a5f22d9c",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"application exception\", \"component\": \"sort_plan\", \"error_type\": \"[MASKED]\", \"status\": \"failed\", \"time\": \"2026-07-06T19:42:04Z\", \"timestamp\": \"2026-07-06T19:42:04Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:17.857250Z",
+          "hash": "187502de308252a1bfd7a7142df6cc6f6a29550c47f4c678e0276f1f84fdeab4"
+        },
+        {
+          "id": "E-a6a676abb36691830aaa",
+          "source": "read_logs",
+          "locator": "logs/jvm.log#L1",
+          "excerpt": "{\"component\": null, \"exception_type\": null, \"frames\": [], \"level\": \"info\", \"message\": \"build=993ac1e stop_count=3\", \"source_locator\": \"logs/jvm.log#L1\", \"status\": \"info\", \"timestamp\": \"2026-07-06T19:40:00+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:17.873481Z",
+          "hash": "2fb4ac49d1c2add0836e6de9d1baa51a108419e9cea9c35485ca32d05b1ee2a8"
+        },
+        {
+          "id": "E-652b6c05bffa114d5cac",
+          "source": "read_logs",
+          "locator": "logs/jvm.log#L2",
+          "excerpt": "{\"component\": \"sort_plan\", \"exception_type\": null, \"frames\": [], \"level\": \"error\", \"message\": \"<PERSON> loop failed\", \"source_locator\": \"logs/jvm.log#L2\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:17.890184Z",
+          "hash": "38d40be82af8eefd6dfeeb8dc93647c3a610aeb7487373da9903a81064073b23"
+        },
+        {
+          "id": "E-bbc44be3535b9caffb25",
+          "source": "read_logs",
+          "locator": "logs/jvm.log#L3-L6",
+          "excerpt": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:17.921588Z",
+          "hash": "7baa697fbc80341fe80ad6fa04f7519fc8a3a9a28139e61c24d0f888094ae565"
+        },
+        {
+          "id": "E-6439eec29209b7fdd9d0",
+          "source": "list_repo_commits",
+          "locator": "repo/commits.json#0",
+          "excerpt": "{\"component\": \"sort_plan\", \"diff\": \"--- a/demo/Planner.java\\n+++ b/demo/Planner.java\\n@@ -5,2 +5,2 @@\\n-    for (int i=0; i<stops.size(); ++i) {\\n+    for (int i=0; i<=stops.size(); ++i) {\\n       System.out.println(stops.get(i));\", \"kind\": \"code\", \"message\": \"include terminal stop\", \"sha\": \"993ac1e\", \"target\": \"demo/Planner.java\", \"timestamp\": \"2026-07-06T19:31:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:17.981189Z",
+          "hash": "68684953ea02acd3b3b12362cc56e43c0314579c3caf6ac6da27c84fed156100"
+        },
+        {
+          "id": "E-468fdbebf4435586af6e",
+          "source": "list_repo_files",
+          "locator": "repo/993ac1e/demo/Planner.java",
+          "excerpt": "package demo;\nimport java.util.List;\nclass Planner {\n  void route(List<String> stops) {\n    for (int i=0; i<=stops.size(); ++i) {\n      System.out.println(stops.get(i));\n    }\n  }\n}\n",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:18.029964Z",
+          "hash": "2ad2e9fa41d8284c9408fa37e2cde5604a9eca02aa6246a0b000f546efc1a82d"
+        },
+        {
+          "id": "E-4e3dfa8de14fbcd7a980",
+          "source": "code_index",
+          "locator": "[MASKED].java#L6/frame",
+          "excerpt": "{\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:18.055490Z",
+          "hash": "1d43192a48e0b77072ff85a19ca8820e739290564e1f97cdb0cadc38a374b87d"
+        },
+        {
+          "id": "E-7e495373f0725c2c6f66",
+          "source": "code_index",
+          "locator": "[MASKED].java#L6/function",
+          "excerpt": "{\"function\": \"route\", \"range\": [4, 8]}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:21:18.056489Z",
+          "hash": "b16c1f45699b8af7c6c6f8529aad50bdb56704eb0126a991bc63539428953dc9"
+        }
+      ],
+      "remediation": {
+        "type": "code change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "PROPOSED - NOT APPLIED\n--- a/repo/993ac1e/demo/Planner.java\n+++ b/repo/993ac1e/demo/Planner.java\n@@ -3,5 +3,5 @@\n class Planner {\n   void route(List<String> stops) {\n-    for (int i=0; i<=stops.size(); ++i) {\n+    for (int i=0; i<stops.size(); ++i) {\n       System.out.println(stops.get(i));\n     }",
+        "target": "repo/993ac1e/demo/Planner.java",
+        "risks": [
+          "Code change at repo/993ac1e/demo/Planner.java: Reverting a whole revision can remove unrelated fixes or break compatibility with installed dependencies."
+        ],
+        "impacted_components": [
+          "sort_plan"
+        ],
+        "validation_plan": [
+          "Prerequisite: Record the current state of repo/993ac1e/demo/Planner.java and a recovery copy before any manual trial for sort_plan.",
+          "Prerequisite: Match the affected function to the deployed revision and identify unrelated fixes in the diff.",
+          "After human review and approval: Exercise the proposed revision in isolation with the failing input and a previously passing control.",
+          "Accept only if both inputs return the expected results without the reported exception and the regression suite passes."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at repo/993ac1e/demo/Planner.java and isolate new output from sort_plan.",
+          "Restore the saved application build with its matching dependencies. Verify the build identifier and control result before another trial.",
+          "Verify the restored state against the saved copy before considering release. Escalate if sort_plan is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-bbc44be3535b9caffb25",
+            "E-468fdbebf4435586af6e",
+            "E-4e3dfa8de14fbcd7a980",
+            "E-7e495373f0725c2c6f66",
+            "E-6439eec29209b7fdd9d0",
+            "E-a5c282610be1a5f22d9c"
+          ],
+          "reference": "E-bbc44be3535b9caffb25",
+          "plan_digest": "46ba2165de6b97684d12e801ce611e3d7da5d50601b4786bb4c706b490813ca7"
+        }
+      },
+      "security": {
+        "masked_items": 7,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.2029999999795109,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 4645,
+        "tokens_out": 124,
+        "tool_calls": 7,
+        "duration_sec": 28.719,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "exception_type:*",
+          "outcome": true,
+          "evidence": [
+            "E-bbc44be3535b9caffb25"
+          ]
+        },
+        {
+          "predicate": "code_references:*",
+          "outcome": true,
+          "evidence": [
+            "E-bbc44be3535b9caffb25",
+            "E-468fdbebf4435586af6e",
+            "E-4e3dfa8de14fbcd7a980",
+            "E-7e495373f0725c2c6f66",
+            "E-6439eec29209b7fdd9d0"
+          ]
+        },
+        {
+          "predicate": "log_matches:traceback|exception",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "partial",
+          "warnings": [
+            "Frame outside supplied repository"
+          ],
+          "evidence": [
+            "E-bbc44be3535b9caffb25",
+            "E-468fdbebf4435586af6e",
+            "E-4e3dfa8de14fbcd7a980",
+            "E-7e495373f0725c2c6f66",
+            "E-6439eec29209b7fdd9d0"
+          ],
+          "seconds": 0.016
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [
+        {
+          "file": "repo/993ac1e/demo/Planner.java",
+          "line": 6,
+          "function": "route",
+          "range": [
+            4,
+            8
+          ],
+          "evidence": [
+            "E-bbc44be3535b9caffb25",
+            "E-468fdbebf4435586af6e",
+            "E-4e3dfa8de14fbcd7a980",
+            "E-7e495373f0725c2c6f66",
+            "E-6439eec29209b7fdd9d0"
+          ],
+          "commit": "993ac1e",
+          "patch": "--- a/repo/993ac1e/demo/Planner.java\n+++ b/repo/993ac1e/demo/Planner.java\n@@ -3,5 +3,5 @@\n class Planner {\n   void route(List<String> stops) {\n-    for (int i=0; i<=stops.size(); ++i) {\n+    for (int i=0; i<stops.size(); ++i) {\n       System.out.println(stops.get(i));\n     }",
+          "label": "PROPOSED - NOT APPLIED"
+        }
+      ],
+      "causal_edges": [],
+      "coverage": [
+        {
+          "component": "sort_plan",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "no data",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "checked"
+          },
+          "evidence": [
+            "E-6439eec29209b7fdd9d0",
+            "E-652b6c05bffa114d5cac",
+            "E-bbc44be3535b9caffb25",
+            "E-a5c282610be1a5f22d9c"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "code",
+            "logs"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 171
+        },
+        {
+          "path": "logs/jvm.log",
+          "type": "log",
+          "records": 3,
+          "status": "indexed",
+          "bytes": 322
+        },
+        {
+          "path": "[MASKED].java",
+          "type": "java",
+          "records": 1,
+          "status": "snapshot",
+          "bytes": 182
+        },
+        {
+          "path": "repo/commits.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 409
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "c6d3033676517a346918920f78c88f7967a4d29f48a5ae97b21f2823905df7f4",
+    "responses_digest": "bfa68db5acfa1b5bbe286c18291b00421092e00ba3070129f9d84cd5d51b6786"
+  },
+  "responses": {
+    "8a327084b557b724df5ca252f83d3cfe584e1eed45c4c0e9b522c7e7364bcbe5": {
+      "answer": {
+        "choice": "application"
+      },
+      "role": "classify",
+      "inputs": 707,
+      "outputs": 10
+    },
+    "dbb04a403df1414c610f74f9db24717773daa2dce8e8bd861664bde4420155fe": {
+      "answer": {
+        "choice": "defect"
+      },
+      "role": "hypotheses",
+      "inputs": 849,
+      "outputs": 15
+    },
+    "1577b229b707418b94c02884c952f8efd2a3ff735ad85d94c904e2d873ea7b70": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-6439eec29209b7fdd9d0"
+      },
+      "role": "critic",
+      "inputs": 1017,
+      "outputs": 33
+    },
+    "2c0d90d3140e26fbce0d26f3e69d19a524c7217e24e7cbc06363f209bdc745bd": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-6439eec29209b7fdd9d0"
+      },
+      "role": "diagnose",
+      "inputs": 752,
+      "outputs": 31
+    },
+    "cd9168dfe6d007bba072e596058363cb83cacaebe3b87cedac3cb20561301d99": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-bbc44be3535b9caffb25"
+      },
+      "role": "review_plan",
+      "inputs": 1320,
+      "outputs": 35
+    }
+  },
+  "approval": {
+    "incident_id": "elm-56",
+    "revision": "205df22743dd131e7278dbf083908c24a399f2cecec81fb3532fc4825ce33879",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "LOW",
+    "headline": "sort_plan reported application exception",
+    "cause": "The exception occurred in a function modified by the preceding commit at sort_plan. Observed error: java.lang.[MASKED]: Index 3 out of bounds for length 3. Changed code in route: for (int i=0; i<=stops.size(); ++i) {",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "code change",
+    "target": "repo/993ac1e/demo/Planner.java",
+    "before": "The exception occurred in a function modified by the preceding commit at sort_plan. Observed error: java.lang.[MASKED]: Index 3 out of bounds for length 3. Changed code in route: for (int i=0; i<=stops.size(); ++i) {",
+    "after": "PROPOSED - NOT APPLIED\n--- a/repo/993ac1e/demo/Planner.java\n+++ b/repo/993ac1e/demo/Planner.java\n@@ -3,5 +3,5 @@\n class Planner {\n   void route(List<String> stops) {\n-    for (int i=0; i<=stops.size(); ++i) {\n+    for (int i=0; i<stops.size(); ++i) {\n       System.out.println(stops.get(i));\n     }",
+    "preview_kind": "Proposed source diff",
+    "risks": [
+      {
+        "risk": "Code change at repo/993ac1e/demo/Planner.java: Reverting a whole revision can remove unrelated fixes or break compatibility with installed dependencies.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Recovery at repo/993ac1e/demo/Planner.java could fail or introduce a regression.",
+        "mitigation": "Prerequisite: Record the current state of repo/993ac1e/demo/Planner.java and a recovery copy before any manual trial for sort_plan."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "sort_plan reported application exception"
+      ],
+      "potential": [],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {},
+    "validation": [
+      "Prerequisite: Record the current state of repo/993ac1e/demo/Planner.java and a recovery copy before any manual trial for sort_plan.",
+      "Prerequisite: Match the affected function to the deployed revision and identify unrelated fixes in the diff.",
+      "After human review and approval: Exercise the proposed revision in isolation with the failing input and a previously passing control.",
+      "Accept only if both inputs return the expected results without the reported exception and the regression suite passes."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at repo/993ac1e/demo/Planner.java and isolate new output from sort_plan.",
+      "Restore the saved application build with its matching dependencies. Verify the build identifier and control result before another trial.",
+      "Verify the restored state against the saved copy before considering release. Escalate if sort_plan is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for repo/993ac1e/demo/Planner.java and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at sort_plan",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "repo/993ac1e/demo/Planner.java in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "4 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-bbc44be3535b9caffb25",
+    "counterfactual": null,
+    "evidence": [
+      "E-bbc44be3535b9caffb25",
+      "E-468fdbebf4435586af6e",
+      "E-4e3dfa8de14fbcd7a980",
+      "E-7e495373f0725c2c6f66",
+      "E-6439eec29209b7fdd9d0",
+      "E-a5c282610be1a5f22d9c"
+    ],
+    "claims": [
+      {
+        "text": "sort_plan reported application exception",
+        "evidence": [
+          {
+            "id": "E-a5c282610be1a5f22d9c",
+            "quote": "{\"category\": \"application exception\", \"component\": \"sort_plan\", \"error_type\": \"[MASKED]\", \"status\": \"failed\", \"time\": \"2026-07-06T19:42:04Z\", \"timestamp\": \"2026-07-06T19:42:04Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at sort_plan: java.lang.[MASKED]: Index 3 out of bounds for length 3",
+        "evidence": [
+          {
+            "id": "E-bbc44be3535b9caffb25",
+            "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "The exception occurred in a function modified by the preceding commit at sort_plan. Observed error: java.lang.[MASKED]: Index 3 out of bounds for length 3. Changed code in route: for (int i=0; i<=stops.size(); ++i) {",
+        "evidence": [
+          {
+            "id": "E-6439eec29209b7fdd9d0",
+            "quote": "{\"component\": \"sort_plan\", \"diff\": \"--- a/demo/Planner.java\\n+++ b/demo/Planner.java\\n@@ -5,2 +5,2 @@\\n-    for (int i=0; i<stops.size(); ++i) {\\n+    for (int i=0; i<=stops.size(); ++i) {\\n       System.out.println(stops.get(i));\", \"kind\": \"code\", \"message\": \"include terminal stop\", \"sha\": \"993ac1e\", \"target\": \"demo/Planner.java\", \"timestamp\": \"2026-07-06T19:31:00Z\"}"
+          },
+          {
+            "id": "E-bbc44be3535b9caffb25",
+            "quote": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}"
+          },
+          {
+            "id": "E-468fdbebf4435586af6e",
+            "quote": "package demo;\nimport java.util.List;\nclass Planner {\n  void route(List<String> stops) {\n    for (int i=0; i<=stops.size(); ++i) {\n      System.out.println(stops.get(i));\n    }\n  }\n}\n"
+          },
+          {
+            "id": "E-4e3dfa8de14fbcd7a980",
+            "quote": "{\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}"
+          },
+          {
+            "id": "E-7e495373f0725c2c6f66",
+            "quote": "{\"function\": \"route\", \"range\": [4, 8]}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-bbc44be3535b9caffb25",
+        "source": "read_logs",
+        "locator": "logs/jvm.log#L3-L6",
+        "excerpt": "{\"component\": \"sort_plan\", \"exception_type\": \"<PERSON>\", \"frames\": [{\"file\": \"ArrayList.java\", \"function\": \"java.util.ArrayList.get\", \"line\": 427}, {\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}, {\"file\": \"Main.java\", \"function\": \"demo.Main.main\", \"line\": 21}], \"level\": \"error\", \"message\": \"java.lang.[MASKED]: Index 3 out of bounds for length 3\", \"source_locator\": \"logs/jvm.log#L3-L6\", \"status\": \"error\", \"timestamp\": \"2026-07-06T19:40:01+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:17.921588Z",
+        "hash": "7baa697fbc80341fe80ad6fa04f7519fc8a3a9a28139e61c24d0f888094ae565"
+      },
+      {
+        "id": "E-468fdbebf4435586af6e",
+        "source": "list_repo_files",
+        "locator": "repo/993ac1e/demo/Planner.java",
+        "excerpt": "package demo;\nimport java.util.List;\nclass Planner {\n  void route(List<String> stops) {\n    for (int i=0; i<=stops.size(); ++i) {\n      System.out.println(stops.get(i));\n    }\n  }\n}\n",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:18.029964Z",
+        "hash": "2ad2e9fa41d8284c9408fa37e2cde5604a9eca02aa6246a0b000f546efc1a82d"
+      },
+      {
+        "id": "E-4e3dfa8de14fbcd7a980",
+        "source": "code_index",
+        "locator": "[MASKED].java#L6/frame",
+        "excerpt": "{\"file\": \"Planner.java\", \"function\": \"demo.Planner.route\", \"line\": 6}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:18.055490Z",
+        "hash": "1d43192a48e0b77072ff85a19ca8820e739290564e1f97cdb0cadc38a374b87d"
+      },
+      {
+        "id": "E-7e495373f0725c2c6f66",
+        "source": "code_index",
+        "locator": "[MASKED].java#L6/function",
+        "excerpt": "{\"function\": \"route\", \"range\": [4, 8]}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:18.056489Z",
+        "hash": "b16c1f45699b8af7c6c6f8529aad50bdb56704eb0126a991bc63539428953dc9"
+      },
+      {
+        "id": "E-6439eec29209b7fdd9d0",
+        "source": "list_repo_commits",
+        "locator": "repo/commits.json#0",
+        "excerpt": "{\"component\": \"sort_plan\", \"diff\": \"--- a/demo/Planner.java\\n+++ b/demo/Planner.java\\n@@ -5,2 +5,2 @@\\n-    for (int i=0; i<stops.size(); ++i) {\\n+    for (int i=0; i<=stops.size(); ++i) {\\n       System.out.println(stops.get(i));\", \"kind\": \"code\", \"message\": \"include terminal stop\", \"sha\": \"993ac1e\", \"target\": \"demo/Planner.java\", \"timestamp\": \"2026-07-06T19:31:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:17.981189Z",
+        "hash": "68684953ea02acd3b3b12362cc56e43c0314579c3caf6ac6da27c84fed156100"
+      },
+      {
+        "id": "E-a5c282610be1a5f22d9c",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"application exception\", \"component\": \"sort_plan\", \"error_type\": \"[MASKED]\", \"status\": \"failed\", \"time\": \"2026-07-06T19:42:04Z\", \"timestamp\": \"2026-07-06T19:42:04Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:21:17.857250Z",
+        "hash": "187502de308252a1bfd7a7142df6cc6f6a29550c47f4c678e0276f1f84fdeab4"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.2029999999795109,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 4645,
+      "tokens_out": 124,
+      "tool_calls": 7,
+      "duration_sec": 28.719,
+      "seed": 42
+    }
+  }
+}

@@ -1,0 +1,1089 @@
+{
+  "trace": {
+    "steps": [
+      {
+        "step": "OBSERVE_DETECT",
+        "at_sec": 0.218,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "isolated": true,
+        "duration_sec": 2.578
+      },
+      {
+        "step": "read",
+        "at_sec": 0.265,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_alerts",
+        "args": {},
+        "evidence": [
+          "E-e33f066b9fa2e56b2801"
+        ],
+        "duration_sec": 0.047
+      },
+      {
+        "step": "read",
+        "at_sec": 0.281,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_metrics",
+        "args": {},
+        "evidence": [
+          "E-1fabd8ade25f9d50bfff"
+        ],
+        "duration_sec": 0.016
+      },
+      {
+        "step": "read",
+        "at_sec": 0.281,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "get_run_history",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.281,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_changes",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "read",
+        "at_sec": 0.343,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "read_logs",
+        "args": {},
+        "evidence": [
+          "E-b031016f0cfd68b06b14",
+          "E-188ea50c534479b82094"
+        ],
+        "duration_sec": 0.062
+      },
+      {
+        "step": "read",
+        "at_sec": 0.343,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tool": "list_repo_commits",
+        "args": {},
+        "evidence": [],
+        "duration_sec": 0.0
+      },
+      {
+        "step": "model",
+        "at_sec": 2.796,
+        "tokens_in": 594,
+        "tokens_out": 11,
+        "role": "classify",
+        "evidence": [
+          "E-e33f066b9fa2e56b2801",
+          "E-1fabd8ade25f9d50bfff",
+          "E-b031016f0cfd68b06b14",
+          "E-188ea50c534479b82094"
+        ],
+        "reference": "",
+        "choice": "gcp",
+        "version": "v4"
+      },
+      {
+        "step": "playbook",
+        "at_sec": 2.796,
+        "tokens_in": 594,
+        "tokens_out": 11,
+        "name": "gcp",
+        "version": "1.0"
+      },
+      {
+        "step": "INVESTIGATE",
+        "at_sec": 2.796,
+        "tokens_in": 594,
+        "tokens_out": 11,
+        "diff": {},
+        "templates": {
+          "unassigned": [
+            "google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+            "publish retry #3 gave up, 600 messages held"
+          ]
+        },
+        "new_log_templates": [],
+        "iteration": 0,
+        "duration_sec": 2.532
+      },
+      {
+        "step": "diagnostics",
+        "at_sec": 2.796,
+        "tokens_in": 594,
+        "tokens_out": 11,
+        "results": [
+          {
+            "predicate": "count_over_window:503:2:300",
+            "outcome": null,
+            "evidence": []
+          },
+          {
+            "predicate": "log_matches:quota|region|unavailable",
+            "outcome": true,
+            "evidence": [
+              "E-b031016f0cfd68b06b14"
+            ]
+          },
+          {
+            "predicate": "config_key_changed:region",
+            "outcome": null,
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "model",
+        "at_sec": 5.328,
+        "tokens_in": 1165,
+        "tokens_out": 25,
+        "role": "hypotheses",
+        "evidence": [
+          "E-1fabd8ade25f9d50bfff",
+          "E-e33f066b9fa2e56b2801",
+          "E-188ea50c534479b82094"
+        ],
+        "reference": "",
+        "choice": "resource",
+        "version": "v4"
+      },
+      {
+        "step": "opened",
+        "at_sec": 5.328,
+        "tokens_in": 1165,
+        "tokens_out": 25,
+        "ids": [
+          "change",
+          "source",
+          "resource",
+          "dependency",
+          "defect"
+        ],
+        "priority": "resource"
+      },
+      {
+        "step": "checked",
+        "at_sec": 5.328,
+        "tokens_in": 1165,
+        "tokens_out": 25,
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The service rejected requests above its quota",
+            "status": "confirmed",
+            "predictions": [
+              "The failing component logged this error before the alert",
+              "Usage exceeded the measured limit or returned 429"
+            ],
+            "evidence": [
+              {
+                "id": "E-b031016f0cfd68b06b14",
+                "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+              },
+              {
+                "id": "E-1fabd8ade25f9d50bfff",
+                "quote": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent gcp configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "step": "closed",
+        "at_sec": 5.328,
+        "tokens_in": 1165,
+        "tokens_out": 25,
+        "ids": []
+      },
+      {
+        "step": "DIAGNOSE",
+        "at_sec": 5.328,
+        "tokens_in": 1165,
+        "tokens_out": 25,
+        "duration_sec": 6.859
+      },
+      {
+        "step": "model",
+        "at_sec": 8.937,
+        "tokens_in": 1721,
+        "tokens_out": 59,
+        "role": "critic",
+        "evidence": [
+          "E-b031016f0cfd68b06b14",
+          "E-1fabd8ade25f9d50bfff",
+          "E-e33f066b9fa2e56b2801"
+        ],
+        "reference": "E-b031016f0cfd68b06b14",
+        "choice": "survive",
+        "version": "v4"
+      },
+      {
+        "step": "model",
+        "at_sec": 12.187,
+        "tokens_in": 2153,
+        "tokens_out": 91,
+        "role": "diagnose",
+        "evidence": [
+          "E-b031016f0cfd68b06b14",
+          "E-1fabd8ade25f9d50bfff"
+        ],
+        "reference": "E-b031016f0cfd68b06b14",
+        "choice": "supported",
+        "version": "v4"
+      },
+      {
+        "step": "verifier",
+        "at_sec": 12.187,
+        "tokens_in": 2153,
+        "tokens_out": 91,
+        "passed": true,
+        "confidence": 0.84
+      },
+      {
+        "step": "RECOMMEND",
+        "at_sec": 12.187,
+        "tokens_in": 2153,
+        "tokens_out": 91,
+        "duration_sec": 4.078
+      },
+      {
+        "step": "model",
+        "at_sec": 16.25,
+        "tokens_in": 2973,
+        "tokens_out": 130,
+        "role": "review_plan",
+        "evidence": [
+          "E-b031016f0cfd68b06b14",
+          "E-1fabd8ade25f9d50bfff",
+          "E-e33f066b9fa2e56b2801"
+        ],
+        "reference": "E-b031016f0cfd68b06b14",
+        "choice": "aligned",
+        "version": "v4"
+      },
+      {
+        "step": "plan_review",
+        "at_sec": 16.265,
+        "tokens_in": 2973,
+        "tokens_out": 130,
+        "verdict": "aligned",
+        "reference": "E-b031016f0cfd68b06b14",
+        "evidence": [
+          "E-b031016f0cfd68b06b14",
+          "E-1fabd8ade25f9d50bfff",
+          "E-e33f066b9fa2e56b2801"
+        ]
+      },
+      {
+        "step": "PACKAGE",
+        "at_sec": 16.265,
+        "tokens_in": 2973,
+        "tokens_out": 130,
+        "duration_sec": 0.0
+      }
+    ],
+    "snapshot": {
+      "schema_version": "1.2",
+      "incident_id": "tide-13",
+      "status": "AWAITING_HUMAN_DECISION",
+      "summary": {
+        "what_broke": "dispatch_topic reported GCP quota",
+        "where": "dispatch_topic",
+        "why": "The service rejected requests above its quota at dispatch_topic. Observed error: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+        "recommended_change": "Review the quota and throttle requests to the allowed rate before retrying.",
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        }
+      },
+      "detection": {
+        "is_real_incident": true,
+        "assessment": "confirmed",
+        "candidates": [
+          {
+            "class": "api",
+            "score": 3,
+            "evidence": [
+              "E-b031016f0cfd68b06b14",
+              "E-e33f066b9fa2e56b2801"
+            ]
+          },
+          {
+            "class": "gcp",
+            "score": 3,
+            "evidence": [
+              "E-b031016f0cfd68b06b14",
+              "E-e33f066b9fa2e56b2801"
+            ]
+          }
+        ],
+        "other_groups": [],
+        "failure_class": "gcp",
+        "severity": "LOW",
+        "severity_justification": [
+          {
+            "text": "Confirmed. SLA: not established. Downstream nodes: 0. Dashboards: not supplied. Owners: not supplied.",
+            "evidence": [
+              {
+                "id": "E-1fabd8ade25f9d50bfff",
+                "quote": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}"
+              },
+              {
+                "id": "E-e33f066b9fa2e56b2801",
+                "quote": "{\"category\": \"GCP quota\", \"component\": \"dispatch_topic\", \"component_type\": \"pubsub\", \"status\": \"breached\", \"timestamp\": \"2026-05-07T14:51:00Z\"}"
+              }
+            ]
+          }
+        ],
+        "first_affected_component": "dispatch_topic",
+        "grouped_alerts": [
+          "E-e33f066b9fa2e56b2801"
+        ]
+      },
+      "investigation": {
+        "hypotheses": [
+          {
+            "id": "observed_failure",
+            "claim": "The service rejected requests above its quota",
+            "status": "confirmed",
+            "predictions": [
+              "The failing component logged this error before the alert",
+              "Usage exceeded the measured limit or returned 429"
+            ],
+            "evidence": [
+              {
+                "id": "E-b031016f0cfd68b06b14",
+                "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+              },
+              {
+                "id": "E-1fabd8ade25f9d50bfff",
+                "quote": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "claim": "A recent gcp configuration change introduced a regression",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: A relevant change precedes the first failure",
+              "Not established: The config differs from the last success"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "source",
+            "claim": "The upstream input changed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The source distribution shifted",
+              "Not established: An independent source quality check failed"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "resource",
+            "claim": "Resource or quota exhaustion",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: Capacity usage exceeded its limit"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "dependency",
+            "claim": "An upstream dependency failed",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: An upstream error preceded the symptom"
+            ],
+            "evidence": []
+          },
+          {
+            "id": "defect",
+            "claim": "A software revision introduced a defect",
+            "status": "inconclusive",
+            "predictions": [
+              "Not established: The deployed revision changed",
+              "Not established: An exception occurred at the affected component"
+            ],
+            "evidence": []
+          }
+        ],
+        "timeline": [
+          {
+            "timestamp": "2026-05-07T14:48:30+00:00",
+            "component": "dispatch_topic",
+            "event": "get_metrics",
+            "evidence": "E-1fabd8ade25f9d50bfff"
+          },
+          {
+            "timestamp": "2026-05-07T14:49:02+00:00",
+            "component": "dispatch_topic",
+            "event": "error",
+            "evidence": "E-b031016f0cfd68b06b14"
+          },
+          {
+            "timestamp": "2026-05-07T14:50:20+00:00",
+            "component": "dispatch_topic",
+            "event": "failed",
+            "evidence": "E-188ea50c534479b82094"
+          },
+          {
+            "timestamp": "2026-05-07T14:51:00+00:00",
+            "component": "dispatch_topic",
+            "event": "breached",
+            "evidence": "E-e33f066b9fa2e56b2801"
+          }
+        ],
+        "blast_radius": {
+          "upstream": [],
+          "downstream": []
+        },
+        "loops": [],
+        "similar_past_incidents": [],
+        "new_log_templates": []
+      },
+      "root_cause": {
+        "symptom": "dispatch_topic reported GCP quota",
+        "cause": "The service rejected requests above its quota at dispatch_topic. Observed error: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+        "causal_chain": [
+          {
+            "text": "dispatch_topic reported GCP quota",
+            "evidence": [
+              {
+                "id": "E-e33f066b9fa2e56b2801",
+                "quote": "{\"category\": \"GCP quota\", \"component\": \"dispatch_topic\", \"component_type\": \"pubsub\", \"status\": \"breached\", \"timestamp\": \"2026-05-07T14:51:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at dispatch_topic: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+            "evidence": [
+              {
+                "id": "E-b031016f0cfd68b06b14",
+                "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The service rejected requests above its quota at dispatch_topic. Observed error: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+            "evidence": [
+              {
+                "id": "E-b031016f0cfd68b06b14",
+                "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+              },
+              {
+                "id": "E-1fabd8ade25f9d50bfff",
+                "quote": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}"
+              }
+            ]
+          }
+        ],
+        "confidence": {
+          "value": 0.84,
+          "band": "HIGH"
+        },
+        "missing_evidence": [],
+        "next_best_checks": [],
+        "claims": [
+          {
+            "text": "dispatch_topic reported GCP quota",
+            "evidence": [
+              {
+                "id": "E-e33f066b9fa2e56b2801",
+                "quote": "{\"category\": \"GCP quota\", \"component\": \"dispatch_topic\", \"component_type\": \"pubsub\", \"status\": \"breached\", \"timestamp\": \"2026-05-07T14:51:00Z\"}"
+              }
+            ]
+          },
+          {
+            "text": "Observed at dispatch_topic: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+            "evidence": [
+              {
+                "id": "E-b031016f0cfd68b06b14",
+                "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+              }
+            ]
+          },
+          {
+            "text": "The service rejected requests above its quota at dispatch_topic. Observed error: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+            "evidence": [
+              {
+                "id": "E-b031016f0cfd68b06b14",
+                "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+              },
+              {
+                "id": "E-1fabd8ade25f9d50bfff",
+                "quote": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "id": "E-e33f066b9fa2e56b2801",
+          "source": "list_alerts",
+          "locator": "alert.json#0",
+          "excerpt": "{\"category\": \"GCP quota\", \"component\": \"dispatch_topic\", \"component_type\": \"pubsub\", \"status\": \"breached\", \"timestamp\": \"2026-05-07T14:51:00Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:44.676525Z",
+          "hash": "d9529b4ab7cc49ce9db55bd120228ce97e707de95a96b6d54751e67856bc631c"
+        },
+        {
+          "id": "E-1fabd8ade25f9d50bfff",
+          "source": "get_metrics",
+          "locator": "metrics.json#0",
+          "excerpt": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:44.694395Z",
+          "hash": "40b573930a1e88c37e4df47dc6d12b87b91b1ba733d5fa6e682a8d43ff88c8bd"
+        },
+        {
+          "id": "E-b031016f0cfd68b06b14",
+          "source": "read_logs",
+          "locator": "logs/pubsub.jsonl#0",
+          "excerpt": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:44.730962Z",
+          "hash": "dec092280d0225c9278666f798873f4e78a7dd4eb72124fcbe7c01b9f50bc732"
+        },
+        {
+          "id": "E-188ea50c534479b82094",
+          "source": "read_logs",
+          "locator": "logs/pubsub.jsonl#1",
+          "excerpt": "{\"component\": \"dispatch_topic\", \"message\": \"publish retry #3 gave up, 600 messages held\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#1\", \"status\": \"failed\", \"time\": \"2026-05-07T14:50:20Z\", \"timestamp\": \"2026-05-07T14:50:20+00:00\"}",
+          "quarantined": false,
+          "retrieved_at": "2026-12-25T13:26:44.753748Z",
+          "hash": "5dad9320bd5605f1c790416eb8b832edee60d49ddeadf7a976f1beeea8b31b8f"
+        }
+      ],
+      "remediation": {
+        "type": "config change",
+        "applied": false,
+        "label": "PROPOSED - NOT APPLIED",
+        "proposed_patch": "Review the quota and throttle requests to the allowed rate before retrying.",
+        "target": "dispatch_topic",
+        "risks": [
+          "Config change at dispatch_topic: A regional change can shift load beyond quota or move data outside permitted locations."
+        ],
+        "impacted_components": [
+          "dispatch_topic"
+        ],
+        "validation_plan": [
+          "Prerequisite: Record the current state of dispatch_topic and a recovery copy before any manual trial for dispatch_topic.",
+          "Prerequisite: Check service health in the affected region, permitted data locations and applicable project quotas.",
+          "After human review and approval: Compare the proposed configuration with the saved regional settings using an isolated workload.",
+          "Accept only if requests complete without service or quota errors, usage stays within documented limits and data remains in permitted locations."
+        ],
+        "rollback": [
+          "If any check fails, stop the manual trial at dispatch_topic and isolate new output from dispatch_topic.",
+          "Restore the saved service settings and routing. Confirm the effective region and check for unfinished operations before resuming traffic.",
+          "Verify the restored state against the saved copy before considering release. Escalate if dispatch_topic is still unhealthy."
+        ],
+        "review": {
+          "verdict": "aligned",
+          "evidence": [
+            "E-b031016f0cfd68b06b14",
+            "E-1fabd8ade25f9d50bfff",
+            "E-e33f066b9fa2e56b2801"
+          ],
+          "reference": "E-b031016f0cfd68b06b14",
+          "plan_digest": "fc8f9a8c753c92f8f1ceeda918ac3daef560cc3af422e6a514352225b394c9a2"
+        }
+      },
+      "security": {
+        "masked_items": 1,
+        "injection_flags": [],
+        "blocked_actions": []
+      },
+      "usage": {
+        "model": "ollama",
+        "model_version": "qwen3:4b-instruct",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "context_size": 4096,
+        "options": {
+          "roles": {
+            "preflight": 40,
+            "classify": 64,
+            "hypotheses": 96,
+            "explore": 100,
+            "diagnose": 120,
+            "critic": 100,
+            "review_plan": 96,
+            "investigate": 60
+          },
+          "temperature": 0,
+          "seed": 42,
+          "think": false,
+          "keep_alive": "20m"
+        },
+        "cache_hits": 0,
+        "masking_seconds": 0.09299999999348074,
+        "inference": "completed",
+        "prompt_versions": {
+          "preflight": "v4",
+          "hypotheses": "v4",
+          "compare": "v4",
+          "explore": "v4",
+          "review_plan": "v4",
+          "classify": "v4",
+          "diagnose": "v4",
+          "critic": "v4",
+          "investigate": "v4"
+        },
+        "tokens_in": 2973,
+        "tokens_out": 130,
+        "tool_calls": 6,
+        "duration_sec": 16.265,
+        "seed": 42
+      },
+      "decision": {
+        "state": "pending",
+        "options": [
+          "approve",
+          "reject",
+          "request_more_investigation"
+        ]
+      },
+      "diagnostics": [
+        {
+          "predicate": "count_over_window:503:2:300",
+          "outcome": null,
+          "evidence": []
+        },
+        {
+          "predicate": "log_matches:quota|region|unavailable",
+          "outcome": true,
+          "evidence": [
+            "E-b031016f0cfd68b06b14"
+          ]
+        },
+        {
+          "predicate": "config_key_changed:region",
+          "outcome": null,
+          "evidence": []
+        }
+      ],
+      "integrations": [
+        {
+          "name": "contracts",
+          "version": "1.2.8",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "openlineage",
+          "version": "1",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "sqlglot",
+          "version": "30.41.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.016
+        },
+        {
+          "name": "code_index",
+          "version": "0.27.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "presidio",
+          "version": "2.2.366",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        },
+        {
+          "name": "detect_secrets",
+          "version": "1.5.0",
+          "status": "ok",
+          "warnings": [],
+          "evidence": [],
+          "seconds": 0.0
+        }
+      ],
+      "column_edges": [],
+      "column_impact": [],
+      "contract_changes": [],
+      "code_traces": [],
+      "causal_edges": [],
+      "coverage": [
+        {
+          "component": "dispatch_topic",
+          "status": "checked",
+          "reason": "Observations checked",
+          "sources": {
+            "list_alerts": "checked",
+            "get_run_history": "no data",
+            "get_metrics": "checked",
+            "list_changes": "no data",
+            "read_logs": "checked",
+            "list_repo_commits": "no data"
+          },
+          "evidence": [
+            "E-1fabd8ade25f9d50bfff",
+            "E-b031016f0cfd68b06b14",
+            "E-188ea50c534479b82094",
+            "E-e33f066b9fa2e56b2801"
+          ]
+        }
+      ],
+      "facts": [],
+      "confidence_breakdown": [
+        {
+          "independent_families": [
+            "logs",
+            "metrics"
+          ],
+          "critic": true,
+          "verified": true,
+          "conflicts": 0,
+          "gaps": [],
+          "next": "Review the cited comparisons"
+        }
+      ],
+      "inventory": [
+        {
+          "path": "alert.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 156
+        },
+        {
+          "path": "logs/pubsub.jsonl",
+          "type": "jsonl",
+          "records": 2,
+          "status": "indexed",
+          "bytes": 386
+        },
+        {
+          "path": "metrics.json",
+          "type": "json",
+          "records": 1,
+          "status": "indexed",
+          "bytes": 229
+        }
+      ],
+      "ingestion_gaps": []
+    },
+    "digest": "7026e4fd9d9002f0f89d9eebb47ff876435c030a6812b2e305628d10b02daded",
+    "responses_digest": "7c917f77dd1499207b35c41c7c6ccdacfd6893e571adda0adb49284179efbb0c"
+  },
+  "responses": {
+    "2aae4f96b8cdc5e09b2bdef2e91d1e5591089a03e5e269333ddf5ba47642d9ac": {
+      "answer": {
+        "choice": "gcp"
+      },
+      "role": "classify",
+      "inputs": 594,
+      "outputs": 11
+    },
+    "435b338df9238c48204eb92bbdff0af6bd59dc70dc45c6890c63daab0f506769": {
+      "answer": {
+        "choice": "resource"
+      },
+      "role": "hypotheses",
+      "inputs": 571,
+      "outputs": 14
+    },
+    "727020379697d304165a83e9f952b4d6f4c5368d646b9fc5473d1aa6add9eb01": {
+      "answer": {
+        "choice": "survive",
+        "reference": "E-b031016f0cfd68b06b14"
+      },
+      "role": "critic",
+      "inputs": 556,
+      "outputs": 34
+    },
+    "d258c81cc920a76ee78c06041ff29bd56a9ad6631ed301cd7f811606bc14fc63": {
+      "answer": {
+        "choice": "supported",
+        "reference": "E-b031016f0cfd68b06b14"
+      },
+      "role": "diagnose",
+      "inputs": 432,
+      "outputs": 32
+    },
+    "35d57b6793cf42f069d605eb96660bdd6d22e2915383356161712c1c3bd4fe1f": {
+      "answer": {
+        "choice": "aligned",
+        "reference": "E-b031016f0cfd68b06b14"
+      },
+      "role": "review_plan",
+      "inputs": 820,
+      "outputs": 39
+    }
+  },
+  "approval": {
+    "incident_id": "tide-13",
+    "revision": "271272006d77f8e9e93b25f7b39b8de07f7cf331524e09a1335ef96d0803581f",
+    "status": "AWAITING_HUMAN_DECISION",
+    "decision": null,
+    "applied": false,
+    "validation_status": "not_performed",
+    "readiness": "conditional",
+    "severity": "LOW",
+    "headline": "dispatch_topic reported GCP quota",
+    "cause": "The service rejected requests above its quota at dispatch_topic. Observed error: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+    "diagnosis_support": {
+      "value": 0.84,
+      "band": "HIGH"
+    },
+    "action": "config change",
+    "target": "dispatch_topic",
+    "before": "The service rejected requests above its quota at dispatch_topic. Observed error: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+    "after": "Review the quota and throttle requests to the allowed rate before retrying.",
+    "preview_kind": "Proposed behavior",
+    "risks": [
+      {
+        "risk": "Config change at dispatch_topic: A regional change can shift load beyond quota or move data outside permitted locations.",
+        "likelihood": "Unknown - no measured frequency",
+        "impact": "Recovery at dispatch_topic could fail or introduce a regression.",
+        "mitigation": "Prerequisite: Record the current state of dispatch_topic and a recovery copy before any manual trial for dispatch_topic."
+      }
+    ],
+    "impact": {
+      "confirmed": [
+        "dispatch_topic reported GCP quota"
+      ],
+      "potential": [],
+      "unknown": [
+        "Customer count and financial impact are not established by this review."
+      ]
+    },
+    "impact_evidence": {},
+    "validation": [
+      "Prerequisite: Record the current state of dispatch_topic and a recovery copy before any manual trial for dispatch_topic.",
+      "Prerequisite: Check service health in the affected region, permitted data locations and applicable project quotas.",
+      "After human review and approval: Compare the proposed configuration with the saved regional settings using an isolated workload.",
+      "Accept only if requests complete without service or quota errors, usage stays within documented limits and data remains in permitted locations."
+    ],
+    "rollback": [
+      "If any check fails, stop the manual trial at dispatch_topic and isolate new output from dispatch_topic.",
+      "Restore the saved service settings and routing. Confirm the effective region and check for unfinished operations before resuming traffic.",
+      "Verify the restored state against the saved copy before considering release. Escalate if dispatch_topic is still unhealthy."
+    ],
+    "assumptions": [
+      "Confirm ownership, a recoverable baseline for dispatch_topic and an isolated validation window."
+    ],
+    "alternatives": [
+      {
+        "option": "Contain the affected output at dispatch_topic",
+        "tradeoff": "Limits downstream exposure if feasible, but delays delivery and leaves the cause unresolved."
+      },
+      {
+        "option": "Observe without a change",
+        "tradeoff": "Avoids intervention risk but an ongoing failure may persist."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Diagnosis",
+        "status": "supported",
+        "detail": "confirmed"
+      },
+      {
+        "label": "Change target",
+        "status": "matched",
+        "detail": "dispatch_topic in cited structured records."
+      },
+      {
+        "label": "Plan review",
+        "status": "aligned",
+        "detail": "The model found the plan consistent with the observations. This is not a recovery test."
+      },
+      {
+        "label": "Acceptance tests",
+        "status": "not run",
+        "detail": "4 proposed checks. No production test was performed."
+      },
+      {
+        "label": "Recovery",
+        "status": "conditional",
+        "detail": "Verify restore points and permissions before intervention."
+      }
+    ],
+    "review": "The model found the plan consistent with the observations. This is not a recovery test.",
+    "review_reference": "E-b031016f0cfd68b06b14",
+    "counterfactual": null,
+    "evidence": [
+      "E-b031016f0cfd68b06b14",
+      "E-1fabd8ade25f9d50bfff",
+      "E-e33f066b9fa2e56b2801"
+    ],
+    "claims": [
+      {
+        "text": "dispatch_topic reported GCP quota",
+        "evidence": [
+          {
+            "id": "E-e33f066b9fa2e56b2801",
+            "quote": "{\"category\": \"GCP quota\", \"component\": \"dispatch_topic\", \"component_type\": \"pubsub\", \"status\": \"breached\", \"timestamp\": \"2026-05-07T14:51:00Z\"}"
+          }
+        ]
+      },
+      {
+        "text": "Observed at dispatch_topic: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+        "evidence": [
+          {
+            "id": "E-b031016f0cfd68b06b14",
+            "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+          }
+        ]
+      },
+      {
+        "text": "The service rejected requests above its quota at dispatch_topic. Observed error: google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1",
+        "evidence": [
+          {
+            "id": "E-b031016f0cfd68b06b14",
+            "quote": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}"
+          },
+          {
+            "id": "E-1fabd8ade25f9d50bfff",
+            "quote": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}"
+          }
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "E-b031016f0cfd68b06b14",
+        "source": "read_logs",
+        "locator": "logs/pubsub.jsonl#0",
+        "excerpt": "{\"component\": \"dispatch_topic\", \"message\": \"google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded for quota metric 'Regional publisher throughput' of service 'pubsub.googleapis.com' in europe-west1\", \"service\": \"dispatch_topic\", \"source_locator\": \"logs/pubsub.jsonl#0\", \"status\": \"error\", \"time\": \"2026-05-07T14:49:02Z\", \"timestamp\": \"2026-05-07T14:49:02+00:00\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:44.730962Z",
+        "hash": "dec092280d0225c9278666f798873f4e78a7dd4eb72124fcbe7c01b9f50bc732"
+      },
+      {
+        "id": "E-1fabd8ade25f9d50bfff",
+        "source": "get_metrics",
+        "locator": "metrics.json#0",
+        "excerpt": "{\"anomaly\": true, \"component\": \"dispatch_topic\", \"limit_k_b_minute\": 60000, \"metric\": \"pubsub.googleapis.[MASKED]\", \"requested_k_b_minute\": 73500, \"timestamp\": \"2026-05-07T14:48:30Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:44.694395Z",
+        "hash": "40b573930a1e88c37e4df47dc6d12b87b91b1ba733d5fa6e682a8d43ff88c8bd"
+      },
+      {
+        "id": "E-e33f066b9fa2e56b2801",
+        "source": "list_alerts",
+        "locator": "alert.json#0",
+        "excerpt": "{\"category\": \"GCP quota\", \"component\": \"dispatch_topic\", \"component_type\": \"pubsub\", \"status\": \"breached\", \"timestamp\": \"2026-05-07T14:51:00Z\"}",
+        "quarantined": false,
+        "retrieved_at": "2026-12-25T13:26:44.676525Z",
+        "hash": "d9529b4ab7cc49ce9db55bd120228ce97e707de95a96b6d54751e67856bc631c"
+      }
+    ],
+    "usage": {
+      "model": "ollama",
+      "model_version": "qwen3:4b-instruct",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_size": 4096,
+      "options": {
+        "roles": {
+          "preflight": 40,
+          "classify": 64,
+          "hypotheses": 96,
+          "explore": 100,
+          "diagnose": 120,
+          "critic": 100,
+          "review_plan": 96,
+          "investigate": 60
+        },
+        "temperature": 0,
+        "seed": 42,
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "cache_hits": 0,
+      "masking_seconds": 0.09299999999348074,
+      "inference": "completed",
+      "prompt_versions": {
+        "preflight": "v4",
+        "hypotheses": "v4",
+        "compare": "v4",
+        "explore": "v4",
+        "review_plan": "v4",
+        "classify": "v4",
+        "diagnose": "v4",
+        "critic": "v4",
+        "investigate": "v4"
+      },
+      "tokens_in": 2973,
+      "tokens_out": 130,
+      "tool_calls": 6,
+      "duration_sec": 16.265,
+      "seed": 42
+    }
+  }
+}
