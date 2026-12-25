@@ -118,8 +118,8 @@ if(dialog){
   choice=button.dataset.choice;
   document.getElementById('question').textContent=button.textContent.trim()+'?';
   if(choice==='request_more_investigation'){
-   body.textContent='Run an additional read-only investigation pass for '+incident+' using deeper repository, log, and metric-window checks? The report stays unlocked for review afterward.';
-   save.textContent='Run deeper investigation';
+   body.textContent='If the bundle is mounted, this runs deeper read-only checks and opens a new revision for review. For an upload, this records the request and locks this report. Upload a full ZIP afterward to start a linked follow-up.';
+   save.textContent='Request investigation';
   }else{
    const strong=document.createElement('strong');
    strong.textContent=incident;
@@ -131,12 +131,14 @@ if(dialog){
  document.getElementById('cancel').onclick=()=>dialog.close();
  save.onclick=async()=>{
   dialog.close();choices.forEach(b=>b.disabled=true);
-  notice.textContent=choice==='request_more_investigation'?'Running deeper investigation…':'Saving decision…';
+  notice.textContent=choice==='request_more_investigation'?'Processing investigation request…':'Saving decision…';
+  const reviewer=document.getElementById('reviewer').value.trim();
+  const comment=document.getElementById('comment').value.trim();
   try{
    const r=await fetch(dialog.dataset.url,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({choice,revision:dialog.dataset.revision})});
-   if(r.ok||r.status===409){location.reload();return}
-   notice.textContent='Action could not be saved. Refresh the report and try again.';
+    body:JSON.stringify({choice,revision:dialog.dataset.revision,reviewer:reviewer||undefined,comment:comment||undefined})});
+   if(r.ok){location.reload();return}
+   notice.textContent=r.status===409?'The report changed or is busy. Refresh before reviewing again.':'Action could not be saved. Check your entries and try again.';
   }catch{notice.textContent='Connection interrupted. Refresh to check whether the update completed.'}
   choices.forEach(b=>b.disabled=false);
  };

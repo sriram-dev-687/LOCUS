@@ -192,13 +192,45 @@ def agent_checks(package: Package) -> dict:
     return {"completed": completed, "available": available}
 
 
-def render(path: Path, *, live: bool = False, package: Package | None = None) -> str:
+def previous_diagnosis(history: list[dict], revision: str) -> dict | None:
+    """Only a deeper pass records a prior diagnosis; a request alone is not one."""
+    previous = next(
+        (
+            row
+            for row in reversed(history)
+            if row.get("revision") and row["revision"] != revision
+        ),
+        None,
+    )
+    if not previous or previous.get("choice") != "request_more_investigation":
+        return None
+    summary = previous.get("summary")
+    if isinstance(summary, str):
+        _, _, diagnosis = summary.partition("Prior diagnosis: ")
+        if diagnosis.strip():
+            return {"revision": previous["revision"], "diagnosis": diagnosis.strip()}
+    return None
+
+
+def render(
+    path: Path,
+    *,
+    live: bool = False,
+    package: Package | None = None,
+    history: list[dict] | None = None,
+) -> str:
     """Build the report from the package, with decision controls on the live page."""
+    from core.approval import build_approval
+
     p = (
         package
         if package is not None
         else Package.model_validate_json(path.read_bytes())
     )
+    approval = build_approval(p)
+    revision = sha256(p.model_dump_json().encode()).hexdigest()
+    history = sorted(history or [], key=lambda row: str(row.get("at") or ""))
+    decision = decision_label(path.with_name("decision.json")) if live else ""
     story = report_story(p, TOOL_LABELS)
     alert = story["records"].get(next(iter(p.detection.grouped_alerts), None))
     paged = len(p.evidence) > 500
@@ -235,9 +267,14 @@ def render(path: Path, *, live: bool = False, package: Package | None = None) ->
         diff=comparison(p),
         checks=agent_checks(p),
         p=p,
-        revision=sha256(p.model_dump_json().encode()).hexdigest(),
+        approval=approval,
+        revision=revision,
+        history=history,
+        previous=previous_diagnosis(history, revision),
+        choice_labels=CHOICES,
         live=live,
-        decision=decision_label(path.with_name("decision.json")) if live else "",
+        decision=decision,
+        follow_up=decision == CHOICES["request_more_investigation"],
         evidence_numbers={e.id: f"{n:02d}" for n, e in enumerate(p.evidence, 1)},
     )
 

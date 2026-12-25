@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LOCUS | Engineering review | {{ a.incident_id }}</title>
+<style>
+:root{--ink:#152026;--muted:#475660;--orange:#ae430e;--hair:#d1d8db}
+*{box-sizing:border-box}
+body{background:#e9eef0;color:var(--ink);margin:0;font:16px/1.55 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{background:white;max-width:920px;margin:3vw auto;padding:5%;box-shadow:0 12px 60px #1424300c}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{border-bottom:3px solid var(--ink);padding-bottom:16px}
+header b{letter-spacing:.22em;font-size:21px}
+button{background:var(--ink);color:white;padding:.75em 1.3em;border:0;border-radius:4px;font:inherit;cursor:pointer}
+h1{font-size:2em;line-height:1.15;letter-spacing:-.035em;margin:.25em 0 .65em}
+h2{border-top:1px solid var(--hair);padding-top:.6em;margin:1.35em 0 .45em;line-height:1.25;font-size:1.28em;break-after:avoid}
+p,ol,ul{margin:.4em 0}ul,ol{padding-left:1.25em}
+aside{border-left:3px solid #ef702c;padding:.7em 1.2em;background:#fff6ef;margin-top:1em}
+small,footer,summary{color:var(--muted)}.tag,code,small{font: .8em/1.5 Consolas,monospace}
+.tag{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--orange);font-weight:bold;margin:2em 0 .4em}
+.lines{white-space:pre-wrap}details,li,aside,article{break-inside:avoid}
+article{margin:.8em 0 1.15em}summary{cursor:pointer}
+footer{border-top:1px solid var(--hair);padding:1em 0;margin-top:1.5em;font-size:.83em}
+@page{size:A4;margin:16mm}
+@media print{main,body{margin:0;padding:0;background:white;box-shadow:none;font-size:10pt}button{display:none}h2{margin-top:1em}.tag{margin-top:.7em}a{color:inherit}}
+</style>
+<main>
+<header><b>LOCUS</b> Engineering review <button onclick="window.print()">Print / Save PDF</button></header>
+<span class="tag">{{ a.incident_id }} &nbsp; / &nbsp; {{ a.severity }} &nbsp; / &nbsp; {{ a.readiness|replace('_',' ') }}</span>
+<h1>{{ a.headline }}</h1>
+<p><b>Diagnosis</b> &middot; {{ a.cause }}</p>
+<small>Evidence support {{ (a.diagnosis_support.value * 100)|round|int }}% (heuristic, not a probability)</small>
+<aside>
+<b>{{ a.action|capitalize }} &middot; {{ a.target }}</b>
+<p class="lines">{{ a.after }}</p>
+<b>Not applied.</b> This sheet records advice only. A human decision never executes a change.
+</aside>
+{% if a.decision %}
+<p><b>Recorded: {{ a.decision.choice|replace('_',' ') }} &middot; {{ (a.decision.get('scope') or 'review')|replace('_',' ') }}</b> &middot; {{ a.decision.at }} {{ a.decision.get('reviewer','') }}</p>
+<p>{{ a.decision.get('comment','') }}</p>
+{% else %}
+<p><b>Awaiting human review.</b> Review the {{ 'proposal' if a.readiness=='conditional' else 'monitoring plan' if a.readiness=='observe' else 'evidence request only' }} in the live report.</p>
+{% endif %}
+<small>Package revision &nbsp; {{ a.revision }}</small>
+<h2>01 &nbsp; Basis for the recommendation</h2>
+<p>{{ a.before }}</p>
+{% if a.counterfactual %}
+<article><b>Offline comparison</b> &middot; {{ a.counterfactual.method }}
+<p>{{ a.counterfactual.observed }} {{ a.counterfactual.expected }}</p>
+<p>{{ a.counterfactual.limitation }}</p></article>
+{% endif %}
+{% for row in a.alternatives %}<p><b>{{ row.option }}.</b> {{ row.tradeoff }}</p>{% endfor %}
+<h2>02 &nbsp; Impact and exposure</h2>
+{% for kind,rows in a.impact.items() %}{% if rows %}<b>{{ kind|capitalize }}</b><ul>{% for row in rows %}<li>{{ row }}</li>{% endfor %}</ul>{% endif %}{% endfor %}
+<h2>03 &nbsp; Risks and safeguards</h2>
+{% for row in a.risks %}<article><b>{{ row.risk }}</b><p>{{ row.impact }} {{ row.mitigation }}</p><small>Likelihood: {{ row.likelihood }}</small></article>{% endfor %}
+{% for title,rows in [('04 &nbsp; Validation &middot; not performed',a.validation),('05 &nbsp; Rollback and recovery',a.rollback),('06 &nbsp; Open conditions',a.assumptions)] %}
+{% if rows %}<h2>{{ title|safe }}</h2><ol>{% for row in rows %}<li>{{ row }}</li>{% endfor %}</ol>{% endif %}
+{% endfor %}
+<h2>Review checks</h2>
+{% for row in a.checks %}<p><b>{{ row.label }} / {{ row.status|replace('_',' ') }}</b> &middot; {{ row.detail }}</p>{% endfor %}
+<h2>Cited observations</h2>
+{% for row in a.records %}<article id="{{ row.id }}"><small>{{ row.id }} / {{ row.locator }}</small>
+<p class="lines">{{ row.excerpt|truncate(320,True,'...') }}</p></article>{% endfor %}
+<footer>{{ a.usage.model_version }} &middot; {{ a.usage.tokens_in }} in / {{ a.usage.tokens_out }} out &middot; {{ a.usage.tool_calls }} reads
+<span>Full masked records and hashes in approval.json</span></footer>
+</main>
+</html>

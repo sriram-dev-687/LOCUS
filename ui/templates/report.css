@@ -45,18 +45,6 @@ blockquote{color:var(--dim);margin:12px 0;padding:9px 15px;border-left:2px solid
 .source{display:inline-flex;vertical-align:middle;align-items:center;gap:5px;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:2px 7px;font:12px/1.6 var(--mono);color:var(--dim)}
 .source:hover{color:var(--blue);background:var(--tint);border-color:var(--blue)}
 .warning{color:var(--amber);font-size:13px;margin:15px 0 0}
-#proposal{padding-top:0}
-.proposal{background:var(--surface)}
-.proposal h2{font-size:17px;margin:0}
-.proposal .label{margin-left:auto;font-size:10px;color:var(--blue)}
-.proposal .topline{flex-wrap:wrap}
-.proposal p{color:var(--ink);font-size:15px}
-.path{color:var(--dim);margin-top:12px;font-size:13px;flex-wrap:wrap}
-.proposal details{border-top:1px solid var(--line);margin-top:16px}
-.proposal summary{display:flex;align-items:center;gap:7px;padding:12px 0;font-size:13px;color:var(--dim)}
-.proposal summary:hover{color:var(--ink)}
-.plan{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px 0 4px;border-top:1px solid var(--line);margin-top:18px}
-.plan b,.plan ul{font-size:14px}.plan ul{padding-left:17px;margin-top:4px}
 .review{display:flex;flex-wrap:wrap;gap:9px;margin-top:19px;align-items:center}
 .review:empty{display:none}
 .review .btn{font-size:14px;min-height:40px;border-radius:8px;padding:0 15px}
@@ -121,7 +109,7 @@ details:target{background:var(--tint)}
 @media(max-width:660px){
  .usage{grid-template-columns:1fr 1fr;gap:18px}.panel:not(.table,.diagnosis,.compare){padding:16px}
  .symptom{font-size:15px;margin-bottom:16px}.title{gap:8px}.error-link,.brief .text-link{font-size:13px}
- .brief.with-target,.plan{grid-template-columns:1fr;gap:16px}
+ .brief.with-target{grid-template-columns:1fr;gap:16px}
  .brief,.next,.summary-links{padding:18px}
  .delay{border:0;border-top:1px solid var(--line);padding:14px 0 0;display:grid;grid-template-columns:1fr auto;align-items:center}
  .delay strong{font-size:24px}.delay .meter{grid-column:1/-1}
@@ -129,7 +117,6 @@ details:target{background:var(--tint)}
  .event{grid-template-columns:10px 1fr auto;padding:14px;gap:5px 10px}
  .event time{grid-area:1/2;font-size:12px}.event time small{display:inline;margin-left:8px}.event .dot{grid-area:1/1}.event span:nth-child(3){grid-area:2/2/3/4}
  .event .source{grid-area:1/3}.event:not(:last-child):before{top:28px;left:18px}
- .proposal .label{width:100%}
  #ledger #query{width:100%}.record>.inside{padding-left:14px}
  .table summary{padding:14px 12px;gap:7px;font-size:13px}.inside{padding-inline:12px}
  .tag{font-size:11px}.step{gap:10px}.impact{gap:6px}

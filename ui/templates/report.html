@@ -5,6 +5,7 @@
 {% set root=p.root_cause %}
 {% set rem=p.remediation %}
 {% set sec=p.security %}
+{% set scope='monitoring' if approval.readiness=='observe' or rem.type=='wait' else 'evidence request' if approval.readiness=='evidence_required' or rem.type=='escalate' else 'proposal' %}
 {% set labels={'approve':'Approve','reject':'Reject','request_more_investigation':'Request more investigation'} %}
 {% macro ref(id) %}<a class="source" href="#{{id}}" title="{{story.records[id].title}}" aria-label="Evidence {{evidence_numbers[id]}}: {{story.records[id].title}}">{{icon('file',13)}}{{evidence_numbers[id]}}</a>{% endmacro %}
 {% macro cites(items) %}{% if items %}<div class="sources">Evidence {% for c in items %}{{ref(c.id)}}{% endfor %}</div>{% endif %}{% endmacro %}
@@ -15,7 +16,7 @@
 {% if live|default(true) %}<link rel="icon" type="image/svg+xml" href="/static/mark.svg">{% endif %}
 <title>{{p.incident_id}} · LOCUS</title>
 {{setup('dark')}}
-<style>{% include 'base.css' %}{% include 'reader.css' %}{% include 'report.css' %}</style>
+<style>{% include 'base.css' %}{% include 'reader.css' %}{% include 'report.css' %}{% include 'review.css' %}</style>
 </head>
 <body>
 <div class="layout">
@@ -26,7 +27,7 @@
 <div class="label">Incident report</div>
 <nav aria-label="Report sections">
 {% for id,name,symbol,count in [
-('overview','Overview','overview',none),('proposal','Next steps','check',none),
+('overview','Overview','overview',none),('proposal','Approval package','check',none),
 ('cause','What went wrong','branch',none),('impact','Affected fields','layers',none),('coverage','Confidence','target',none),('timeline','Timeline','clock',inv.timeline|length),
 ('hypotheses','Possible causes','filter',inv.hypotheses|length),('ledger','Evidence','database',p.evidence|length),
 ('security','Security','shield',sec.injection_flags|length),('usage','Run details','activity',none)] %}
@@ -49,7 +50,7 @@
 {% set unknown=p.column_impact|selectattr('state','equalto','unknown')|list|length %}
 <div class="overview-meta">{{severity(p.detection.severity)}} severity <i></i> {{story.family}} <i></i> {{p.detection.assessment|capitalize}}</div>
 <div class="title"><h1>{{p.incident_id|replace('-',' ')|replace('_',' ')|capitalize}}</h1>
-<span class="state row {{'done' if decision}}"><i class="dot"></i><span id="state">{{decision or ('Awaiting review' if live else 'Package snapshot')}}</span></span></div>
+<span class="state row {{'done' if decision==choice_labels.approve else 'declined' if decision==choice_labels.reject}}"><i class="dot"></i><span id="state">{{decision or ('Awaiting review' if live else 'Package snapshot')}}</span></span></div>
 <p class="symptom">{{symptom}} {% if p.detection.grouped_alerts %}{{ref(p.detection.grouped_alerts[0])}}{% endif %}</p>
 <div class="panel diagnosis">
 <div class="brief {{'with-target' if target}}">
@@ -72,19 +73,14 @@
 </div>
 <div class="summary-links">
 <a href="#impact">{{icon('branch',17)}}{% if p.column_impact %}{{affected}} field{{'' if affected==1 else 's'}} affected · {{unknown}} unknown{% else %}Field impact unknown{% endif %} {{icon('next',14)}}</a>
-<a href="#coverage">{{confidence(p.summary.confidence)}} {{p.summary.confidence.band|lower}} confidence {{icon('next',14)}}</a>
+<a href="#coverage">{{confidence(p.summary.confidence)}} {{p.summary.confidence.band|lower}} diagnosis confidence {{icon('next',14)}}</a>
 </div>
-<div class="next"><h3>{{icon('check',18)}}Recommended next step</h3>
-<p>{{story.action}} <a class="text-link" href="#proposal">Review plan {{icon('arrow',14)}}</a></p>
-<div class="review">
-{% if live and not decision %}
-{% for choice in p.decision.options %}
-<button class="btn {{'blue' if loop.first}}" data-choice="{{choice}}">{% if loop.first %}{{icon('check',16)}}{% endif %}{{labels[choice]}}</button>
-{% endfor %}
-{% endif %}
-</div>
-<div class="fine">{{icon('shield',15)}}{{'Approval records your decision only. No fix is applied.' if live else 'Read-only snapshot. Open the live report to review this proposal.'}}</div>
-<p role="status" id="notice">{% if decision %}Decision on file · {{decision}}{% endif %}</p>
+<div class="next">
+<h3>Change readiness <span class="tag readiness" data-readiness="{{approval.readiness}}"><i class="dot"></i>{{approval.readiness|replace('_',' ')|capitalize}}</span></h3>
+<p>{% if scope=='evidence request' %}Hold the change. Review the request for evidence, not an intervention.
+{% elif scope=='monitoring' %}Monitor the incident without intervening.
+{% else %}Review the proposed {{approval.action}} for <code>{{approval.target}}</code>{% if approval.readiness=='conditional' %} subject to validation and rollback safeguards{% endif %}.
+{% endif %}<a class="text-link" href="#proposal">Review approval package {{icon('arrow',14)}}</a></p>
 </div>
 </div>
 {% if p.usage.inference!='completed' %}<p class="warning">Model review did not finish. Verify these findings independently.</p>{% endif %}
@@ -97,18 +93,7 @@
 </details>
 {% endif %}
 </section>
-<section id="proposal">
-<div class="panel proposal">
-<div class="topline">{{icon('layers',19)}}<h2>Next steps</h2><span class="label">{{rem.label}}</span></div>
-{% if '\n' in rem.proposed_patch %}<pre>{{rem.proposed_patch}}</pre>{% else %}<p>{{rem.proposed_patch}}</p>{% endif %}
-<div class="path row">{{icon('file',15)}}<code>{{rem.target}}</code> · {{rem.type}}</div>
-<div class="plan">{% for title,entries in [('What could go wrong',rem.risks),('Steps involved',rem.impacted_components),('How to check the result',rem.validation_plan),('If it goes wrong',rem.rollback)] %}
-{% if entries %}<div><b>{{title}}</b><ul>{% for entry in entries %}<li>{{entry}}</li>{% endfor %}</ul></div>{% endif %}
-{% endfor %}</div>
-{% if root.next_best_checks %}<details><summary>What to investigate next {{icon('down',16)}}</summary><ul>{% for check in root.next_best_checks %}<li>{{check}}</li>{% endfor %}</ul></details>{% endif %}
-
-</div>
-</section>
+{% include 'review.html' %}
 <section id="cause">
 <h2>What went wrong?</h2>
 <p class="intro">Follow the evidence from the first sign of trouble to the alert. Select a numbered source to see what it says.</p>
@@ -224,6 +209,11 @@
 {% if live and not decision %}
 <dialog id="confirm" aria-labelledby="question" data-revision="{{revision}}" data-url="/reports/{{p.incident_id}}/decision">
 <h2 id="question">Record decision?</h2><p id="confirm-body">This saves a single decision for <strong>{{p.incident_id}}</strong> and locks this report. No fix or further investigation will run automatically.</p>
+<label for="reviewer">Reviewer (optional)</label>
+<input id="reviewer" name="reviewer" maxlength="120" autocomplete="off">
+<label for="comment">Comment (optional)</label>
+<textarea id="comment" name="comment" maxlength="2000" rows="3" placeholder="Reason, conditions or missing evidence"></textarea>
+<div class="fine">Saved with this review. Leave out sensitive details.</div>
 <div class="actions"><button class="btn" id="cancel">Cancel</button><button class="btn blue" id="save">Record decision</button></div>
 </dialog>
 {% endif %}
@@ -235,4 +225,5 @@ if(location.protocol==='file:'){
 }
 {% endif %}
 {% include 'reader.js' %}
-{% include 'report.js' %}</script></body></html>
+{% include 'report.js' %}
+{% if follow_up %}{% include 'review.js' %}{% endif %}</script></body></html>

@@ -1,0 +1,127 @@
+{% set prefix='/reports/'~p.incident_id~'/' if live else '' %}
+{% macro steps(items) %}
+{% if items %}<ol>{% for item in items %}<li>{{item}}</li>{% endfor %}</ol>
+{% else %}<p>Not specified.</p>{% endif %}
+{% endmacro %}
+<section id="proposal" aria-labelledby="approval">
+<div class="approval-head">
+<h2 id="approval">Approval package</h2>
+<div class="row no-print">
+<a class="btn" href="{{prefix}}approval.json" download="LOCUS-{{p.incident_id}}-approval.json">{{icon('download',15)}}Approval JSON</a>
+<a class="btn" href="{{prefix}}approval.html" target="_blank" rel="noopener" title="Open the printable approval package">{{icon('print',15)}}Print / PDF</a>
+</div>
+</div>
+<div class="panel review-sheet">
+<nav aria-label="Investigation and recovery" class="review-path">
+<a href="#cause"><small>01 &nbsp; First affected</small>{{p.summary.where}}</a>
+<a href="#records"><small>02 &nbsp; Evidence</small>{{approval.evidence|length}} linked records</a>
+<a href="#plan-checks"><small>03 &nbsp; {{'Proposed' if scope=='proposal' else 'Next step'}}</small>{{approval.action|capitalize}}</a>
+<a href="#human-gate"><small>04 &nbsp; Human gate</small>{{decision or 'Pending'}} &middot; No changes</a>
+</nav>
+<div class="review-brief">
+<div class="review-meta">{{icon('file',15)}}<code>{{approval.target}}</code><span>· {{approval.action}}</span><span class="label">{{approval.preview_kind}}</span></div>
+{% if approval.headline not in approval.impact.confirmed and approval.headline!=symptom %}<p class="review-action">{{approval.headline}}</p>{% endif %}
+{% if approval.before or approval.after %}
+<div class="review-split preview">
+<div><b>Before · observed</b><code>{{approval.before or 'Not established'}}</code></div>
+<div><b>After · {{'proposed, not applied' if scope=='proposal' else 'next step'}}</b><code>{{approval.after or 'Not specified'}}</code></div>
+</div>
+{% endif %}
+<div class="sources">
+{% for id in approval.evidence if id in evidence_numbers %}{% if loop.first %}Evidence{% endif %} {{ref(id)}}
+{% else %}No supporting records linked.{% endfor %}
+</div>
+</div>
+<div class="review-impact">
+{% for kind in ['confirmed','potential','unknown'] %}
+<div><h3>{{kind|capitalize}} impact</h3>
+{% for item in approval.impact[kind] %}<p>{{item}}{% for id in approval.get('impact_evidence',{}).get(item,[]) if id in evidence_numbers %} {{ref(id)}}{% endfor %}</p>{% else %}<p>None documented.</p>{% endfor %}</div>
+{% endfor %}
+</div>
+{% if approval.risks or approval.alternatives or approval.assumptions %}
+<details class="review-fold" open>
+<summary>Risks &amp; trade-offs {{icon('down',16)}}</summary>
+{% for row in approval.risks %}
+<div class="review-risk">
+<div><b>{{row.risk}}</b><small>Likelihood: {{row.likelihood}} · Impact: {{row.impact}}</small></div>
+<p><b>Mitigation</b> · {{row.mitigation}}</p>
+</div>
+{% endfor %}
+{% for row in approval.alternatives %}
+<p><b>{{row.option}}</b> · {{row.tradeoff}}</p>
+{% endfor %}
+{% if approval.assumptions %}<p><b>Assumptions</b></p><ul>{% for item in approval.assumptions %}<li>{{item}}</li>{% endfor %}</ul>{% endif %}
+</details>
+{% endif %}
+{% if approval.counterfactual %}
+{% set cf=approval.counterfactual %}
+<details class="review-fold" open>
+<summary>Counterfactual {{icon('down',16)}}</summary>
+<p>{{cf.method}}</p>
+<div class="review-split">
+<div><b>Observed</b><p>{{cf.observed}}</p></div>
+<div><b>Expected</b><p>{{cf.expected}}</p></div>
+</div>
+<p><b>Limitation</b> · {{cf.limitation}}</p>
+</details>
+{% endif %}
+<details class="review-fold" id="plan-checks" open>
+<summary>Validation &amp; rollback <span>Not executed</span>{{icon('down',16)}}</summary>
+<div class="review-split">
+<div><b>Validation plan</b>{{steps(approval.validation)}}</div>
+<div><b>Rollback plan</b>{{steps(approval.rollback)}}</div>
+</div>
+</details>
+<details class="review-fold">
+<summary>Verifier checks · {{approval.checks|length}} {{icon('down',16)}}</summary>
+{% for row in approval.checks %}
+<div class="review-check"><span class="tag">{{row.status|replace('_',' ')}}</span><p><b>{{row.label}}</b> · {{row.detail}}{% if row.detail==approval.review and approval.get('review_reference') in evidence_numbers %} {{ref(approval.review_reference)}}{% endif %}</p></div>
+{% endfor %}
+{% if approval.review not in approval.checks|map(attribute='detail') %}<p><b>Secondary review</b> · {{approval.review|replace('_',' ') or 'Not available'}}</p>{% endif %}
+{% if root.next_best_checks %}<p><b>What to investigate next</b></p>{{steps(root.next_best_checks)}}{% endif %}
+</details>
+{% if history %}
+<details class="review-fold" open>
+<summary>Review history · {{history|length}} {{icon('down',16)}}</summary>
+{% if previous %}
+<div class="review-split review-delta">
+<div><b>Prior diagnosis · <code>{{previous.revision[:10]}}</code></b><p>{{previous.diagnosis}}</p></div>
+<div><b>Current diagnosis · <code>{{revision[:10]}}</code></b><p>{{'Unchanged.' if previous.diagnosis==p.summary.why else p.summary.why}}</p></div>
+</div>
+{% endif %}
+{% for row in history|reverse %}
+<div class="review-entry">
+<b>{{choice_labels.get(row.get('choice'), 'Review')}}</b>{% if row.get('reviewer') %} · {{row.reviewer}}{% endif %}
+<small>{% if row.get('at') %}<time>{{row.at}}</time> · {% endif %}{{row.get('incident_id') or p.incident_id}}{% if row.get('revision') %} · <code title="{{row.revision}}">{{row.revision[:10]}}</code>{% endif %}</small>
+{% if row.get('comment') %}<p>{{row.comment}}</p>{% endif %}
+{% if row.get('summary') and (not previous or row.get('revision')!=previous.revision) %}<small>{{row.summary}}</small>{% endif %}
+</div>
+{% endfor %}
+</details>
+{% endif %}
+<div class="review-footer" id="human-gate">
+{% if live and not decision %}
+<h3 class="no-print">Record a decision</h3>
+<div class="review">
+{% for choice in p.decision.options %}
+<button class="btn {{'blue' if loop.first and approval.readiness=='ready'}}" data-choice="{{choice}}">{% if loop.first %}{{icon('check',16)}}{% endif %}{{labels[choice]}}{% if choice!='request_more_investigation' %} {{scope}}{% endif %}</button>
+{% endfor %}
+</div>
+{% endif %}
+<p role="status" id="notice">{% if decision %}Decision on file · {{decision}}{% endif %}</p>
+{% if follow_up %}
+<form class="no-print" id="follow-up" data-parent="{{p.incident_id}}" data-revision="{{revision}}">
+<label for="follow-up-zip">Upload a full ZIP for a follow-up</label>
+<p id="zip-help">Include the original bundle and new evidence in one ZIP (up to 10 MB). This starts a linked investigation and keeps this report unchanged.</p>
+<div class="row">
+<input type="file" id="follow-up-zip" required accept=".zip,application/zip" aria-describedby="zip-help">
+<button class="btn blue">{{icon('upload',16)}}Start follow-up</button>
+</div>
+<p role="status"></p>
+</form>
+{% else %}
+<div class="fine">{{icon('shield',15)}}{{'Approval records your decision only. No fix is applied.' if live else 'Read-only snapshot. Open the live report to review this proposal.'}}</div>
+{% endif %}
+</div>
+</div>
+</section>

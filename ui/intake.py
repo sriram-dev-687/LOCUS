@@ -28,6 +28,8 @@ class Source(Model):
 class Intake(Model):
     incident_id: str = Field(min_length=1, max_length=96)
     files: list[Source] | None = Field(default=None, min_length=1, max_length=64)
+    parent_id: str | None = Field(default=None, min_length=1, max_length=96)
+    parent_revision: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 def validate_files(files):
