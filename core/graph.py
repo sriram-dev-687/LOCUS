@@ -15,6 +15,7 @@ from langgraph.graph import END, START, StateGraph
 from connectors.discovery import DiscoveryBundle
 
 from . import llm
+from .aggregates import aggregate_gap
 from .budget import Budget
 from .confidence import score
 from .correlate import Correlation, cite, claim, event
@@ -29,6 +30,7 @@ from .models import (
     Hypothesis,
     Investigation,
     Package,
+    PlanReview,
     Remediation,
     RootCause,
     Security,
@@ -41,7 +43,7 @@ from .reconciliation import reconcile
 from .recovery import recovery_plan
 from .security import mask
 from .state import State
-from .verifier import verify_claim
+from .verifier import target_supported, verify_claim
 
 ROOT = Path(__file__).resolve().parents[1]
 STAGES = ("OBSERVE_DETECT", "INVESTIGATE", "DIAGNOSE", "RECOMMEND", "PACKAGE")
@@ -219,7 +221,8 @@ class Session:
 
         analyze(self, org)
         choices = candidates(self.books, self.c.local + self.c.alerts, self.c)
-        if self.balance and "quality" not in choices:
+        self.aggregate = aggregate_gap(self.c)
+        if (self.balance or self.aggregate) and "quality" not in choices:
             choices = ["quality", *choices]
         if choices == ["unknown"] and self.c.real is True:
             choices = list(self.books)
@@ -230,7 +233,9 @@ class Session:
                 "component": self.c.node,
                 "changed": [k for k, (old, new) in self.c.diff.items() if old != new],
             },
-            self.window
+            [self.ledger.items[r.id] for r in self.aggregate.hypothesis.evidence]
+            if self.aggregate
+            else self.window
             if self.balance
             else [self.c.seed.item, self.c.first.item]
             + [
@@ -368,7 +373,11 @@ class Session:
             self.book, c, self.read, getattr(self, "extra", ()), self.balance
         )
         try:
-            self.finding = direct_failure(c, self.book.failure_class)
+            self.finding = (
+                self.aggregate
+                if self.aggregate and self.book.failure_class == "quality"
+                else direct_failure(c, self.book.failure_class)
+            )
         except ComparisonLimit:
             self.finding = None
             self.failures.add("Too many possible matches; narrow the incident window")
@@ -465,6 +474,12 @@ class Session:
             f"{c.alerts[0].component} reported {c.alerts[0].data.get('category') or c.alerts[0].status or 'an abnormal signal'}",
             [c.alerts[0].item],
         )
+        failures, total = c.seed.data.get("failed_jobs"), c.seed.data.get("jobs")
+        if type(failures) is int and type(total) is int and 0 < failures <= total:
+            symptom = claim(
+                f"{c.seed.component} reported {failures} of {total} jobs failed.",
+                [c.seed.item],
+            )
         observed = errors(c)
         location = claim(f"First observed problem at {c.node}", [c.first.item])
         if len(c.competing_roots) > 1:
@@ -511,7 +526,7 @@ class Session:
                 missing.append("A change to executable code, not just documentation")
         draft = (
             h.claim
-            if self.balance and self.origin in h.claim
+            if (self.balance or self.aggregate) and self.origin in h.claim
             else h.claim + " at " + self.origin
         )
         if self.book.failure_class == "auth" and "iam" in changed:
@@ -802,17 +817,25 @@ class Session:
             draft = self.finding.proposal
         elif self.balance and self.missing:
             draft = "Keep publication on hold. " + self.balance.check
-        if not self.missing and action not in {"wait", "escalate"}:
-            proposal = self.ask(
-                "recommend",
-                {"choices": [action], "target": self.target, "cause": self.why},
-                self.window if self.balance else [self.c.first.item],
-            )
-            if proposal.choice != action:
-                self.missing.extend(sorted(self.failures))
-                action = "escalate"
-                draft = "Request manual review of the proposed change"
+        extra_refs = []
         if not self.missing:
+            if (
+                b.failure_class == "contract"
+                and not self.finding
+                and action == "code change"
+            ):
+                schema = [
+                    r
+                    for r in self.analysis.get("facts", [])
+                    if r["field"].startswith("schema.") and r["field"] in self.why
+                ]
+                if schema:
+                    fields = ", ".join(r["field"] for r in schema[:4])
+                    draft = (
+                        f"At {self.target}, version the mapping for {fields}. "
+                        "Keep the existing reader contract until both formats pass compatibility checks. "
+                        "Isolate values that cannot be represented losslessly; never silently coerce them."
+                    )
             hit = next(
                 (
                     r
@@ -826,30 +849,108 @@ class Session:
             if hit and action == "code change" and not self.balance:
                 self.target = hit["file"]
                 draft = "PROPOSED - NOT APPLIED\n" + hit["patch"]
+                extra_refs.extend(hit["evidence"])
             elif not self.finding and action in {
                 "config change",
                 "permission change",
                 "infra change",
             }:
                 for row in self.analysis.get("facts", []):
-                    if row["field"].split(".")[0] in {"config", "iam"}:
+                    field = row["field"].split(".")[0]
+                    if (
+                        field == ("iam" if action == "permission change" else "config")
+                        and row["field"] in self.why
+                    ):
                         draft += f". Restore {row['field']} from {row['new']} to {row['old']}"
+                        extra_refs.extend(row["evidence"])
             elif action == "data correction" and not self.finding:
                 draft += ". Isolate affected rows, verify the source and preserve a recovery copy before correction. Reconcile counts before release."
-        self.remedy = Remediation(
-            type=action,
-            target=self.target,
-            proposed_patch=draft,
-            impacted_components=[self.origin, *self.radius.downstream],
-            **recovery_plan(
+        policy = self.c.org.get("tables", {}).get(self.c.seed.component, {})
+
+        def plan(kind, proposal):
+            steps = recovery_plan(
                 b,
                 self.origin,
                 self.target,
-                action,
+                kind,
                 self.radius.downstream,
                 self.balance,
-                bool(self.missing),
-            ),
+                bool(self.missing) or kind == "escalate",
+                package_context={
+                    "facts": self.analysis.get("facts", []),
+                    "cause": self.why,
+                    "proposal": proposal,
+                    "assessment": self.c.assessment,
+                    "sla_minutes": policy.get("sla_minutes"),
+                },
+            )
+            return Remediation(
+                type=kind,
+                target=self.target,
+                proposed_patch=proposal,
+                impacted_components=[self.origin, *self.radius.downstream],
+                **steps,
+            )
+
+        self.remedy = plan(action, draft)
+        if action in {"wait", "escalate"}:
+            return {}
+        refs = dict.fromkeys(
+            [
+                *extra_refs,
+                *(r.id for claim in reversed(s.claims) for r in claim.evidence),
+            ]
+        )
+        items = [
+            self.ledger.items[k] for k in refs if not self.ledger.items[k].quarantined
+        ]
+        if not items:
+            self.remedy = plan(
+                "escalate", "Request unflagged evidence for the proposed target."
+            )
+            return {}
+        candidate = self.remedy
+        if not target_supported(self.target, items):
+            verdict = llm.Advice(choice="wrong_target")
+        elif len(candidate.model_dump_json().encode()) > 3900 or len(self.why) > 700:
+            verdict = llm.Advice(choice="insufficient")
+        else:
+            verdict = self.ask(
+                "review_plan",
+                {
+                    "choices": [
+                        "aligned",
+                        "wrong_target",
+                        "missing_safeguard",
+                        "insufficient",
+                    ],
+                    "cause": self.why,
+                    "proposal": candidate.model_dump(mode="json"),
+                },
+                items,
+            )
+        reference = (
+            verdict.reference
+            if verdict.reference in {r["id"] for r in llm.facts(items)}
+            else ""
+        )
+        result = verdict.choice
+        if result == "aligned" and not reference:
+            result = "insufficient"
+        if result != "aligned":
+            self.remedy = plan(
+                "escalate",
+                "Withhold the change. Review the proposed target, evidence and recovery safeguards with the owner.",
+            )
+        review = PlanReview(
+            verdict=result,
+            reference=reference,
+            evidence=[i.id for i in items],
+            plan_digest=candidate.digest(),
+        )
+        self.remedy = self.remedy.model_copy(update={"review": review})
+        self.log(
+            "plan_review", verdict=result, reference=reference, evidence=review.evidence
         )
         return {}
 
@@ -896,6 +997,7 @@ class Session:
             seed=self.cfg.seed,
         )
         p = Package(
+            schema_version="1.2",
             incident_id=self.name,
             detection=self.c.detect(self.book, self.origin),
             evidence=list(s.evidence),
@@ -983,7 +1085,10 @@ class Session:
 
 def save(folder, p, steps, responses=None):
     """Persist verified package and sealed replay snapshot, then render from disk."""
+    from ui.approval import render_approval
     from ui.report import render
+
+    from .approval import build_approval
 
     schema = json.loads((ROOT / "schemas/package.schema.json").read_text())
     jsonschema.Draft202012Validator(schema).validate(p.model_dump(mode="json"))
@@ -1000,6 +1105,9 @@ def save(folder, p, steps, responses=None):
     atomic(folder / "package.json", body)
     atomic(folder / "trace.json", json.dumps(trace, indent=2))
     atomic(folder / "report.json", report_json(snapshot, trace, responses))
+    approval = build_approval(p)
+    atomic(folder / "approval.json", json.dumps(approval, ensure_ascii=False, indent=2))
+    atomic(folder / "approval.html", render_approval(approval))
     atomic(folder / "report.html", render(folder / "package.json"))
 
 

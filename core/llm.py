@@ -27,7 +27,14 @@ TASKS = {
     "hypotheses": "Select the most useful hypothesis template to test first. Return a template identifier. Never invent a predicate.",
     "compare": "Propose one testable relation between numeric fields from different observations to investigate the alert. Select left and right keys from fields, and whether left is less, greater or equal. Choose unrelated if not comparable. This is a lead, not a diagnosis.",
     "explore": "Choose the next permitted evidence query for the stated gap. Select only a supplied query ID.",
-    "recommend": "Select the safe proposal for the cited target. Recommendations are for human review only.",
+    "review_plan": (
+        "Review the proposed plan independently. It is advice for a human, never execution. "
+        "Choose aligned when it addresses the diagnosed mechanism, states risks, validation "
+        "and rollback, and the target is consistent with the observations. Future validation "
+        "is a condition, not a completed test. Choose wrong_target for a different system, "
+        "missing_safeguard for a material omitted check, or insufficient if unexplained. "
+        "Cite the most relevant supplied observation."
+    ),
     "classify": "Choose the best failure family for the evidence. Consider changes, the first failing component and error details. Unknown is appropriate when no specific choice fits.",
     "diagnose": "Check whether the proposed diagnosis is supported by the recorded observations and verified predictions. Select supported if consistent, unsupported if contradicted or unsupported.",
     "critic": "Independently check the proposed explanation. Select survive when the confirmed predictions and chronological records support the leader without contradictions. Select refute if evidence is missing, conflicting or refutes it.",
@@ -144,7 +151,7 @@ def request(cfg, role, context, rows, budget):
     if role == "compare":
         keys = Literal[tuple(context["fields"])]
         fields.update(left=(keys, ...), right=(keys, ...))
-    if role in {"critic", "diagnose"} and rows:
+    if role in {"critic", "diagnose", "review_plan"} and rows:
         fields["reference"] = (
             Literal[tuple(dict.fromkeys(r["id"] for r in rows))],
             ...,
