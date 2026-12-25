@@ -6,9 +6,13 @@ signals: [schema, contract, column, field type]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [code change, escalate]
-validation_templates: ["compare consumer contracts against both schema versions", "Verify downstream freshness against the SLA"]
-rollback_templates: ["If validation fails, have the owner restore the pre-intervention snapshot and verify dependent jobs"]
-severity_hints: {risk: "consumer incompatibility"}
+validation_templates:
+  - "Prerequisite: Identify the affected fields and compare producer and consumer contracts for types, nullability and required fields."
+  - "After human review and approval: Test payloads from both schema versions against each affected reader in isolation."
+  - "Accept only if every supported reader accepts all valid fixtures without field loss, silent coercion or unexpected nulls."
+rollback_templates:
+  - "Restore the saved schema and matching reader/writer mapping together. Keep incompatible payloads separate and recheck the previous contract."
+severity_hints: {risk: "A compatibility change can silently truncate values or break consumers that already adopted the new schema."}
 hypothesis_templates:
   - id: change
     statement: A recent schema change introduced a regression

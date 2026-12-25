@@ -6,9 +6,13 @@ signals: [quality, distribution, unexpected data, "null", duplicate]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [data correction, escalate]
-validation_templates: ["compare counts, null rates and key uniqueness", "Verify downstream freshness against the SLA"]
-rollback_templates: ["If validation fails, have the owner restore the pre-intervention snapshot and verify dependent jobs"]
-severity_hints: {risk: "loss of valid records"}
+validation_templates:
+  - "Prerequisite: Identify the affected partition and failed quality rule. Preserve the original extract and obtain the authoritative source for that window."
+  - "After human review and approval: Compare a corrected copy with the source by key and rerun the failed rule in isolation."
+  - "Accept only if counts and key sets match the agreed source, null and duplicate checks pass and unaffected records are unchanged."
+rollback_templates:
+  - "Quarantine the corrected copy, retain the original partition and compare its keys and counts with the preserved extract."
+severity_hints: {risk: "A bulk correction can drop valid rows or introduce duplicate keys that distort downstream totals."}
 hypothesis_templates:
   - id: change
     statement: A recent profile change introduced a regression

@@ -6,9 +6,13 @@ signals: [gcp, cloud service, regional, service degradation]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [config change, infra change, escalate]
-validation_templates: ["compare regional health and service settings", "Verify downstream freshness against the SLA"]
-rollback_templates: ["If validation fails, have the owner restore the pre-intervention snapshot and verify dependent jobs"]
-severity_hints: {risk: "cross-region latency and cost"}
+validation_templates:
+  - "Prerequisite: Check service health in the affected region, permitted data locations and applicable project quotas."
+  - "After human review and approval: Compare the proposed configuration with the saved regional settings using an isolated workload."
+  - "Accept only if requests complete without service or quota errors, usage stays within documented limits and data remains in permitted locations."
+rollback_templates:
+  - "Restore the saved service settings and routing. Confirm the effective region and check for unfinished operations before resuming traffic."
+severity_hints: {risk: "A regional change can shift load beyond quota or move data outside permitted locations."}
 hypothesis_templates:
   - id: change
     statement: A recent gcp configuration change introduced a regression

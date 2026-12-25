@@ -6,9 +6,13 @@ signals: [api, rate limit, quota, dependency, http]
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [config change, escalate]
-validation_templates: ["compare request rates with the advertised limit", "Verify downstream freshness against the SLA"]
-rollback_templates: ["If validation fails, have the owner restore the pre-intervention snapshot and verify dependent jobs"]
-severity_hints: {risk: "increased queue delay"}
+validation_templates:
+  - "Prerequisite: Confirm the provider's rate limit, retry interval and which requests are safe to repeat."
+  - "After human review and approval: Test the proposed concurrency and backoff against a simulated provider with a representative request batch."
+  - "Accept only if the request rate stays within the documented limit, retries respect the interval and each logical request completes once without throttling."
+rollback_templates:
+  - "Restore the saved concurrency and retry settings. Reconcile outstanding request IDs before considering another attempt."
+severity_hints: {risk: "Aggressive retries can amplify throttling and duplicate writes; excessive backoff can delay delivery."}
 hypothesis_templates:
   - id: change
     statement: A recent api configuration change introduced a regression

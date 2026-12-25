@@ -6,9 +6,13 @@ signals: [infra, configuration, capacity, resource, enospc, disk full, no space 
 tools: [list_changes, get_run_history, get_metrics, read_logs, list_repo_commits]
 required_evidence: [get_run_history, list_changes]
 remediation_types: [infra change, escalate]
-validation_templates: ["compare utilization with the previous limits", "Verify downstream freshness against the SLA"]
-rollback_templates: ["If validation fails, have the owner restore the pre-intervention snapshot and verify dependent jobs"]
-severity_hints: {risk: "resource contention"}
+validation_templates:
+  - "Prerequisite: Compare demand with the effective resource limit and confirm available capacity for other workloads."
+  - "After human review and approval: Test the proposed allocation under comparable load in isolation, including a competing workload."
+  - "Accept only if demand fits the approved capacity, the affected work completes without exhaustion or timeouts and the control workload still passes."
+rollback_templates:
+  - "Restore the saved resource limits where reversible and compare effective allocations with the saved values. Do not shrink storage containing live data."
+severity_hints: {risk: "Increasing one allocation can starve other workloads; reducing it can cause timeouts or incomplete writes."}
 hypothesis_templates:
   - id: change
     statement: A recent infra configuration change introduced a regression
