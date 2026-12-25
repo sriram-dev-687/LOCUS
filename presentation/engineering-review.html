@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOCUS | An incident an engineer can verify</title>
+<style>
+@font-face{font-family:Geist;src:url(../ui/static/geist-latin-wght-normal.woff2)}
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}
+body{background:#323235;font:24px/1.34 Geist,sans-serif;counter-reset:slide;margin:0;color:#18191c}
+section{width:1280px;height:720px;padding:56px 78px;position:relative;background:#f8f7f3;break-after:page;overflow:hidden;counter-increment:slide;margin:12px auto;--dim:#515457;--accent:#ad4007;--rule:#bbbcb9}
+section:after{content:counter(slide,decimal-leading-zero) "    /    LOCUS";position:absolute;right:78px;bottom:39px;color:var(--dim);font:16px Consolas,monospace;letter-spacing:.06em}
+section.dark{background:#141516;color:#f3f3ee;--accent:#ff995d;--dim:#bbbcc2;--rule:#49494e}
+section.orbit{background:linear-gradient(90deg,#101012 32%,#10101205 83%),url(../ui/static/orbit.webp) 100% 50%/auto 100% no-repeat,#101012}
+header,footer,small,.key{font:18px/1.4 Consolas,monospace;letter-spacing:.055em;color:var(--accent);text-transform:uppercase}
+header{display:flex;align-items:center;gap:16px}
+header:before{content:'';width:33px;height:33px;background:center/contain no-repeat url(../ui/static/mark.svg)}
+footer{position:absolute;left:78px;bottom:39px;font-size:15px;color:var(--dim);text-transform:none;letter-spacing:.01em;max-width:936px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.stat{line-height:1.07;letter-spacing:-.049em;font-weight:590}
+h1{font-size:150px;margin:100px 0 24px}
+h2{font-size:60px;margin:32px 0 36px}
+h3{font-size:34px;margin-bottom:12px}
+em{font-style:normal;color:var(--accent)}
+p{color:var(--dim)}
+.hero{font-size:40px;line-height:1.19;letter-spacing:-.033em;width:710px;color:#f3f3ee}
+.stat{font-size:90px;margin-bottom:18px}
+.cols,.three{display:grid;grid-template-columns:repeat(2,1fr);gap:48px}
+.three{grid-template-columns:repeat(3,1fr);gap:38px}
+.rule{border-top:1px solid var(--rule);padding-top:20px}
+.late{margin-top:32px}
+.row{display:grid;grid-template-columns:236px 1fr;gap:24px;align-items:baseline;border-top:1px solid var(--rule);padding:12px 0;font-size:22px;line-height:1.3}
+.row b{font-size:26px;letter-spacing:-.025em}
+.seq{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:12px 0 28px}
+.seq span{background:#27292c;color:#eee;text-align:center;padding:12px 0;border-radius:5px;font:32px Consolas,monospace}
+.seq .lost{background:#47281a;color:var(--accent);border:1px dashed var(--accent)}
+.seq .found{background:var(--accent);color:#171718}
+code{color:var(--accent);font: .94em Consolas,monospace}
+.screen{display:grid;grid-template-columns:340px 1fr;gap:30px;margin-top:45px}
+.screen h2{font-size:51px;margin-top:22px}
+.screen img{width:754px;border:1px solid var(--rule);border-radius:9px}
+.screen p{font-size:23px}
+a{color:inherit}
+@media print{section{margin:0}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media screen and (max-width:1280px){section{zoom:calc(100vw / 1280px)}}
+</style>
+<section class="dark orbit">
+<header>IITM FedEx SMART Center Hackathon &nbsp; / &nbsp; Level 2</header>
+<h1>LOCUS<em>.</em></h1>
+<p class="hero">The job succeeded.<br>Two records never arrived.</p>
+<p class="late">From an abnormal signal to an engineer's decision.</p>
+<footer>Incident intelligence &nbsp; / &nbsp; Read-only investigation &nbsp; / &nbsp; Human approval</footer>
+</section>
+<section>
+<header>01 &nbsp; / &nbsp; The incident &nbsp; / &nbsp; Harbor 27</header>
+<h2>Would you roll back the last change?</h2>
+<div class="three">
+<div class="rule"><div class="stat">09</div><h3>At the source</h3><p>The manifest contains nine distinct arrival IDs.</p></div>
+<div class="rule"><div class="stat"><em>07</em></div><h3>At the destination</h3><p>The sync reports success. The audit blocks dispatch publication.</p></div>
+<div class="rule"><div class="stat">00</div><h3>Discarded</h3><p>All seven records received by the writer were committed.</p></div>
+</div>
+<h3 class="late">The latest change affected print orientation.</h3>
+<p>It cannot account for two IDs that never reached the writer.</p>
+<footer>Controlled synthetic incident &nbsp; / &nbsp; incidents/harbor-27 &nbsp; / &nbsp; manifest, reader, audit and change history</footer>
+</section>
+<section class="dark">
+<header>02 &nbsp; / &nbsp; Detection and diagnosis</header>
+<h2>Follow the records, not the alert alone.</h2>
+<div class="row"><b><em>01</em> &nbsp; Observe</b><p>Separate active failures, recovered work and false alarms. A different successful partition cannot resolve the failed one.</p></div>
+<div class="row"><b><em>02</em> &nbsp; Investigate</b><p>Test competing explanations against run history, changes, logs, metrics and upstream dependencies. Ask for missing evidence.</p></div>
+<div class="row"><b><em>03</em> &nbsp; Diagnose</b><p>Challenge the leading explanation. Verify quotes, record IDs and masked evidence hashes. Withhold unsupported claims.</p></div>
+<div class="row"><b><em>04</em> &nbsp; Recommend</b><p>Check the target, risks, validation and rollback. A separate review can reject the plan even when the cause is known.</p></div>
+<div class="row"><b><em>05</em> &nbsp; Package</b><p>Deliver the evidence and proposal. Stop for a human decision.</p></div>
+<footer>LangGraph &nbsp; / &nbsp; Qwen3 4B Instruct via local Ollama &nbsp; / &nbsp; bounded read tools</footer>
+</section>
+<section class="dark">
+<header>03 &nbsp; / &nbsp; The decisive observation</header>
+<h2>Three IDs shared <em>08:00:12.</em></h2>
+<small>Observed &nbsp; / &nbsp; the next page asked for later timestamps only</small>
+<div class="seq"><span>601</span><span>602</span><span>603</span><span>604</span><span class="lost">605</span><span class="lost">606</span><span>607</span><span>608</span><span>609</span></div>
+<small>Projection &nbsp; / &nbsp; continue after the pair (08:00:12, 604)</small>
+<div class="seq"><span>601</span><span>602</span><span>603</span><span>604</span><span class="found">605</span><span class="found">606</span><span>607</span><span>608</span><span>609</span></div>
+<div class="cols late">
+<div><h3>What the ledger proves</h3><p>The first page ended at 604. The second began at 607. Both missing IDs were at the boundary.</p></div>
+<div><h3>What the calculation predicts</h3><p>Both keys cover nine IDs once over three pages of the frozen manifest. No live replay took place.</p></div>
+</div>
+<footer>Evidence support: 84% (heuristic, not probability) &nbsp; / &nbsp; 16 records &nbsp; / &nbsp; 6 reads &nbsp; / &nbsp; 0 cached replies</footer>
+</section>
+<section>
+<header>04 &nbsp; / &nbsp; Recommendation</header>
+<h2>Change the cursor. Protect the output.</h2>
+<div class="row"><b>Proposed target</b><p>Resume <code>berth_sync</code> by arrival time and ID on the affected snapshot.</p></div>
+<div class="row"><b>Impact</b><p>Two arrivals were absent. Dispatch was blocked. Financial impact is unknown.</p></div>
+<div class="row"><b>Risk</b><p>Retrying the full timestamp could repeat committed IDs. Holding the output avoids publication but delays dispatch information.</p></div>
+<div class="row"><b>Validation</b><p>Require 605 next, all nine source IDs exactly once and no extra writes on a second isolated pass.</p></div>
+<div class="row"><b>Rollback</b><p>Stop on failure. Restore the saved reader and matching checkpoint. Isolate new output until the audit passes.</p></div>
+<footer>Conditional proposal &nbsp; / &nbsp; Validation not performed &nbsp; / &nbsp; No change applied</footer>
+</section>
+<section class="dark">
+<header>05 &nbsp; / &nbsp; The engineering handoff</header>
+<div class="screen">
+<div><h2>One decision.<br><em>Every source.</em></h2>
+<p>Compare the proposed change with the observed failure. Open a numbered citation to inspect the masked record.</p>
+<p class="late">Download the approval as JSON or PDF. The original export includes the trace and recorded model replies.</p></div>
+<img alt="Recorded LOCUS approval screen for Harbor 27" src="../docs/assets/approval-workspace.webp">
+</div>
+<footer>Actual workspace capture &nbsp; / &nbsp; <a href="https://github.com/sriram-dev-687/LOCUS/tree/main/eval/results/reviews/harbor-27">Inspect the recorded investigation</a></footer>
+</section>
+<section>
+<header>06 &nbsp; / &nbsp; Live demonstration &nbsp; / &nbsp; SQLite</header>
+<h2>One failed job among <em>127.</em></h2>
+<div class="cols">
+<div class="rule"><h3>Measure the real input</h3><p>A separate SQLite application estimates storage from the repository's dependency lock. It emits an alert, query logs and measured profiles.</p>
+<h3 class="late">Investigate the evidence</h3><p>One entry has no size. The query counts one row, zero known sizes and a NULL total. A later success is for a different package.</p></div>
+<div class="rule"><h3>Do not substitute zero</h3><p>Hold the estimate. Request the missing measurement and require complete inputs before relying on the total.</p>
+<h3 class="late">Check independently</h3><p>A separate Python calculation reads the original lock without SQL and compares all 127 profiles. The original source stays unchanged.</p></div>
+</div>
+<footer>Local, repeatable workload used in development &nbsp; / &nbsp; tools/live_workload.py &nbsp; / &nbsp; Not a production benchmark</footer>
+</section>
+<section class="dark">
+<header>07 &nbsp; / &nbsp; A boundary that survives approval</header>
+<h2>An approval is a record, <em>not a trigger.</em></h2>
+<div class="three">
+<div class="rule"><h3>Approve</h3><p>Accept the displayed proposal, monitoring plan or request for evidence. Save the decision against that revision.</p></div>
+<div class="rule"><h3>Reject</h3><p>Record the reviewer's objection. The original evidence and investigation remain unchanged.</p></div>
+<div class="rule"><h3>Request evidence</h3><p>Re-read mounted inputs or supply a new ZIP. Inspect the new revision alongside the earlier finding.</p></div>
+</div>
+<div class="row late"><b><em>No executor</em></b><p>The graph ends before review. There is no deployment, database write or permission change behind any decision button.</p></div>
+<footer>Trusted local desk &nbsp; / &nbsp; Masked reviewer metadata &nbsp; / &nbsp; Stale or repeated decisions rejected</footer>
+</section>
+<section>
+<header>08 &nbsp; / &nbsp; Independent inspection</header>
+<h2>Judge the evidence, including the misses.</h2>
+<div class="three">
+<div class="rule"><div class="stat">25/25</div><h3>Family matches</h3><p>Known synthetic inputs across nine families. Zero history reads or cached replies.</p></div>
+<div class="rule"><div class="stat">17/20</div><h3>Cause matches</h3><p>Checked by reference terms and component. Three expected diagnoses were withheld.</p></div>
+<div class="rule"><div class="stat"><em>21/25</em></div><h3>Remedy types</h3><p>One additional plan was withheld for a missing safeguard. No fix was executed.</p></div>
+</div>
+<p class="late">15 conditional proposals. 3 monitoring plans. 7 evidence requests. Each handoff stopped for human review.</p>
+<footer><a href="https://github.com/sriram-dev-687/LOCUS/blob/main/eval/results/isolated/report.md">Row-level results and limitations</a> &nbsp; / &nbsp; Not held-out accuracy</footer>
+</section>
+<section class="dark orbit">
+<header>LOCUS &nbsp; / &nbsp; Live review</header>
+<h2 style="font-size:96px;margin-top:123px">LOCUS investigates.<br><em>You decide.</em></h2>
+<p class="hero" style="font-size:30px">Open a signal. Check the evidence.<br>Review the recovery plan.</p>
+<footer><a href="https://github.com/sriram-dev-687/LOCUS">github.com/sriram-dev-687/LOCUS</a> &nbsp; / &nbsp; Design, usage declaration and live demo guide in docs/</footer>
+</section>
+</html>
