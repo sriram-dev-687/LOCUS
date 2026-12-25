@@ -424,6 +424,49 @@
       "type": "object"
     },
     "JsonValue": {},
+    "PlanReview": {
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "aligned",
+            "wrong_target",
+            "missing_safeguard",
+            "insufficient",
+            "unavailable"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "reference": {
+          "default": "",
+          "title": "Reference",
+          "type": "string"
+        },
+        "plan_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict",
+        "evidence",
+        "plan_digest"
+      ],
+      "title": "PlanReview",
+      "type": "object"
+    },
     "Radius": {
       "additionalProperties": false,
       "properties": {
@@ -499,6 +542,7 @@
             "pattern": "\\S",
             "type": "string"
           },
+          "minItems": 1,
           "title": "Risks",
           "type": "array"
         },
@@ -508,6 +552,7 @@
             "pattern": "\\S",
             "type": "string"
           },
+          "minItems": 1,
           "title": "Impacted Components",
           "type": "array"
         },
@@ -517,6 +562,7 @@
             "pattern": "\\S",
             "type": "string"
           },
+          "minItems": 1,
           "title": "Validation Plan",
           "type": "array"
         },
@@ -526,8 +572,20 @@
             "pattern": "\\S",
             "type": "string"
           },
+          "minItems": 1,
           "title": "Rollback",
           "type": "array"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanReview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [

@@ -184,16 +184,34 @@ class RootCause(Model):
     claims: list[Claim]
 
 
+class PlanReview(Model):
+    verdict: Literal[
+        "aligned", "wrong_target", "missing_safeguard", "insufficient", "unavailable"
+    ]
+    evidence: list[Text] = Field(min_length=1)
+    reference: str = ""
+    plan_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class Remediation(Model):
     type: Action
     applied: Literal[False] = False
     label: Literal["PROPOSED - NOT APPLIED"] = "PROPOSED - NOT APPLIED"
     proposed_patch: Text
     target: Text
-    risks: list[Text]
-    impacted_components: list[Text]
-    validation_plan: list[Text]
-    rollback: list[Text]
+    risks: list[Text] = Field(min_length=1)
+    impacted_components: list[Text] = Field(min_length=1)
+    validation_plan: list[Text] = Field(min_length=1)
+    rollback: list[Text] = Field(min_length=1)
+    # Legacy snapshots retain their original serialized form and revision.
+    review: PlanReview | None = Field(
+        default=None, exclude_if=lambda review: review is None
+    )
+
+    def digest(self) -> str:
+        from hashlib import sha256
+
+        return sha256(self.model_dump_json(exclude={"review"}).encode()).hexdigest()
 
 
 class Flag(Model):
@@ -269,7 +287,7 @@ class Package(Model):
     @model_validator(mode="after")
     def verify(self) -> Self:
         """Check citations and consistent confidence at the package boundary."""
-        from .verifier import verify_claim, verify_facts
+        from .verifier import target_supported, verify_claim, verify_facts
 
         items = {e.id: e for e in self.evidence}
         if (
@@ -314,6 +332,40 @@ class Package(Model):
         ]
         if any(ref not in items for ref in references):
             raise ValueError("Dangling evidence reference")
+        review = self.remediation.review
+        change = self.remediation.type not in {"escalate", "wait"}
+        if review:
+            cited = {r.id for claim in self.root_cause.claims for r in claim.evidence}
+            if (
+                any(
+                    ref not in items
+                    or items[ref].quarantined
+                    or any(
+                        flag.evidence == ref for flag in self.security.injection_flags
+                    )
+                    for ref in review.evidence
+                )
+                or (review.reference and review.reference not in review.evidence)
+                or not cited.intersection(review.evidence)
+            ):
+                raise ValueError("Invalid remediation evidence")
+        if (
+            change
+            and self.schema_version != "1.1"
+            and (
+                not review
+                or review.verdict != "aligned"
+                or review.plan_digest != self.remediation.digest()
+                or not review.reference
+                or self.detection.assessment != "confirmed"
+                or self.root_cause.missing_evidence
+                or self.usage.inference != "completed"
+                or not target_supported(
+                    self.remediation.target, [items[ref] for ref in review.evidence]
+                )
+            )
+        ):
+            raise ValueError("Actionable change requires an evidenced plan review")
         if (
             not self.root_cause.claims
             or self.summary.what_broke != self.root_cause.symptom
