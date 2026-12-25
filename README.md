@@ -6,7 +6,7 @@
   <a href="#run-locus">Run locally</a> &nbsp; / &nbsp;
   <a href="#inspect-the-evidence">Inspect the evidence</a> &nbsp; / &nbsp;
   <a href="#evaluate-a-new-incident">Evaluate a new incident</a> &nbsp; / &nbsp;
-  <a href="presentation/LOCUS.pdf">Presentation</a> &nbsp; / &nbsp;
+  <a href="presentation/LOCUS-Engineering-Review.pdf">Presentation</a> &nbsp; / &nbsp;
   <a href="docs/LOCUS-Design.pdf">Design PDF</a> &nbsp; / &nbsp;
   <a href="docs/USAGE_DECLARATION.md">Usage declaration</a>
 </p>
@@ -19,9 +19,31 @@ Nine arrivals were in the source manifest. Seven reached dispatch. The sync job 
 
 LOCUS is a read-only incident investigator for data platforms. Give it a symptom and access to evidence. It traces dependencies, tests competing explanations and prepares a proposal for an engineer. If it cannot establish a cause, the report says **Cause unresolved** and lists the missing checks.
 
-**[Inspect the seven Harbor inputs](incidents/harbor-27) · [Read the recorded investigation](eval/results/demo/harbor-27/report.json) · [See all 25 regression outcomes](eval/results/isolated/report.md)**
+**[Open the approval PDF](eval/results/reviews/harbor-27/approval.pdf) · [Inspect the seven inputs](incidents/harbor-27) · [Trace the diagnosis](eval/results/reviews/harbor-27/report.json) · [Reproduce the live demo](docs/LIVE_DEMO.md)**
 
 Harbor 27 is a controlled example used during development, not a hidden benchmark. The answer and recorded output are not in the input folder.
+
+## What would you approve?
+
+**Don't roll back the print setting.** Review a reader change instead. The time-only cursor reproduces all recorded pages; advancing by time **and** ID over the frozen manifest reaches all nine distinct IDs in three pages. This is an in-memory calculation, not a production query or a successful recovery.
+
+| Engineering decision | Evidence and conditions |
+| --- | --- |
+| Impact | 7/9 arrivals committed. Validation failed and publication was blocked. Customer count and revenue loss are unknown. |
+| Risk | Replaying from the previous timestamp inclusively could duplicate already committed arrivals. |
+| Validation | In isolation, resume after `604` at the boundary. Require `605` next, all nine IDs exactly once, and no extra writes on a second pass. |
+| Rollback | Preserve the output, reader revision and matching checkpoint. If validation fails, stop the trial, restore the pair and isolate the new output. |
+| Decision | **Conditional proposal, never applied.** Approval records the engineer's decision. There is no executor. |
+
+### Inspect three complete investigations
+
+| Input | Engineering question | Approval | Evidence, trace and replies |
+| --- | --- | --- | --- |
+| [Harbor 27](incidents/harbor-27) · synthetic | Where did two records disappear? | [PDF](eval/results/reviews/harbor-27/approval.pdf) / [JSON](eval/results/reviews/harbor-27/approval.json) | [Combined export](eval/results/reviews/harbor-27/report.json) |
+| [Shipment delay](incidents/shipment-delay) · synthetic | Can the old reader accept the new field type? | [PDF](eval/results/reviews/shipment-delay/approval.pdf) / [JSON](eval/results/reviews/shipment-delay/approval.json) | [Combined export](eval/results/reviews/shipment-delay/report.json) |
+| [Local SQLite workload](tools/LIVE_WORKLOAD.md) · measured | Why was one storage estimate incomplete even though later jobs succeeded? | [PDF](eval/results/reviews/inventory-03/approval.pdf) / [JSON](eval/results/reviews/inventory-03/approval.json) | [Combined export](eval/results/reviews/inventory-03/report.json) |
+
+Each example directory has a self-contained `report.html` for local inspection. All three used live local inference without history, organization-specific policy or cached replies. The SQLite input exposed a correlation bug during development; the corrected run is a reproducible regression, **not** a held-out result.
 
 ## Run LOCUS
 
@@ -33,7 +55,7 @@ uv run --locked python -m core.cli serve
 
 Open **[127.0.0.1:8080](http://127.0.0.1:8080)**. Select **New investigation → Existing → harbor-27 → Investigate**. To demonstrate an upload instead, select the seven-file folder or ZIP its contents and choose **Upload**. Do not include reports or reviewer notes. **Watch replay** is a guided example, not a live investigation.
 
-No model available? Open the saved [engineer report](eval/results/demo/shipment-delay/report.html) locally or read its [JSON export](eval/results/demo/shipment-delay/report.json) on GitHub. A missing model is reported as unavailable, never replaced by a canned diagnosis.
+No model available? Open the saved [engineer report](eval/results/reviews/shipment-delay/report.html) locally or read its [JSON export](eval/results/reviews/shipment-delay/report.json) on GitHub. A missing model is reported as unavailable, never replaced by a canned diagnosis.
 
 **Container alternative:** `docker compose up --build` uses a host Ollama service reachable from Docker. The container runs as a non-root user with a read-only filesystem, read-only incident and playbook mounts, and writable output storage. See [setup and reproduction](docs/REPRODUCIBILITY.md) for permissions.
 
@@ -67,7 +89,7 @@ flowchart LR
 | Observe | Is this a failure, a recovery, a false alarm or an unsupported signal? Separate unrelated events and look upstream. | [Discovery](connectors/discovery.py), [correlation](core/correlate.py) |
 | Investigate | What would be true if each explanation were correct? Compare runs, schema, logs, metrics, deployments and dependency edges. | [Hypotheses](core/hypotheses.py), [predicates](core/predicates.py) |
 | Diagnose | Does the evidence explain the mechanism, or only locate a symptom? Check rival explanations, timestamps, exact quotes and record hashes. | [Reconciliation](core/reconciliation.py), [causal paths](core/reasoning.py), [verifier](core/verifier.py) |
-| Recommend | What should an engineer change, what could go wrong and how would recovery be validated or reversed? | [Recovery plans](core/recovery.py) |
+| Recommend | Check the proposed target against structured records. A separate constrained model pass can reject the plan. A digest binds an accepted review to the exact proposed change, safeguards and recovery steps. | [Recovery plans](core/recovery.py), [approval checks](core/approval.py) |
 | Package | Can another person review the evidence, reproduce the report and make an independent decision? | [Workflow](core/graph.py), [export](core/export.py), [review](ui/app.py) |
 
 The local model chooses among constrained options. Python checks predictions against retrieved records; the model cannot call arbitrary tools. A dependency edge is not automatically a cause. A separate critic pass uses the **same model**, not a second independent model. A rejected explanation cannot earn confidence just by accumulating citations.
@@ -118,9 +140,17 @@ The [isolated regression](eval/results/isolated/report.md) ran **25 known synthe
 | First affected component | 20/20 | Only cases with a labeled component |
 | Cause terms, family and component | 17/20 | Three expected diagnoses were withheld |
 | Attribute or abstain | 22/25 | Includes five cases where withholding was expected |
-| Remedy type | 22/25 | Checks category, not whether a proposed change would work |
+| Remedy type | 21/25 | Checks category, not whether a proposed change would work |
 
-One SQL case and one access case lacked paired runs and change history. In a contract case, the critic rejected the explanation. The scorecard counts all three as misses. Matching words is not proof of causation. **These results do not estimate performance on hidden or production incidents.**
+One SQL case and one access case lacked paired runs and change history. In a contract case, the critic rejected the explanation. All three count as misses. In a [fourth case](eval/results/isolated/cases/quay-19.json) the rate-limit diagnosis matched, but the proposal reviewer flagged a missing safeguard. The expected remedy was withheld. **These results do not estimate performance on hidden or production incidents.**
+
+**15 conditional proposals, 3 monitoring plans and 7 evidence requests.** All 25 handoffs remained pending. Each linked recording contains the masked package inside `trace.snapshot`, the tool and model steps, responses and the approval sheet. To verify them without inference:
+
+```sh
+uv run --locked python -m eval.grade_reports eval/results/isolated/cases
+```
+
+For new local model results:
 
 ```sh
 uv run --locked python -m core.cli run-all --isolated --dir eval/blind --out out/regression-01
@@ -133,7 +163,9 @@ Despite its directory name, `eval/blind` is now a regression set. The [historica
 
 Open `report.html` in the incident output folder or use the investigation desk. **Export Report JSON** downloads `LOCUS-<id>.json` with the validated `package`, ordered `trace` and recorded `responses`. The three originals remain available. [Snapshot replay](docs/FRAMEWORK.md#replay-semantics) checks the saved package and renders it again without asking the model to diagnose it twice.
 
-The graph ends at `AWAITING_HUMAN_DECISION`. An engineer can **approve**, **reject** or **request more investigation**. The decision is recorded separately against the reviewed revision. **Even approval cannot restart a job, deploy code or change permissions.**
+**Approval JSON** exports the decision sheet with its record hashes. **Print / PDF** opens a standalone printable version. Diagnosis confidence and readiness are different: a well-supported cause can still result in a withheld change. Validation is a proposed checklist, never a completed production test.
+
+The graph ends at `AWAITING_HUMAN_DECISION`. An engineer can **approve**, **reject** or **request more investigation**. A decision applies only to the displayed proposal, monitoring plan or evidence request. A requested deeper read archives the mounted report; for temporary uploads, supply an updated bundle to start a linked review. **Even approval cannot restart a job, deploy code or change permissions.**
 
 ## Operating boundaries
 

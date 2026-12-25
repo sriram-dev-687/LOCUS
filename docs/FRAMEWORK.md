@@ -271,7 +271,7 @@ The recommendation node normally chooses the first remediation type on a support
 
 For the sample, the package proposes a compatibility change. A reviewer should compare producer and consumer expectations, inspect both recorded schemas, assess risks for existing consumers, and define the criteria for downstream freshness to recover. `core/recovery.py` scopes the review plan to the target and dependent work. A confirmed cursor gap calls for a boundary and repeatability test plus a compatible reader and checkpoint rollback. A filter exclusion requires policy review. Unresolved losses request more evidence rather than a repair. The system has not captured a rollback snapshot or performed a dry run.
 
-The proposal includes risk, affected components, validation and rollback from trusted playbook templates. A supported run can use a model-generated description. The package enforces `applied=false` and the literal label `PROPOSED - NOT APPLIED`. Neither CLI nor API interprets proposal text as a command.
+Each proposal includes risk, affected components, validation and rollback. The `review_plan` role receives the proposed plan, the diagnosis and a bounded evidence window. It can return `aligned`, `wrong_target`, `missing_safeguard` or `insufficient`. It cannot write a patch or select a tool. If review is missing or critical evidence is absent, the change is withheld. New actionable packages require a matching plan digest and a retrieved, unflagged citation. The package enforces `applied=false` and the literal label `PROPOSED - NOT APPLIED`. Neither CLI nor API interprets proposal text as a command.
 
 ## Human review
 
@@ -280,14 +280,14 @@ The server renders the current package through Jinja with autoescaping. The home
 1. Start at **Overview**. Read the symptom, severity, first affected component and confidence separately.
 2. Follow a numbered reference into **Evidence**. The selected record opens even when a search filter was hiding it. Its source, locator, masked excerpt, retrieval time and hash are visible.
 3. Inspect **Cause & impact**, **Timeline** and **Hypotheses**. Check whether the change preceded failure and what would have ruled the leader out.
-4. Expand **Risks, validation & rollback**. Read the next checks when the investigation abstains.
+4. Inspect the **Approval package**. Compare observed behavior with the proposal, check impact, risks, validation, rollback and verifier results. Read the next checks when the investigation abstains.
 5. Select a decision and confirm. Cancel closes the prompt without writing. An accepted decision saves one separate file and locks the incident ID.
 
 | Action | Recorded choice | Actual effect |
 | --- | --- | --- |
 | Approve | approve | Records acceptance only |
 | Reject | reject | Records rejection only |
-| Request more investigation | request_more_investigation | Records the request. No automatic retry or assignment |
+| Request more investigation | request_more_investigation | For mounted inputs, request a deeper read-only revision. Temporary inputs require an explicit linked reupload. |
 
 The POST includes a digest over the validated compact package serialization. Under a per-ID lock, the server recalculates that revision and rejects duplicate or stale decisions with HTTP 409. A successful write contains choice, revision and UTC time. The source package retains its pending state. The live page reads the separate decision file. A downloaded HTML snapshot contains no live approval controls.
 
@@ -358,6 +358,8 @@ Open the local desk at `http://127.0.0.1:8080`. The container runs Python 3.11 a
 | GET /reports/{name}/report.json | Download one investigation with its full package, trace and model replies |
 | GET /reports/{name}/evidence/{item_id} | Resolve one masked ledger record by ID |
 | POST /reports/{name}/decision | Record a revision-bound choice once |
+| GET /reports/{name}/approval.json | Download the decision brief and any matching review record |
+| GET /reports/{name}/approval.html | Print the decision brief or save it to PDF |
 
 The CLI also supports `run-all --dir`, `validate-playbooks`, `export-schemas` and `serve`. Batch execution is sequential. There is no background queue. A slow model can keep the browser waiting for the webhook to finish.
 

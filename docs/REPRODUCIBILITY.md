@@ -14,6 +14,14 @@ The tests include real Ollama investigations. Start Ollama and install the confi
 
 ## Isolated evaluation
 
+To check the published artifacts **without Ollama**, run:
+
+```sh
+uv run --locked python -m eval.grade_reports eval/results/isolated/cases
+```
+
+Each compact recording includes a `trace` (with its full `snapshot`), recorded `responses` and `approval` sheet. The grader verifies the package and response digests, plan review, references and original isolation markers before scoring. It recomputes the approval view independently. No label file is loaded by the investigation graph. Checksums establish internal consistency, not source authenticity or production efficacy.
+
 For the [25-case regression](../eval/results/isolated/report.md), use a previously unused output directory. Unset `LOCUS_RESPONSE_CACHE` and `LOCUS_CACHE_ONLY`; the CLI rejects active caches rather than silently reusing model responses.
 
 ```sh
@@ -29,7 +37,7 @@ Docker uses UID 10001. On Linux with an existing user-owned output directory, cr
 
 ## Saved results
 
-Start Ollama and pull the configured qwen3:4b-instruct model before the suite. Temperature is zero, seed 42, prompt version v3. The trace records cumulative tokens reported by Ollama. Run python -m tools.probe_incident_inputs for the 14 live intake scenarios.
+Start Ollama and pull the configured qwen3:4b-instruct model before the suite. Temperature is zero, seed 42, prompt version v4. The trace records cumulative tokens reported by Ollama. Run python -m tools.probe_incident_inputs for the 14 live intake scenarios.
 
 Fresh investigations can differ in retrieval timestamps, wall time and available memory. To recover exactly the reviewed package, run `uv run python -m core.cli replay --trace out/shipment-delay/trace.json`. This is snapshot replay. It checks the package digest, citations and schema, then regenerates the report from the saved data. It does not rerun the model or query current inputs. A digest detects accidental changes, not deliberate replacement of a trace by someone who can write the directory. Keep traces private and use trusted files.
 
@@ -43,7 +51,7 @@ To refresh exported schemas after model edits run `uv run python -m core.cli exp
 
 ## Incident kit
 
-The presentation's historical 174/180 result counts inputs meeting all applicable automated checks in a development review. All 180 produced reports, six missed at least one check and three additional invalid uploads were rejected. That review combined multiple runs with 866 cache hits. It is not a fresh-inference score, an accuracy estimate or the 25-case evaluation above. The generated kit and local run folders are not distributed with the source.
+The historical 174/180 result counts inputs meeting all applicable automated checks in a development review. All 180 produced reports, six missed at least one check and three additional invalid uploads were rejected. That review combined multiple runs with 866 cache hits. It is not a fresh-inference score, an accuracy estimate or the 25-case evaluation above. The generated kit and local run folders are not distributed with the source.
 
 Start the configured local Ollama model. From the repository root, run the first command only if the kit does not exist. The generator refuses to overwrite it.
 

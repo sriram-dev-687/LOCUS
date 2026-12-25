@@ -6,7 +6,19 @@ Python dependencies are listed in pyproject.toml and resolved in uv.lock. The ru
 
 ## Model and measured usage
 
-- Default: `qwen3:4b-instruct` via local Ollama; `qwen3:0.6b` was also used for development comparisons. See [role prompts and output constraints](../core/llm.py) and [configuration](../config.yaml). Defaults: prompt revision `v3`, seed `42`, temperature `0`, context `4096`. A generation seed is not a diagnosis.
+- Default: `qwen3:4b-instruct` via local Ollama; `qwen3:0.6b` was also used for development comparisons. See [role prompts and output constraints](../core/llm.py) and [configuration](../config.yaml). Defaults: prompt revision `v4`, seed `42`, temperature `0`, context `4096`. A generation seed is not a diagnosis.
+- The [three engineering reviews](../eval/results/reviews) used the same Qwen digest as the historical shipment package below. All were isolated with zero cache hits. The separate proposal critic uses the same local model with a different prompt. No external inference or production access was used for these runs.
+
+| Recorded review | Input tokens | Output tokens | Tool reads | Model replies |
+| --- | ---: | ---: | ---: | ---: |
+| [Harbor 27](../eval/results/reviews/harbor-27/report.json) | 8,424 | 130 | 6 | 5 |
+| [Shipment delay](../eval/results/reviews/shipment-delay/report.json) | 4,287 | 132 | 7 | 5 |
+| [SQLite inventory](../eval/results/reviews/inventory-03/report.json) | 3,589 | 136 | 6 | 5 |
+| Total for these three runs | 16,300 | 398 | 19 | 15 |
+
+The [regression scorecard](../eval/results/isolated/report.md) reports a separate cohort. Counts are the recorded inference and tool counters, not all development, preflight or test calls.
+
+### Historical example
 - The [saved shipment package](../eval/results/demo/shipment-delay/package.json) records digest `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`, 3,461 input and 94 output tokens, 20 read calls and no cache hits. Its [combined export](../eval/results/demo/shipment-delay/report.json) includes five recorded replies. These are per-investigation counters, not totals for development, setup, preflight or all model processes.
 - For any new run inspect `package.usage` in the export, including model digest, token counts, tool calls, duration, cache hits and inference status. Historical evaluation runs with cache hits reused recorded replies. Use `--isolated` for fresh evaluation.
 

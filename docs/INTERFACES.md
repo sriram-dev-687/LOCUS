@@ -28,14 +28,20 @@
 | `GET /reports/{name}` | Renders the persisted `package.json` as self-contained HTML |
 | `GET /reports/{name}/report.json` | **Export Report JSON** downloads the package, trace and recorded model responses together as `LOCUS-<id>.json` |
 | `GET /reports/{name}/package.json` | Downloads the masked, schema-validated `package.json` |
+| `GET /reports/{name}/approval.json` | Decision sheet, model verdict, masked references and any matching human decision. No-store response. |
+| `GET /reports/{name}/approval.html` | Printable review sheet. Use Print / Save PDF in the browser. |
 | `GET /reports/{name}/evidence/{item_id}` | Returns one immutable masked ledger record by ID |
-| `POST /reports/{name}/decision` | Accepts `{"choice": "approve\|reject\|request_more_investigation", "revision": "<sha256>"}`; writes `decision.json` once under lock (`409` if stale or already decided) |
+| `POST /reports/{name}/decision` | Accepts `{"choice": "approve\|reject\|request_more_investigation", "revision": "<sha256>"}` and optional `reviewer` and `comment`. An approval or rejection records only the scoped decision. Stale or duplicate submissions return 409. |
+
+`request_more_investigation` on a mounted bundle runs a deeper read-only pass; the previous revision is archived under `out/.revisions/<id>/<revision>/`. On temporary evidence the response instead says `investigated: false`, `requires_reupload: true`. To follow up, submit a fresh ID, complete files, `parent_id` and `parent_revision` to `/incidents/stream`. The desk can do this with a ZIP. Reusing an existing ID is rejected. Review names are self-reported labels, not verified identities. The original package stays pending; the live approval export joins the separate matching decision.
 
 ## Output artifacts (`out/<incident_id>/`)
 
 - `package.json` — canonical validated investigation package (`AWAITING_HUMAN_DECISION`)
 - `report.json` — single-file export with `package`, `trace` and `responses` sections. Keep it beside `report.html` for offline downloads. Treat this file as private incident evidence.
 - `report.html` — self-contained, autoescaped report for offline inspection
+- `approval.json`, `approval.html` — evidence-linked pre-decision sheet and print view
+- `review.json` — when present, source type, revision and masked history for a streamed or revised investigation
 - `trace.json` — ordered reads, model role calls, mined templates, diffs, loop reasons, snapshot, and SHA-256 `digest`
 - `blocked_actions.json` — persistent sanitized log of denied gateway calls
 - `signature.json` — abstract signature used only as a retrieval hint for future incidents
