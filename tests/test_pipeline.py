@@ -34,6 +34,12 @@ def test_sample(case, tmp_path):
     assert "shipments.parcel_id" in {r["field"] for r in p.column_impact}
     assert any("shipments" in step for step in p.remediation.validation_plan)
     assert p.status == "AWAITING_HUMAN_DECISION" and not p.remediation.applied
+    assert p.remediation.review and p.remediation.review.verdict == "aligned"
+    changed = p.model_dump(mode="json")
+    changed["remediation"]["proposed_patch"] = "Replace a different component"
+    changed["summary"]["recommended_change"] = changed["remediation"]["proposed_patch"]
+    with pytest.raises(ValueError, match="evidenced plan review"):
+        Package.model_validate(changed)
     assert replay(folder / "trace.json") == p
     assert json.loads((folder / "replay/report.json").read_bytes()) == json.loads(
         (folder / "report.json").read_bytes()

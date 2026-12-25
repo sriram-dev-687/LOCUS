@@ -253,7 +253,7 @@ def test_disagreeing_review_cannot_confirm_the_mechanism(monkeypatch, tmp_path):
             assert "leader" not in context
             assert any("SELECT key_id" in e.excerpt for e in items)
             return Advice(choice="write_filter", reference=items[0].id)
-        assert role not in {"diagnose", "recommend"}
+        assert role not in {"diagnose", "review_plan"}
         return Advice(choice=context["choices"][0])
 
     monkeypatch.setattr("core.llm.preflight", lambda *a, **k: "test")

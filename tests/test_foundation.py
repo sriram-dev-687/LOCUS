@@ -178,11 +178,14 @@ def test_contracts():
         "type": "wait",
         "proposed_patch": "wait",
         "target": "unknown",
-        "risks": [],
-        "impacted_components": [],
-        "validation_plan": [],
-        "rollback": [],
+        "risks": ["An intervention could disrupt healthy work."],
+        "impacted_components": ["unknown"],
+        "validation_plan": ["Check the next scheduled result."],
+        "rollback": ["No change to reverse."],
     }
+    for field in ("risks", "impacted_components", "validation_plan", "rollback"):
+        with pytest.raises(ValidationError):
+            Remediation(**{**data, field: []})
     with pytest.raises(ValidationError):
         Remediation(**data, applied=True)
     assert Remediation(**data).applied is False

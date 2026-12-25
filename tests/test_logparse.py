@@ -252,7 +252,8 @@ def test_mixed_timezones_window_filter_and_truncation_gap(tmp_path, monkeypatch)
     p = run(bundle, tmp_path / "out2", cfg)
     assert any("Log truncated" in gap for gap in p.ingestion_gaps)
     assert any("Log truncated" in gap for gap in p.root_cause.missing_evidence)
-    assert p.schema_version == "1.1"
+    assert p.schema_version == "1.2"
+    assert p.remediation.type == "escalate" and not p.remediation.applied
 
 
 def test_template_association_without_run_id(tmp_path):
