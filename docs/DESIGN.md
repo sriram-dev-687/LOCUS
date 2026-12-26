@@ -34,4 +34,6 @@ Budgets are cooperative. The session checks elapsed time and call counts between
 
 ## Scope
 
-The default connector indexes files and finite HTTP event windows. The optional Google Cloud adapter adds a bounded Cloud Run log query to a local alert. Scope comes from the operator, not the alert or model. An incomplete read records an evidence gap. BigQuery metadata, Airflow and Git live APIs are not implemented. The strongest diagnoses require structured component identifiers, timestamped changes and comparable snapshots. Confidence is not calibrated for production and the desk is not a multi-user service.
+Local files and Ollama are the defaults. Operator-selected profiles add bounded Airflow, BigQuery metadata, Git, metrics, Kubernetes and lineage reads. Cloud Logging has a separate adapter. Incomplete reads become evidence gaps. Optional hosted models receive masked context under the same decision schema; a configuration fingerprint is not a weights hash.
+
+Authenticated MCP and telemetry listeners are separate from the trusted local desk. Slack actions require a signed, authorized reviewer and the current revision. Teams links to the desk. Agents can retrieve approved proposals, never execute them. Validate permissions, data residency and transport controls per deployment. Confidence is not calibrated for production.

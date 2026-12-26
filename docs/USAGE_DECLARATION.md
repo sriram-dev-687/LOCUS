@@ -16,7 +16,17 @@ Python dependencies are listed in pyproject.toml and resolved in uv.lock. The ru
 | [SQLite inventory](../eval/results/reviews/inventory-03/report.json) | 3,589 | 136 | 6 | 5 |
 | Total for these three runs | 16,300 | 398 | 19 | 15 |
 
-The [regression scorecard](../eval/results/isolated/report.md) reports a separate cohort. Counts are the recorded inference and tool counters, not all development, preflight or test calls.
+### Totals for the submitted recordings
+
+| Cohort | Input tokens | Output tokens | Tool reads | Model replies |
+| --- | ---: | ---: | ---: | ---: |
+| [25 isolated regression cases](../eval/results/isolated/report.md) | 84,690 | 2,572 | 165 | 123 |
+| Three engineering reviews | 16,300 | 398 | 19 | 15 |
+| **28 investigations** | **100,990** | **2,970** | **184** | **138** |
+
+These 103,960 tokens are the sum of the recorded input and output counters. All 28 investigations used the same model digest, prompt revision and settings listed here, with zero cache hits. Each tool call is a read through the evidence gateway. Each reply is a saved model response, not a tool call. The totals exclude setup, preflight, development, historical runs and tests. They are not a project-wide billing estimate.
+
+To audit a run, inspect `usage` in the package and `trace.steps` in the corresponding export. The [compact recordings](../eval/results/isolated/cases) store the package once under `trace.snapshot`. The [offline audit instructions](REPRODUCIBILITY.md#isolated-evaluation) require no model server.
 
 ### Historical example
 - The [saved shipment package](../eval/results/demo/shipment-delay/package.json) records digest `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`, 3,461 input and 94 output tokens, 20 read calls and no cache hits. Its [combined export](../eval/results/demo/shipment-delay/report.json) includes five recorded replies. These are per-investigation counters, not totals for development, setup, preflight or all model processes.
@@ -27,3 +37,9 @@ The [regression scorecard](../eval/results/isolated/report.md) reports a separat
 Sample alerts, test credentials and labels are synthetic. The 25 [regression cases](../eval/blind_notes.md) were originally written with separate AI assistance, not by a human teammate. The team has since used these cases and Harbor 27 in development. None is an unseen benchmark. The landing page replay is illustrative, not a model run.
 
 Default inference uses Ollama on the local host. Package installation and initial model download need network access. The optional [GCP CLI](LIVE_INPUTS.md) uses ADC and Google Cloud Logging. It is not triggered by a browser upload. Organizer tool responses are read from a local export directory. Do not put private data in sample bundles. Restrict access to reports and traces; masking can miss sensitive material. See [third-party credits](ATTRIBUTION.md).
+
+### Optional integrations and separate compatibility checks
+
+The [connection guide](CONNECTIONS.md) lists opt-in hosted model endpoints, telemetry, read-only APIs and human notification services. None contributed to the 28 recorded investigations. After those recordings, a local shipment run through Ollama's OpenAI-compatible API and another through LangChain's Ollama backend each reported 4,287 input and 132 output tokens. These development checks used the installed `qwen3:4b-instruct` model, not hosted providers. They are not additional benchmark cases.
+
+When using a non-native transport, declare the selected `usage.model`, `model_version`, service, deployment and region as applicable. `usage.digest` then identifies configuration, not weights. `usage.seed` is the configured seed; `usage.options.seed_sent` indicates whether the adapter sent it. The local context guard is not a server attestation. Record each run's token and tool counters separately. Source-profile HTTP requests are not separate gateway calls. Review provider retention and pricing before sending evidence. Model credentials are not part of the report.
