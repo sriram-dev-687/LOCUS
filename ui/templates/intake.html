@@ -1,6 +1,6 @@
 <dialog id="launcher" aria-labelledby="launch-title">
 <button class="close square" aria-label="Close">{{icon('x')}}</button>
-<div class="intake-mode label row"><i class="dot"></i><span id="model-status" role="status">Ollama · {{mode}}</span></div>
+<div class="intake-mode label row"><i class="dot"></i><span id="model-status" role="status">{{mode}}</span></div>
 <h2 id="launch-title">New investigation</h2>
 <div id="intake-form">
 <div class="intake-source" role="group" aria-label="Incident source">
@@ -51,7 +51,7 @@
 <div class="live-meta"><span id="active-id"></span><time id="elapsed">00:00</time></div>
 </div>
 <ol class="phases">
-{% for stage,name in [('OBSERVE_DETECT','Discover signals and evidence'),('INVESTIGATE','Test possible causes'),('DIAGNOSE','Review evidence with Ollama'),('RECOMMEND','Draft a proposed fix'),('PACKAGE','Build the report')] %}
+{% for stage,name in [('OBSERVE_DETECT','Discover signals and evidence'),('INVESTIGATE','Test possible causes'),('DIAGNOSE','Review evidence and citations'),('RECOMMEND','Draft a proposed fix'),('PACKAGE','Build the report')] %}
 <li data-stage="{{stage}}"><i>{{icon('check',13)}}</i>{{name}}<small></small></li>
 {% endfor %}
 </ol>

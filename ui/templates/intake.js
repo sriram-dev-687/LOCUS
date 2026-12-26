@@ -11,11 +11,12 @@
   play(false);
   dialog.showModal();
   const status=$('model-status');
-  status.textContent='Checking Ollama…';
+  status.textContent='Checking model…';
   fetch('/model/status',{cache:'no-store'}).then(r=>r.json()).then(info=>{
-    status.textContent=info.ready?'Ollama · '+info.model:info.model+' unavailable · Evidence only';
-    status.parentElement.classList.toggle('offline',!info.ready);
-  }).catch(()=>{status.textContent='Ollama status unavailable'});
+    const label=info.provider+' · '+info.model;
+    status.textContent=info.ready===null?label+' · Checked at run time':info.ready?label:info.model+' unavailable';
+    status.parentElement.classList.toggle('offline',info.ready===false);
+  }).catch(()=>{status.textContent='Model status unavailable'});
   chip.hidden=true;
  }
  document.querySelectorAll('[data-start]').forEach(button=>button.onclick=show);

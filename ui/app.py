@@ -151,7 +151,8 @@ def home():
         if not (OUT / path.name).exists():
             inputs.append(path.name)
     try:
-        mode = load_settings().model
+        cfg = load_settings()
+        mode = f"{cfg.provider} / {cfg.model}"
     except (OSError, ValueError, TypeError, yaml.YAMLError):
         mode = "unconfigured"
     # A broken local playbook must not block access to existing reports.
@@ -173,9 +174,9 @@ def model_status():
 
     try:
         cfg = load_settings()
-        return {"model": cfg.model, "ready": available(cfg)}
+        return {"model": cfg.model, "provider": cfg.provider, "ready": available(cfg)}
     except (OSError, ValueError, TypeError, yaml.YAMLError):
-        return {"model": "Ollama", "ready": False}
+        return {"model": "Invalid model configuration", "ready": False}
 
 
 @app.get("/framework", response_class=HTMLResponse)
@@ -409,6 +410,11 @@ def deeper_pass(source: Path, path: Path, review: Review, record: Record) -> str
 def decide(name: str, body: DecisionInput, request: Request):
     """Record a review only; no decision can execute a remediation."""
     local(request)
+    return record_decision(name, body)
+
+
+def record_decision(name: str, body: DecisionInput):
+    """Shared revision gate, called only after transport-specific authorization."""
     file = package_file(name)
     path = file.parent
     more = body.choice == "request_more_investigation"

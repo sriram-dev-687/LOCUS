@@ -71,8 +71,8 @@
 </details>
 <details name="faq">
 <summary>Can I run LOCUS without a model server?{{icon('plus',18)}}</summary>
-<p>Yes. Ollama runs Qwen locally after the model download. If Ollama is unavailable, LOCUS reports the evidence gap and withholds the diagnosis.</p>
-<a class="row" href="/framework#ollama-handoff">Configure Ollama {{icon('arrow',14)}}</a>
+<p>Yes, for evidence collection. A confirmed diagnosis requires model review. Local Ollama is the default; operators can explicitly configure another provider. LOCUS never switches providers after a failure.</p>
+<a class="row" href="/framework#ollama-handoff">Model connections {{icon('arrow',14)}}</a>
 </details>
 <details name="faq">
 <summary>How should I read the confidence score?{{icon('plus',18)}}</summary>
