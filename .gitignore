@@ -16,6 +16,7 @@ application_default_credentials.json
 
 build.log
 compose.override.yaml
+connections.local.yaml
 
 .uv-cache/
 .phase-results/
