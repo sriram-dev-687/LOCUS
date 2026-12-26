@@ -2,6 +2,8 @@
 
 LOCUS investigates a window of evidence. Your monitor decides when to open an incident. Keep the desk on loopback and send only records you are authorized to use. These interfaces are not an authenticated public webhook, durable queue or continuous subscription.
 
+For authenticated JSON envelopes, OTLP logs, alert webhooks and additional live read profiles, see [connections](CONNECTIONS.md). They use separate opt-in processes, not the local desk endpoint.
+
 ## Application, web or stream processor
 
 Point a trusted local forwarder at `POST /events/{name}`. Use a fresh non-sensitive ID per incident and `Content-Type: application/x-ndjson`. The body is UTF-8, one JSON object per line, up to 2,000 objects and 10 MiB. Close the request body to start analysis. Include an alert and observations for the same time window. If the alert is missing, discovery derives a trigger but that is not a second independent source.

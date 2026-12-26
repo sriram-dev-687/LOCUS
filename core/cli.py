@@ -58,7 +58,7 @@ def selftest() -> None:
     cfg = settings(yaml.safe_load((ROOT / "config.yaml").read_text()))
     digest = preflight(cfg)
     print(
-        f"PASS Ollama structured output, canary and context {cfg.num_ctx} for {cfg.model} {digest[:12]}"
+        f"PASS {cfg.provider} structured output and canary; configured context {cfg.num_ctx} for {cfg.model} {digest[:12]}"
     )
     count = validate_playbooks(ROOT / "playbooks")
     print(f"PASS gateway, audit, masking. Installed playbooks validated: {count}")
@@ -72,6 +72,12 @@ def main() -> None:
         sub = commands.add_parser(command)
         sub.add_argument("--" + arg, required=True, type=Path)
         if command != "replay":
+            if command == "run":
+                sub.add_argument(
+                    "--connections",
+                    type=Path,
+                    help="Trusted read-only YAML profiles outside the incident (implies --isolated)",
+                )
             sub.add_argument("--out", type=Path, default=ROOT / "out")
             sub.add_argument(
                 "--isolated",
@@ -81,7 +87,23 @@ def main() -> None:
     for name in ("selftest", "validate-playbooks", "export-schemas"):
         commands.add_parser(name)
     commands.add_parser("serve")
-    commands.add_parser("mcp")
+    mcp = commands.add_parser("mcp")
+    mcp.add_argument(
+        "--transport", choices=("stdio", "streamable-http", "sse"), default="stdio"
+    )
+    mcp.add_argument("--port", type=int, default=8091)
+    bridge = commands.add_parser("bridge")
+    bridge.add_argument("--port", type=int, default=8092)
+    commands.add_parser("slack").add_argument("--port", type=int, default=8093)
+    commands.add_parser("agent").add_argument("--port", type=int, default=8094)
+    notify = commands.add_parser(
+        "notify", help="Preview a review card; delivery requires --send"
+    )
+    notify.add_argument("channel", choices=("slack", "teams"))
+    notify.add_argument("incident_id")
+    notify.add_argument("--interactive", action="store_true")
+    notify.add_argument("--send", action="store_true")
+    commands.add_parser("check-connections").add_argument("file", type=Path)
     commands.add_parser("fetch").add_argument("--case", required=True)
     cloud = commands.add_parser(
         "gcp", help="Add a bounded Cloud Run log read to an incident directory"
@@ -95,7 +117,39 @@ def main() -> None:
     cloud.add_argument("--out", type=Path, default=ROOT / "out")
     args = parser.parse_args()
     command = args.command
-    if command == "mcp":
+    if command == "check-connections":
+        from connectors.connections import profiles
+
+        try:
+            print(
+                "Validated (no network):",
+                ", ".join(p.kind for p in profiles(args.file)),
+            )
+        except (OSError, ValueError):
+            parser.error("Check file access and the connection profile fields")
+    elif command == "notify":
+        from integrations.review_bus import notify as deliver
+
+        print(deliver(args.incident_id, args.channel, args.send, args.interactive))
+    elif command in {"bridge", "agent", "slack"} or (
+        command == "mcp" and args.transport != "stdio"
+    ):
+        import uvicorn
+
+        from integrations import event_bridge, mcp_server, review_bus
+
+        services = {
+            "bridge": event_bridge.http_app,
+            "agent": review_bus.agent_app,
+            "slack": review_bus.slack_app,
+        }
+        app = (
+            mcp_server.http_app(args.transport)
+            if command == "mcp"
+            else services[command]()
+        )
+        uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False)
+    elif command == "mcp":
         from integrations.mcp_server import server
 
         server().run(transport="stdio")
@@ -171,10 +225,20 @@ def main() -> None:
         )
         summary = []
         for path in paths:
+            connector = None
+            if command == "run" and args.connections:
+                from connectors.connections import ConnectedBundle
+
+                connector = ConnectedBundle(path, args.connections)
             p = (
                 replay(path)
                 if command == "replay"
-                else run(path, args.out, isolated=args.isolated)
+                else run(
+                    path,
+                    args.out,
+                    isolated=args.isolated or connector is not None,
+                    connector=connector,
+                )
             )
             summary.append(
                 {

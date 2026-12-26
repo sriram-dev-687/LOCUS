@@ -8,10 +8,15 @@
 | `run-all --dir <path> [--isolated] [--out <folder>]` | Investigate each direct subdirectory sequentially. Keep labels and output outside this directory. |
 | `fetch --case <id>` | Read a local `<id>.json` from the trusted `LOCUS_TOOL_EXPORTS` directory. Keys are supported tool names such as `list_alerts` and `read_logs`. |
 | `gcp --incident <folder> --project <id> --region <region> --service <name> --until <time>` | Add an isolated [Cloud Run log window](LIVE_INPUTS.md) to local evidence. Requires `--extra gcp` in the uv invocation. |
-| `mcp` | Start the local MCP server on standard input/output. |
+| `mcp [--transport stdio\|streamable-http\|sse]` | Local stdio by default; authenticated HTTP on loopback port 8091. |
+| `check-connections <file>` | Validate operator profiles offline. |
+| `run --incident <folder> --connections <file>` | Isolated read-only API enrichment of a local incident. |
+| `bridge` | Authenticated event intake on loopback port 8092. |
+| `notify slack\|teams <id> [--interactive] [--send]` | Preview a minimal review card; explicit send, interactive actions for Slack only. |
+| `slack` / `agent` | Signed Slack actions (8093) / approved-proposal A2A retrieval (8094). See [connections](CONNECTIONS.md). |
 | `replay --trace <path>` | Verify `trace.json` digest/schema and rebuild artifacts under `replay/` |
 | `serve` | Start the local FastAPI investigation desk on port `8080` |
-| `selftest` | Verify masking, read allowlist, denial audit persistence, installed playbooks and live Ollama structured output |
+| `selftest` | Verify masking, read allowlist, denial audit persistence, installed playbooks and live structured output from the selected provider |
 | `validate-playbooks` | Validate every `playbooks/*.yaml` file against the strict contract |
 | `export-schemas` | Regenerate `schemas/{bundle,package,playbook}.schema.json` from Pydantic models |
 
@@ -20,7 +25,7 @@
 | Method & path | Behavior |
 | --- | --- |
 | `GET /` | Local investigation desk listing generated reports and mounted bundles |
-| `GET /model/status` | Check configured Ollama tag availability, not a full inference test |
+| `GET /model/status` | Provider and model; native Ollama checks the tag, other providers return `ready: null` until tested at run time. |
 | `POST /events/{name}` | Receive a bounded `application/x-ndjson` window and return progress followed by a report path or error. [Example](LIVE_INPUTS.md) |
 | `POST /incidents/stream` | Stream newline-delimited JSON stage events and the final report URL or error. Supply an incident ID and optionally a list of relative file names and UTF-8 content for a new incident. |
 | `POST /incidents` | Accepts `{"incident_id": "<id>"}` (ID only, never paths); `400` invalid ID, `403` cross-origin, `404` unknown bundle, `409` unavailable or already decided |
