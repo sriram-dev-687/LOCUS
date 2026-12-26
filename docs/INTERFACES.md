@@ -12,7 +12,9 @@
 | `check-connections <file>` | Validate operator profiles offline. |
 | `run --incident <folder> --connections <file>` | Isolated read-only API enrichment of a local incident. |
 | `bridge` | Authenticated event intake on loopback port 8092. |
-| `notify slack\|teams <id> [--interactive] [--send]` | Preview a minimal review card; explicit send, interactive actions for Slack only. |
+| `notify slack\|teams <id> [--interactive] [--send]` | Preview a plain Slack notice or Teams card. Explicit send; interactive actions for Slack only. |
+| `slack --setup-notifications` | Enable plain automatic Slack notices on new desk reports at next `serve` startup. Only a webhook is required. |
+| `slack --setup` / `slack --check` | [Configure Slack](SLACK_DEMO.md) in a private `.env.slack` or check the effective settings without sending a message. |
 | `slack` / `agent` | Signed Slack actions (8093) / approved-proposal A2A retrieval (8094). See [connections](CONNECTIONS.md). |
 | `replay --trace <path>` | Verify `trace.json` digest/schema and rebuild artifacts under `replay/` |
 | `serve` | Start the local FastAPI investigation desk on port `8080` |

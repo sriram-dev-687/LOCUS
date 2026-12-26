@@ -69,7 +69,7 @@ No model available? Open the saved [engineer report](eval/results/reviews/shipme
 | Model inference | [Provider settings](docs/CONNECTIONS.md#choose-one-model): native Ollama, OpenAI-compatible endpoints, OpenAI, Azure, Groq, OpenRouter, Gemini, Vertex AI, Bedrock or LangChain |
 | Evidence from a live system | [Read profiles](docs/CONNECTIONS.md#read-live-systems): Airflow, BigQuery metadata, GitHub, GitLab, Prometheus, Grafana, Kubernetes and Marquez. Cloud Logging retains its own CLI. |
 | Alerts and agent tools | [Separate authenticated listeners](docs/CONNECTIONS.md#agent-and-event-listeners): HTTP/SSE MCP and bounded JSON/NDJSON telemetry, including OTLP logs, Alertmanager and Pub/Sub |
-| Human review | [Slack and Teams cards](docs/CONNECTIONS.md#human-decisions-and-handoff), signed Slack decisions and read-only A2A retrieval of approved proposals |
+| Human review | [Automatic Slack notices](docs/SLACK_DEMO.md) with no links or buttons; separate [interactive Slack, Teams and read-only A2A options](docs/CONNECTIONS.md#human-decisions-and-handoff) |
 
 Validate the [example profiles](connections.example.yaml) without contacting a service:
 

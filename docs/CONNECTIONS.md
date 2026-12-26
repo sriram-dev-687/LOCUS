@@ -96,7 +96,9 @@ An identical normalized batch reuses the incident ID. The bridge responds with a
 
 ## Human decisions and handoff
 
-Set `LOCUS_REVIEW_URL` to the authorized desk URL. `notify slack <id>` or `notify teams <id>` **previews only** a minimal review card, not a raw report. To deliver, configure `LOCUS_SLACK_WEBHOOK` or `LOCUS_TEAMS_WEBHOOK` (Adaptive Card workflow) and explicitly append `--send`. Keep webhook URLs secret. Teams opens the desk for the final decision.
+For [automatic Slack notices](SLACK_DEMO.md), use `uv run --locked python -m core.cli slack --setup-notifications`, check with `slack --check`, and restart `serve`. The desk loads the opt-in flag and outgoing webhook from `.env.slack`; environment variables override the file. Notices contain only completion status, incident ID, severity and a no-change statement. No link or buttons. For a separate interactive profile, use `slack --setup` instead.
+
+`notify slack <id>` or `notify teams <id>` **previews only** a plain Slack notice or a Teams card. Set `LOCUS_REVIEW_URL` for Teams or interactive Slack only. For manual delivery, configure `LOCUS_SLACK_WEBHOOK` or `LOCUS_TEAMS_WEBHOOK` (Adaptive Card workflow) and explicitly append `--send`. Keep webhook URLs secret. Teams opens the desk for the final decision.
 
 For Slack Block Kit actions, configure a Slack app's interactivity callback to a protected HTTPS proxy forwarding to `POST 127.0.0.1:8093/slack/actions`. Set `LOCUS_SLACK_SIGNING_SECRET`, `LOCUS_SLACK_TEAM`, `LOCUS_SLACK_CHANNEL` and `LOCUS_SLACK_REVIEWERS` (comma-separated user IDs), start `slack`, and add `--interactive` to the Slack notification command. Only conditional proposals receive approve/reject buttons. Signed actions must be fresh (five minutes), from the configured workspace, channel and reviewer. Stale or duplicate decisions fail. Further investigation remains a desk action.
 

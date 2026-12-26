@@ -1,6 +1,6 @@
 # Live demonstration | LOCUS
 
-Optional recording: [send a Slack review card and verify the human decision](SLACK_DEMO.md). Use a fresh pending incident for each take.
+Optional recording: [show a plain Slack notification and review the report separately in LOCUS](SLACK_DEMO.md). Use a fresh pending incident for each take.
 
 Demonstrate a real measurement first, then a silent data loss example. The only live writes are local investigation files and an explicit human review record. The monitored source stays unchanged.
 
