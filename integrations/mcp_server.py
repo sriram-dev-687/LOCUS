@@ -1,4 +1,4 @@
-"""Local stdio-only MCP transport with a fixed read-only surface."""
+"""Local stdio or authenticated HTTP with a fixed read-only surface."""
 
 import os
 from pathlib import Path
@@ -10,6 +10,8 @@ from core.graph import ROOT, run
 from core.models import Package
 from core.security import mask
 
+from .access import Access
+
 
 def server(inputs=None, output=None):
     from ui.app import check_id
@@ -19,7 +21,7 @@ def server(inputs=None, output=None):
         raise RuntimeError("MCP disabled")
     src = Path(inputs or os.getenv("INCIDENT_ROOT", ROOT / "incidents")).resolve()
     out = Path(output or ROOT / "out").resolve()
-    app = FastMCP("locus")
+    app = FastMCP("locus", stateless_http=True)
 
     def folder(root, name):
         check_id(name)
@@ -55,6 +57,12 @@ def server(inputs=None, output=None):
         raise ValueError("Unknown evidence")
 
     return app
+
+
+def http_app(transport):
+    mcp = server()
+    app = mcp.streamable_http_app() if transport == "streamable-http" else mcp.sse_app()
+    return Access(app, "mcp")
 
 
 if __name__ == "__main__":
