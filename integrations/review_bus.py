@@ -17,6 +17,7 @@ from core.export import export_report
 from ui import app as desk
 from ui.revisions import DecisionInput, locked, read_review
 
+from . import slack_notice
 from .access import Access
 from .event_bridge import bounded_body
 
@@ -25,6 +26,8 @@ def card(name, channel, interactive=False):
     sheet = desk.approval(name)
     if sheet["decision"]:
         raise ValueError("This revision was already reviewed")
+    if channel == "slack" and not interactive:
+        return slack_notice.message(name, sheet["severity"])
     link = endpoint(os.environ["LOCUS_REVIEW_URL"]) + f"/reports/{name}#proposal"
     text = f"{sheet['severity']} / {name} / {sheet['readiness']} / revision {sheet['revision'][:12]}. No change applied."
     if channel == "teams":
@@ -93,6 +96,9 @@ def notify(name, channel, send, interactive):
     body = card(name, channel, interactive)
     if not send:
         return json.dumps(body, indent=2)
+    if channel == "slack" and not interactive:
+        slack_notice.send(body)
+        return "Slack accepted the notification. No decision recorded."
     url = os.environ[f"LOCUS_{channel.upper()}_WEBHOOK"]
     parsed = urlsplit(url)
     if (
