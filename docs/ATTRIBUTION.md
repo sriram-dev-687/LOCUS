@@ -13,6 +13,9 @@ The [dependency manifest](../pyproject.toml) and [lockfile](../uv.lock) identify
 | Secret detection | Yelp detect-secrets | Apache-2.0 |
 | Syntax trees | tree-sitter, tree-sitter-python, tree-sitter-java | MIT |
 | Optional Cloud Logging authentication | google-auth | Apache-2.0 |
+| Optional inference SDKs | google-genai, boto3 | Apache-2.0 |
+| Optional structured model adapters | LangChain, langchain-openai, langchain-anthropic, langchain-google-genai, langchain-ollama | MIT |
+| Access-token verification | PyJWT | MIT |
 | Development | pytest, Ruff, uv | MIT (uv also offers Apache-2.0) |
 | Local inference | [Ollama](https://github.com/ollama/ollama), [Qwen3 4B Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) | MIT; Apache-2.0 respectively |
 | Interface typeface | [Geist](https://github.com/vercel/geist-font), bundled Latin variable WOFF2 | [SIL Open Font License 1.1](../ui/static/LICENSE) |
