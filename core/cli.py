@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -94,7 +95,26 @@ def main() -> None:
     mcp.add_argument("--port", type=int, default=8091)
     bridge = commands.add_parser("bridge")
     bridge.add_argument("--port", type=int, default=8092)
-    commands.add_parser("slack").add_argument("--port", type=int, default=8093)
+    slack = commands.add_parser(
+        "slack", help="Configure or serve signed Slack decisions"
+    )
+    slack.add_argument("--port", type=int, default=8093)
+    options = slack.add_mutually_exclusive_group()
+    options.add_argument(
+        "--setup-notifications",
+        action="store_true",
+        help="Enable automatic plain Slack notices for new website reports",
+    )
+    options.add_argument(
+        "--setup",
+        action="store_true",
+        help="Save local Slack settings with hidden credential prompts",
+    )
+    options.add_argument(
+        "--check",
+        action="store_true",
+        help="Check Slack settings offline without printing secrets",
+    )
     commands.add_parser("agent").add_argument("--port", type=int, default=8094)
     notify = commands.add_parser(
         "notify", help="Preview a review card; delivery requires --send"
@@ -117,6 +137,44 @@ def main() -> None:
     cloud.add_argument("--out", type=Path, default=ROOT / "out")
     args = parser.parse_args()
     command = args.command
+    if command == "slack" or (command == "notify" and args.channel == "slack"):
+        from integrations import slack_config
+
+        try:
+            if command == "slack":
+                if args.setup or args.setup_notifications:
+                    slack_config.setup(notifications=args.setup_notifications)
+                    return
+                if args.check:
+                    slack_config.load(slack_config.FIELDS)
+                    slack_config.check(os.environ)
+                    mode = (
+                        "automatic notifications only"
+                        if os.getenv(slack_config.AUTO) == "1"
+                        else "interactive review"
+                    )
+                    print(
+                        f"Slack settings valid offline: {mode}. Live delivery not tested."
+                    )
+                    return
+                slack_config.load(slack_config.CALLBACK)
+                if not all(os.getenv(key) for key in slack_config.CALLBACK):
+                    parser.error("Missing Slack callback settings. Run slack --setup.")
+            else:
+                keys = []
+                if args.interactive:
+                    keys.append(slack_config.REVIEW)
+                if args.send:
+                    keys.append(slack_config.WEBHOOK)
+                slack_config.load(keys)
+                if not all(os.getenv(key) for key in keys):
+                    parser.error(
+                        "Missing Slack settings. Run slack --setup-notifications for plain notifications or slack --setup for buttons."
+                    )
+        except (OSError, UnicodeError, EOFError):
+            parser.error("Could not read input or save local Slack settings.")
+        except ValueError as exc:
+            parser.error(str(exc))
     if command == "check-connections":
         from connectors.connections import profiles
 
@@ -192,10 +250,19 @@ def main() -> None:
             parser.error("no playbooks installed yet")
         print(f"{count} valid playbooks")
     elif command == "serve":
-        import os
-
         import uvicorn
 
+        from integrations import slack_config
+
+        try:
+            slack_config.load((slack_config.AUTO,))
+            if os.getenv(slack_config.AUTO) == "1":
+                slack_config.load((slack_config.WEBHOOK,))
+                slack_config.check(os.environ)
+                print("Slack completion notices enabled (no links or buttons).")
+        except (OSError, ValueError):
+            os.environ[slack_config.AUTO] = "0"
+            print("Slack notices disabled. Check .env.slack with slack --check.")
         container = bool(os.getenv("INCIDENT_ROOT"))
         uvicorn.run(
             "ui.app:app",

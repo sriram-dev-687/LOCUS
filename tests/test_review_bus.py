@@ -2,17 +2,102 @@
 
 import hmac
 import json
+import os
 import secrets
+import sys
 import time
 from urllib.parse import urlencode
 
 import pytest
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 from fastapi.testclient import TestClient
 
+from core import cli
 from core.graph import ROOT
-from integrations import review_bus
+from integrations import review_bus, slack_config, slack_notice
 from ui import app as desk
+
+
+def test_plain_slack_setup_and_preview(review, tmp_path, monkeypatch, capsys):
+    name, _ = review
+    path = tmp_path / ".env.slack"
+    monkeypatch.setattr(slack_config, "FILE", path)
+    env = {k: v for k, v in os.environ.items() if k not in slack_config.FIELDS}
+    monkeypatch.setattr(os, "environ", env)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    webhook = "https://hooks.slack.com/services/TLOCAL/BTEST/" + secrets.token_urlsafe()
+    monkeypatch.setattr(slack_config, "getpass", lambda _: webhook)
+    monkeypatch.setattr(sys, "argv", ["locus", "slack", "--setup-notifications"])
+    cli.main()
+    assert slack_config.read_file() == {
+        slack_config.WEBHOOK: webhook,
+        slack_config.AUTO: "1",
+    }
+    monkeypatch.setattr(sys, "argv", ["locus", "slack", "--check"])
+    cli.main()
+    output = capsys.readouterr()
+    assert "automatic notifications only" in output.out
+    assert webhook not in output.out + output.err
+    monkeypatch.setattr(sys, "argv", ["locus", "notify", "slack", name])
+    cli.main()
+    notice = json.loads(capsys.readouterr().out)
+    (section,) = notice["blocks"]
+    assert section["text"]["type"] == "plain_text" and name in section["text"]["text"]
+    assert all(
+        word not in str(notice)
+        for word in ("http", "action_id", "button", "approve", "reject")
+    )
+    assert desk.approval(name)["decision"] is None
+
+
+def test_automatic_notice_disabled_by_default(review, monkeypatch):
+    name, _ = review
+    monkeypatch.delenv(slack_config.AUTO, raising=False)
+    monkeypatch.setenv(slack_config.WEBHOOK, "https://example.invalid")
+    package = desk.load_package(desk.package_file(name))
+    # A webhook for manual notifications must not opt into automatic delivery.
+    queue = BackgroundTasks()
+    slack_notice.schedule(queue, package)
+    assert not queue.tasks
+    with pytest.raises(ValueError, match="incoming webhook"):
+        slack_notice.send(slack_notice.message(name, "MEDIUM"))
+
+
+def test_local_slack_setup_and_check(tmp_path, monkeypatch, capsys):
+    path = tmp_path / ".env.slack"
+    monkeypatch.setattr(slack_config, "FILE", path)
+    env = {k: v for k, v in os.environ.items() if k not in slack_config.FIELDS}
+    monkeypatch.setattr(os, "environ", env.copy())
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    webhook = "https://hooks.slack.com/services/TLOCAL/BTEST/" + secrets.token_urlsafe()
+    signing = secrets.token_hex(16)
+    private = iter([webhook, signing])
+    public = iter(["CLOCAL", "UONE, UTWO"])
+    monkeypatch.setattr(slack_config, "getpass", lambda _: next(private))
+    monkeypatch.setattr("builtins.input", lambda _: next(public))
+    monkeypatch.setattr(sys, "argv", ["locus", "slack", "--setup"])
+    cli.main()
+    assert path.exists()
+    with monkeypatch.context() as callback:
+        callback.setattr(os, "environ", env.copy())
+        callback.setenv("LOCUS_SLACK_CHANNEL", "COVERRIDE")
+        slack_config.load(slack_config.CALLBACK)
+        assert os.environ["LOCUS_SLACK_CHANNEL"] == "COVERRIDE"
+        assert slack_config.WEBHOOK not in os.environ
+        assert os.environ["LOCUS_SLACK_REVIEWERS"] == "UONE,UTWO"
+        assert review_bus.slack_app()
+    monkeypatch.setattr(sys, "argv", ["locus", "slack", "--check"])
+    cli.main()
+    assert os.environ["LOCUS_SLACK_TEAM"] == "TLOCAL"
+    assert os.environ[slack_config.WEBHOOK] == webhook
+    monkeypatch.setenv("LOCUS_SLACK_TEAM", "TOTHER")
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    assert exc.value.code == 2
+    output = capsys.readouterr()
+    assert "valid offline" in output.out and "do not match" in output.err
+    for value in (webhook, signing):
+        assert value not in output.out + output.err
 
 
 @pytest.fixture
