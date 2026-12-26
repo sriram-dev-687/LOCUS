@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from core.graph import ROOT
+from integrations import slack_config, slack_notice
 from ui import app as web
 
 
@@ -171,6 +172,15 @@ def test_bad_playbooks_do_not_block_the_desk(desk, monkeypatch):
 def test_stream_upload_and_cleanup(desk, tmp_path, monkeypatch):
     from core.graph import STAGES
 
+    notices = []
+
+    def capture(body):
+        assert (web.OUT / "new-shipment" / "package.json").is_file()
+        notices.append(body)
+        raise ValueError("Slack unavailable")
+
+    monkeypatch.setenv(slack_config.AUTO, "1")
+    monkeypatch.setattr(slack_notice, "send", capture)
     raw = tmp_path / "staging"
     raw.mkdir()
     monkeypatch.setenv("LOCUS_UPLOAD_TMP", str(raw))
@@ -197,6 +207,9 @@ def test_stream_upload_and_cleanup(desk, tmp_path, monkeypatch):
     snapshot = package.read_bytes()
     assert desk.post("/incidents/stream", json=body).status_code == 409
     assert package.read_bytes() == snapshot
+    assert len(notices) == 1 and "new-shipment" in str(notices[0])
+    assert "parcel_id" not in str(notices[0])
+    assert not (package.parent / "decision.json").exists()
 
 
 def test_mounted_stream_respects_review(desk):

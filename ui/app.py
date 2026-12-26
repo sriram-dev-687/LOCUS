@@ -9,7 +9,7 @@ from pathlib import Path, PureWindowsPath
 from shutil import copyfile
 
 import yaml
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import (
@@ -29,6 +29,7 @@ from core.memory import atomic
 from core.models import Model, Package
 from core.playbooks import load as load_playbooks
 from core.security import mask
+from integrations import slack_notice
 
 from .intake import Intake, events, read_events, read_intake
 from .report import TEMPLATES, decision_label, framework_page, render
@@ -186,13 +187,14 @@ def framework():
 
 
 @app.post("/incidents")
-def webhook(body: Incident, request: Request):
+def webhook(body: Incident, request: Request, background: BackgroundTasks):
     """Accept a pre-mounted bundle ID, never paths or arbitrary tool arguments."""
     local(request)
     try:
         p = run(folder(INPUT, body.incident_id), OUT, create_only=True)
     except (ValueError, Timeout, OSError):
         raise HTTPException(409, "Bundle unavailable or ID already in use") from None
+    slack_notice.schedule(background, p)
     return {"report": "/reports/" + p.incident_id, "status": p.status}
 
 
@@ -281,7 +283,9 @@ def parent_history(body: Intake) -> list[Record]:
         return [*review.history, decision]
 
 
-async def staged_events(body: Intake, mounted: Path | None, history: list[Record]):
+async def staged_events(
+    body: Intake, mounted: Path | None, history: list[Record], background=None
+):
     """Publish a stream result and its provenance together, never a partial upload."""
     name = body.incident_id
     try:
@@ -304,6 +308,7 @@ async def staged_events(body: Intake, mounted: Path | None, history: list[Record
                         ):
                             raise FileExistsError
                         path.rename(OUT / name)
+                    slack_notice.schedule(background, p)
                 yield line
     except (OSError, ValueError, HTTPException):
         yield (
@@ -325,8 +330,10 @@ async def start_investigation(body: Intake):
             )
     elif (INPUT / body.incident_id).exists() or (OUT / body.incident_id).exists():
         raise HTTPException(409, "This ID is in use. Choose a new incident ID.")
+    background = BackgroundTasks()
     return StreamingResponse(
-        staged_events(body, mounted, history),
+        staged_events(body, mounted, history, background),
+        background=background,
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
