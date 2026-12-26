@@ -10,7 +10,7 @@ uv run python -m core.cli validate-playbooks
 uv run python -m core.cli selftest
 ```
 
-The tests include real Ollama investigations. Start Ollama and install the configured model first. `selftest` also needs Ollama. The optional mutation benchmark `uv run python -m eval.scorecard` writes results; run it in a separate working copy if preserving existing scorecards.
+The tests include real Ollama investigations. Start Ollama and install the configured model first. Use a clean environment without cloud overrides for this suite. `selftest` calls the selected provider. To exercise the optional dependency set, use `uv run --locked --all-extras python -m pytest -q`. See [connections](CONNECTIONS.md) for separate adapter checks. The optional mutation benchmark `uv run python -m eval.scorecard` writes results; run it in a separate working copy if preserving existing scorecards.
 
 ## Isolated evaluation
 

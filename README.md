@@ -4,9 +4,10 @@
 
 <p align="center">
   <a href="#run-locus">Run locally</a> &nbsp; / &nbsp;
+  <a href="docs/CONNECTIONS.md">Connections</a> &nbsp; / &nbsp;
   <a href="#inspect-the-evidence">Inspect the evidence</a> &nbsp; / &nbsp;
   <a href="#evaluate-a-new-incident">Evaluate a new incident</a> &nbsp; / &nbsp;
-  <a href="presentation/LOCUS-Engineering-Review.pdf">Presentation</a> &nbsp; / &nbsp;
+  <a href="presentation/LOCUS.pdf">Presentation</a> &nbsp; / &nbsp;
   <a href="docs/LOCUS-Design.pdf">Design PDF</a> &nbsp; / &nbsp;
   <a href="docs/USAGE_DECLARATION.md">Usage declaration</a>
 </p>
@@ -58,6 +59,25 @@ Open **[127.0.0.1:8080](http://127.0.0.1:8080)**. Select **New investigation →
 No model available? Open the saved [engineer report](eval/results/reviews/shipment-delay/report.html) locally or read its [JSON export](eval/results/reviews/shipment-delay/report.json) on GitHub. A missing model is reported as unavailable, never replaced by a canned diagnosis.
 
 **Container alternative:** `docker compose up --build` uses a host Ollama service reachable from Docker. The container runs as a non-root user with a read-only filesystem, read-only incident and playbook mounts, and writable output storage. See [setup and reproduction](docs/REPRODUCIBILITY.md) for permissions.
+
+## Optional connections
+
+**Keep Ollama for the default setup.** To change the model, choose `LLM_PROVIDER` and `LLM_MODEL` in the process environment. For a private `.env`, use `uv run --locked --env-file .env python -m core.cli serve`. No automatic provider fallback. A remote model receives masked evidence; use only approved deployments.
+
+| Need | Connection |
+| --- | --- |
+| Model inference | [Provider settings](docs/CONNECTIONS.md#choose-one-model): native Ollama, OpenAI-compatible endpoints, OpenAI, Azure, Groq, OpenRouter, Gemini, Vertex AI, Bedrock or LangChain |
+| Evidence from a live system | [Read profiles](docs/CONNECTIONS.md#read-live-systems): Airflow, BigQuery metadata, GitHub, GitLab, Prometheus, Grafana, Kubernetes and Marquez. Cloud Logging retains its own CLI. |
+| Alerts and agent tools | [Separate authenticated listeners](docs/CONNECTIONS.md#agent-and-event-listeners): HTTP/SSE MCP and bounded JSON/NDJSON telemetry, including OTLP logs, Alertmanager and Pub/Sub |
+| Human review | [Slack and Teams cards](docs/CONNECTIONS.md#human-decisions-and-handoff), signed Slack decisions and read-only A2A retrieval of approved proposals |
+
+Validate the [example profiles](connections.example.yaml) without contacting a service:
+
+```sh
+uv run --locked python -m core.cli check-connections connections.example.yaml
+```
+
+Use only the entries you need, with your own resource IDs, read-only permissions and endpoints. Follow the [connection guide](docs/CONNECTIONS.md) before enabling transfers. Local protocol checks are not certification of cloud access or compatibility with every server.
 
 ## Inspect the evidence
 
@@ -172,6 +192,6 @@ The graph ends at `AWAITING_HUMAN_DECISION`. An engineer can **approve**, **reje
 - The [gateway](core/gateway.py) exposes 14 named read methods. LOCUS writes local reports, locks and review records, not changes to the investigated system.
 - The [ledger](core/ledger.py) masks recognized secrets and flags suspect instructions. Detection is heuristic. Limit access to inputs, exports and traces; never commit operational data.
 - The desk is for a trusted local operator, not a public multi-tenant service. Origin checks are not authentication. Cloud Logging support is bounded and needs verification in your own project; there is no continuous hosted collector.
-- The default model runs locally. Network access is needed for initial dependencies, the model download and optional Cloud Logging reads. BigQuery, Airflow and Git live API connectors are not implemented.
+- Cloud services, incoming webhooks and message delivery are opt-in. Remote access requires deployment-specific validation, authentication and transport controls. No connector executes remediation.
 
 **[Framework walkthrough](docs/FRAMEWORK.md) · [Design](docs/DESIGN.md) · [Run the checks](docs/REPRODUCIBILITY.md) · [Model and AI-use disclosure](docs/USAGE_DECLARATION.md) · [Third-party credits](docs/ATTRIBUTION.md)**

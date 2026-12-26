@@ -1,5 +1,7 @@
 # Live demonstration | LOCUS
 
+Optional recording: [send a Slack review card and verify the human decision](SLACK_DEMO.md). Use a fresh pending incident for each take.
+
 Demonstrate a real measurement first, then a silent data loss example. The only live writes are local investigation files and an explicit human review record. The monitored source stays unchanged.
 
 ## Before presenting
@@ -31,7 +33,7 @@ On macOS or Linux substitute `curl`. The request is one finite incident window. 
 
 **Say:** "This is a running job, not an uploaded diagnosis. A success for one work item cannot clear a failure for another. Let's see which input, query and result agree."
 
-Inspect the failed run and its matching query log. On the checked-in lock, one of 127 estimates lacks the required size. A null sum does not mean zero bytes. Verify independently, after the investigation:
+Inspect the failed run and its matching query log. The saved review had one incomplete estimate out of 127. The lock with optional connectors produced one out of 140; use the counts printed by your capture. A null sum does not mean zero bytes. Verify independently, after the investigation:
 
 ```sh
 uv run --locked python -m tools.live_workload --verify out/inventory-101
