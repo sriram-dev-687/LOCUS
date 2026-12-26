@@ -14,7 +14,7 @@ from langgraph.graph import END, START, StateGraph
 
 from connectors.discovery import DiscoveryBundle
 
-from . import llm
+from . import llm, providers
 from .aggregates import aggregate_gap
 from .budget import Budget
 from .confidence import score
@@ -982,9 +982,7 @@ class Session:
             options={
                 "roles": self.cfg.role_limits,
                 "temperature": 0,
-                "seed": self.cfg.seed,
-                "think": False,
-                "keep_alive": self.cfg.keep_alive,
+                **providers.metadata(self.cfg),
             },
             inference="completed"
             if self.inferred and "Model review unavailable" not in self.failures

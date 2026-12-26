@@ -1,4 +1,4 @@
-"""Local Ollama inference. Model decisions are limited to supplied options."""
+"""Bounded structured inference. Native local Ollama remains the default."""
 
 import json
 import os
@@ -8,12 +8,12 @@ from pathlib import Path
 from tempfile import gettempdir
 from time import monotonic
 from typing import Literal
-from urllib.parse import urlsplit
 
 import httpx
 from filelock import FileLock
 from pydantic import Field, ValidationError, create_model
 
+from . import providers
 from .budget import Settings
 from .memory import atomic
 from .models import Model
@@ -54,32 +54,23 @@ class Advice(Model):
 def settings(values):
     cfg = Settings(**values)
     provider = os.getenv("LLM_PROVIDER") or cfg.provider
-    url = os.getenv("LLM_URL") or cfg.url
-    model = os.getenv("LLM_MODEL") or cfg.model
-    parsed = urlsplit(url)
-    if (
-        provider != "ollama"
-        or parsed.scheme not in {"http", "https"}
-        or not parsed.hostname
-        or parsed.username
-        or parsed.password
-        or parsed.query
-        or parsed.fragment
-        or parsed.path != "/api/chat"
-    ):
-        raise ValueError("Configure an Ollama /api/chat endpoint")
-    if parsed.hostname not in {
-        "127.0.0.1",
-        "localhost",
-        "::1",
-        "host.docker.internal",
-        os.getenv("LOCUS_APPROVED_OLLAMA_HOST"),
-    }:
-        raise ValueError("Ollama host is not approved")
-    return cfg.model_copy(update={"provider": provider, "url": url, "model": model})
+    url = os.getenv("LLM_URL") or (
+        cfg.url if "url" in values and provider == cfg.provider else ""
+    )
+    if provider == "ollama" and not url and os.getenv("LOCUS_CONTAINER") == "1":
+        url = "http://host.docker.internal:11434/api/chat"
+    model = os.getenv("LLM_MODEL") or (cfg.model if provider == cfg.provider else "")
+    if os.getenv("LLM_CONTEXT"):
+        cfg = Settings.model_validate(
+            {**cfg.model_dump(), "num_ctx": os.environ["LLM_CONTEXT"]}
+        )
+    return providers.configure(cfg, provider, model, url)
 
 
 def available(cfg):
+    if cfg.provider != "ollama":
+        # Opening the desk must not trigger metered cloud requests.
+        return None
     try:
         with httpx.Client(timeout=2, trust_env=False) as client:
             response = client.get(cfg.url.removesuffix("chat") + "tags")
@@ -177,11 +168,10 @@ def request(cfg, role, context, rows, budget):
         "options": opts,
         "format": schema.model_json_schema(),
     }
-    key = sha256(
-        json.dumps(
-            [role, cfg.prompt_version, budget.digest, payload], sort_keys=True
-        ).encode()
-    ).hexdigest()
+    parts = [role, cfg.prompt_version, budget.digest, payload]
+    if cfg.provider != "ollama":
+        parts.append(providers.identity(cfg))
+    key = sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
     cache = os.getenv("LOCUS_RESPONSE_CACHE") if role != "preflight" else None
     path = Path(cache) / (key + ".json") if cache else None
     if path and path.is_file():
@@ -205,11 +195,14 @@ def request(cfg, role, context, rows, budget):
         if not budget.allow(reserved + opts["num_predict"] + 100):
             raise ValueError("budget exhausted")
         timeout = min(cfg.timeout, max(0.01, cfg.wall_clock_seconds - budget.elapsed))
-        with httpx.Client(timeout=timeout, trust_env=False) as client:
-            response = client.post(cfg.url, json=payload)
-            response.raise_for_status()
         try:
-            obj = response.json()
+            if cfg.provider == "ollama":
+                with httpx.Client(timeout=timeout, trust_env=False) as client:
+                    response = client.post(cfg.url, json=payload)
+                    response.raise_for_status()
+                obj = response.json()
+            else:
+                obj = providers.generate(cfg, payload, timeout)
             if isinstance(obj, dict):
                 for counter, attr in (
                     ("prompt_eval_count", "inputs"),
@@ -220,6 +213,11 @@ def request(cfg, role, context, rows, budget):
                         raise ValueError("invalid token usage")
                     setattr(budget, attr, getattr(budget, attr) + count)
             content = check_reply(obj, cfg)
+            if (
+                cfg.provider != "ollama"
+                and not 0 < obj["eval_count"] <= opts["num_predict"]
+            ):
+                raise ValueError("invalid output token count")
             if not budget.allow():
                 raise ValueError("budget exhausted")
             answer = schema.model_validate_json(content)
@@ -268,6 +266,18 @@ def preflight(cfg, force=True):
     from .budget import Budget
 
     budget = Budget(cfg)
+    if cfg.provider != "ollama":
+        budget.digest = providers.identity(cfg)
+        answer = request(
+            cfg,
+            "preflight",
+            {"choices": ["amber", "indigo", "copper"], "canary": "indigo"},
+            [],
+            budget,
+        )
+        if answer.choice != "indigo":
+            raise ValueError("canary check failed")
+        return budget.digest
     with (
         LOCK,
         PROCESS_LOCK,
@@ -321,5 +331,5 @@ def advise(cfg, role, context, items, budget):
             if type(exc) is ValueError and len(str(exc)) < 55
             else "invalid or inaccessible model response"
         )
-        budget.gaps.append(f"Ollama {role} unavailable ({reason})")
+        budget.gaps.append(f"{cfg.provider} {role} unavailable ({reason})")
         return Advice(choice="unavailable")

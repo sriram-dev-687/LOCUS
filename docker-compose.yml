@@ -11,7 +11,12 @@ services:
       INCIDENT_ROOT: /data/incidents
       LOCUS_UPLOAD_TMP: /tmp
       LLM_PROVIDER: ${LLM_PROVIDER:-}
-      LLM_URL: ${LLM_URL:-http://host.docker.internal:11434/api/chat}
+      LOCUS_CONTAINER: "1"
+      LLM_URL: ${LLM_URL:-}
+      LLM_CONTEXT: ${LLM_CONTEXT:-}
+      LOCUS_APPROVED_OLLAMA_HOST: ${LOCUS_APPROVED_OLLAMA_HOST:-}
+      LOCUS_APPROVED_LLM_HOST: ${LOCUS_APPROVED_LLM_HOST:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
     extra_hosts:
       - host.docker.internal:host-gateway
