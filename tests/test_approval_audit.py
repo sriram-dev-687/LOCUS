@@ -7,9 +7,26 @@ import pytest
 
 from core.approval import build_approval
 from core.models import Package
-from eval.grade_reports import audit_approval, read_recording, recording
+from eval.grade_reports import audit, audit_approval, read_recording, recording, score
 
 EXAMPLES = Path(__file__).parents[1] / "eval/results/reviews"
+
+
+def test_cohort_audit_distinguishes_missing_cause_from_expected_abstention(tmp_path):
+    cases = EXAMPLES.parent / "isolated/cases"
+    result = audit(cases)
+    rows = {row["incident_id"]: row for row in result["cases"]}
+    assert rows["basil-88"]["checks"]["cause"] is False
+    assert rows["willow-44"]["checks"]["cause"] is None
+    assert all((cases / row["report"]).is_file() for row in rows.values())
+    assert score(cases) == (cases.parent / "report.md").read_text().strip()
+
+    archive = cases / rows["amber-209"]["report"]
+    data = json.loads(archive.read_bytes())
+    del data["trace"]["responses_digest"]
+    (tmp_path / archive.name).write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="inconsistent recording"):
+        audit(tmp_path)
 
 
 @pytest.mark.parametrize("case", ["harbor-27", "inventory-03", "shipment-delay"])
