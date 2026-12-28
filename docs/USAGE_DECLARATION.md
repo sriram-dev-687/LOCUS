@@ -16,7 +16,7 @@ Python dependencies are listed in pyproject.toml and resolved in uv.lock. The ru
 | [SQLite inventory](../eval/results/reviews/inventory-03/report.json) | 3,589 | 136 | 6 | 5 |
 | Total for these three runs | 16,300 | 398 | 19 | 15 |
 
-### Totals for the submitted recordings
+### Totals for the original repository recordings
 
 | Cohort | Input tokens | Output tokens | Tool reads | Model replies |
 | --- | ---: | ---: | ---: | ---: |
@@ -27,6 +27,8 @@ Python dependencies are listed in pyproject.toml and resolved in uv.lock. The ru
 These 103,960 tokens are the sum of the recorded input and output counters. All 28 investigations used the same model digest, prompt revision and settings listed here, with zero cache hits. Each tool call is a read through the evidence gateway. Each reply is a saved model response, not a tool call. The totals exclude setup, preflight, development, historical runs and tests. They are not a project-wide billing estimate.
 
 To audit a run, inspect `usage` in the package and `trace.steps` in the corresponding export. The [compact recordings](../eval/results/isolated/cases) store the package once under `trace.snapshot`. The [offline audit instructions](REPRODUCIBILITY.md#isolated-evaluation) require no model server.
+
+The full submission archive also includes a separate local rerun of the same 25 inputs and a measured SQLite capture. They are **not** included in the original totals above. See `out/audit.json` for the rerun's model, digest, usage and per-case checks; see `out/live-inventory/package.json` for the measured run's usage. These are repeated evaluations, not additional independent benchmark examples. [Review instructions](../SUBMISSION.md).
 
 ### Historical example
 - The [saved shipment package](../eval/results/demo/shipment-delay/package.json) records digest `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`, 3,461 input and 94 output tokens, 20 read calls and no cache hits. Its [combined export](../eval/results/demo/shipment-delay/report.json) includes five recorded replies. These are per-investigation counters, not totals for development, setup, preflight or all model processes.

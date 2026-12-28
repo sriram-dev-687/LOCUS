@@ -18,6 +18,7 @@ To check the published artifacts **without Ollama**, run:
 
 ```sh
 uv run --locked python -m eval.grade_reports eval/results/isolated/cases
+uv run --locked python -m eval.grade_reports eval/results/isolated/cases --json
 ```
 
 Each compact recording includes a `trace` (with its full `snapshot`), recorded `responses` and `approval` sheet. The grader verifies the package and response digests, plan review, references and original isolation markers before scoring. It recomputes the approval view independently. No label file is loaded by the investigation graph. Checksums establish internal consistency, not source authenticity or production efficacy.
@@ -27,7 +28,10 @@ For the [25-case regression](../eval/results/isolated/report.md), use a previous
 ```sh
 uv run --locked python -m core.cli run-all --isolated --dir eval/blind --out out/regression-01
 uv run --locked python -m eval.grade_reports out/regression-01
+uv run --locked python -m eval.grade_reports out/regression-01 --json
 ```
+
+The JSON mode returns the same audit as the Markdown report. A `null` check has no reference label and is excluded from the denominator. Save a full-run Markdown report beside the incident folders for relative links to resolve. The [submission guide](../SUBMISSION.md) distinguishes compact recordings from fresh reports.
 
 The first command runs the incidents, not the grader. The second validates matching package, trace, responses, isolation, pending review and saved export before comparing against the [separate labels](../eval/blind_truth.json). Do not run it on genuinely unseen incidents: they require independently assigned labels. For one new case, use `run --isolated --incident <path> --out <fresh-folder>`. Record the model digest and any unresolved checks, including disagreements with independent reviewers.
 

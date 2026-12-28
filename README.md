@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="SUBMISSION.md">Level 1 &amp; 2 review guide</a> &nbsp; / &nbsp;
   <a href="#run-locus">Run locally</a> &nbsp; / &nbsp;
   <a href="docs/CONNECTIONS.md">Connections</a> &nbsp; / &nbsp;
   <a href="#inspect-the-evidence">Inspect the evidence</a> &nbsp; / &nbsp;
@@ -168,7 +169,10 @@ One SQL case and one access case lacked paired runs and change history. In a con
 
 ```sh
 uv run --locked python -m eval.grade_reports eval/results/isolated/cases
+uv run --locked python -m eval.grade_reports eval/results/isolated/cases --json
 ```
+
+The JSON audit reports applicable denominators and per-incident checks, including misses. The [review guide](SUBMISSION.md) maps each family to its input and recording and explains how to check the fresh full reports in the submission archive.
 
 For new local model results:
 
