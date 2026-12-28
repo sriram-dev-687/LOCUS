@@ -12,6 +12,14 @@ from core.models import Package
 
 from .blind_score import grade
 
+METRICS = {
+    "class": "Failure family",
+    "first": "First affected component",
+    "cause": "Cause terms + family + component",
+    "abstention": "Decision to attribute or abstain",
+    "remedy": "Remedy type",
+}
+
 
 def audit_approval(case, package, data, sheet=None):
     """Check the handoff against the actual read trace and model response."""
@@ -82,7 +90,7 @@ def read_recording(path):
     body = json.dumps(package, ensure_ascii=False, indent=2)
     if (
         trace["digest"] != sha256(body.encode()).hexdigest()
-        or trace["responses_digest"] != responses_digest(replies)
+        or trace.get("responses_digest") != responses_digest(replies)
         or package.get("schema_version") != "1.2"
     ):
         raise ValueError(f"{path.name}: inconsistent recording")
@@ -91,12 +99,14 @@ def read_recording(path):
     ]
 
 
-def score(folder: Path) -> str:
+def audit(folder: Path) -> dict:
+    """Validate the labeled cohort, ignoring unrelated local investigations."""
     labels = json.loads(Path(__file__).with_name("blind_truth.json").read_bytes())
     rows = []
     totals = Counter()
     models = set()
     handoffs = Counter()
+    families = Counter()
     for name, expected in sorted(labels.items()):
         case = folder / name
         archive = folder / f"{name}.json"
@@ -115,9 +125,11 @@ def score(folder: Path) -> str:
             or p.usage.inference != "completed"
             or p.usage.cache_hits
             or not data["responses"]
+            or not data["trace"].get("responses_digest")
             or p.investigation.similar_past_incidents
             or any(s.get("tool") == "search_past_incidents" for s in steps)
             or p.remediation.applied
+            or p.decision.state != "pending"
             or (case / "decision.json").exists()
             or (
                 sheet is None
@@ -128,8 +140,10 @@ def score(folder: Path) -> str:
                 f"{name}: expected a complete, isolated, pending investigation"
             )
         models.add((p.usage.model_version, p.usage.digest))
+        readiness = None
         if p.schema_version == "1.2":
-            handoffs[audit_approval(case, p, data, sheet)] += 1
+            readiness = audit_approval(case, p, data, sheet)
+            handoffs[readiness] += 1
         totals.update(
             input=p.usage.tokens_in,
             output=p.usage.tokens_out,
@@ -137,18 +151,62 @@ def score(folder: Path) -> str:
             replies=len(data["responses"]),
         )
         result = grade(p, expected)
-        rows.append((name, expected["class"], p.detection.failure_class, result))
+        families[expected["class"]] += 1
+        rows.append(
+            {
+                "incident_id": name,
+                "expected": expected["class"],
+                "reported": p.detection.failure_class,
+                "checks": {key: result[key] for key in METRICS},
+                "report": archive.name if sheet is not None else f"{name}/report.json",
+                "readiness": readiness,
+                "status": p.status,
+                "applied": p.remediation.applied,
+                "support": p.summary.confidence.value,
+                "package_digest": data["trace"]["digest"],
+            }
+        )
     if len(models) != 1:
         raise ValueError("Expected one model and digest for the cohort")
+    if handoffs and handoffs.total() != len(rows):
+        raise ValueError("Do not mix current and legacy packages")
     model, digest = models.pop()
+    metrics = {}
+    for key in METRICS:
+        values = [row["checks"][key] for row in rows]
+        metrics[key] = {
+            "matched": values.count(True),
+            "applicable": len(values) - values.count(None),
+        }
+    return {
+        "cohort": "Known synthetic regression cases, not a held-out benchmark",
+        "families": dict(sorted(families.items())),
+        "model": model,
+        "digest": digest,
+        "usage": dict(totals),
+        "metrics": metrics,
+        "handoffs": dict(handoffs),
+        "cases": rows,
+    }
+
+
+def score(folder: Path) -> str:
+    report = audit(folder)
+    rows = report["cases"]
+    handoffs = Counter(report["handoffs"])
+    totals = report["usage"]
+    compact = all("/" not in row["report"] for row in rows)
+    grader = (
+        "[grader](../../blind_score.py)" if compact else "grader (eval/blind_score.py)"
+    )
     lines = [
         "# Isolated incident regression",
         "",
         (
-            f"{len(rows)} known synthetic cases across {len({row[1] for row in rows})} families. "
+            f"{len(rows)} known synthetic cases across {len(report['families'])} families. "
             "One run per case, no response cache, no history reads, no human decisions or applied changes."
         ),
-        f"Model: `{model}` (`{digest}`).",
+        f"Model: `{report['model']}` (`{report['digest']}`).",
         "",
         (
             f"Usage: {totals['input']:,} input tokens, {totals['output']:,} output tokens, "
@@ -158,20 +216,13 @@ def score(folder: Path) -> str:
         "| Check | Matched / applicable |",
         "| --- | ---: |",
     ]
-    metrics = {
-        "class": "Failure family",
-        "first": "First affected component",
-        "cause": "Cause terms + family + component",
-        "abstention": "Decision to attribute or abstain",
-        "remedy": "Remedy type",
-    }
-    for key, label in metrics.items():
-        values = [r[key] for *_, r in rows if r[key] is not None]
-        lines.append(f"| {label} | {sum(values)}/{len(values)} |")
+    for key, label in METRICS.items():
+        metric = report["metrics"][key]
+        lines.append(f"| {label} | {metric['matched']}/{metric['applicable']} |")
     lines += [
         "",
         (
-            "The [grader](../../blind_score.py) checks reference terms, not semantic correctness. "
+            f"The {grader} checks reference terms, not semantic correctness. "
             "Cause excludes expected abstentions. A matching remedy type does not validate the fix. "
             "These cases informed development and are not a held-out benchmark."
         ),
@@ -179,13 +230,13 @@ def score(folder: Path) -> str:
         "| Case | Expected | Reported | Unmatched checks |",
         "| --- | --- | --- | --- |",
     ]
-    for name, expected, actual, result in rows:
-        missed = ", ".join(key for key in metrics if result[key] is False)
-        label = f"[{name}](cases/{name}.json)" if handoffs else name
-        lines.append(f"| {label} | {expected} | {actual} | {missed or '-'} |")
+    for row in rows:
+        missed = ", ".join(k for k, v in row["checks"].items() if v is False)
+        path = ("cases/" if compact else "") + row["report"]
+        lines.append(
+            f"| [{row['incident_id']}]({path}) | {row['expected']} | {row['reported']} | {missed or '-'} |"
+        )
     if handoffs:
-        if handoffs.total() != len(rows):
-            raise ValueError("Do not mix current and legacy packages")
         lines += [
             "",
             "## Approval audit",
@@ -208,4 +259,6 @@ def score(folder: Path) -> str:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    print(score(parser.parse_args().folder))
+    parser.add_argument("--json", action="store_true", help="Print the audit as JSON")
+    args = parser.parse_args()
+    print(json.dumps(audit(args.folder), indent=2) if args.json else score(args.folder))
